@@ -220,15 +220,37 @@ export const UploadModal: React.FC<UploadModalProps> = ({
             `Ingesting plays from ${task.name}... (${offset + chunk.length}/${plays.length})`
           );
 
-          const response = await fetch("/api/upload/history", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ plays: chunk }),
-          });
+          const MAX_429_RETRIES = 3;
+          let response: Response | null = null;
+          for (let attempt = 0; attempt <= MAX_429_RETRIES; attempt++) {
+            response = await fetch("/api/upload/history", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ plays: chunk }),
+            });
 
-          if (!response.ok) {
-            const errData = await response.json().catch(() => ({}));
-            throw new Error(errData.error || `HTTP ${response.status} during ingestion`);
+            if (response.status !== 429 || attempt === MAX_429_RETRIES) {
+              break;
+            }
+
+            const retryHeader = Number(response.headers.get("Retry-After"));
+            const fallbackWaitSec = Math.min(60, 2 ** (attempt + 1));
+            const waitSec =
+              Number.isFinite(retryHeader) && retryHeader > 0
+                ? Math.min(60, Math.ceil(retryHeader))
+                : fallbackWaitSec;
+
+            setStatusMessage(
+              `Rate limit reached while ingesting ${task.name}. Retrying in ${waitSec}s...`
+            );
+            await new Promise((resolve) => setTimeout(resolve, waitSec * 1000));
+          }
+
+          if (!response || !response.ok) {
+            const errData = response ? await response.json().catch(() => ({})) : {};
+            throw new Error(
+              errData.error || `HTTP ${response?.status ?? "error"} during ingestion`
+            );
           }
 
           const resJson = await response.json();

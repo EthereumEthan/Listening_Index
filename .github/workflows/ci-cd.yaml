@@ -45,7 +45,90 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Systems Benchmark Smoke Check
+        run: npm run benchmark
+
       - name: Build
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: 1
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: ci
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build production Docker image
+        run: docker build -t listening-index:ci .
+
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: ci
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: listening_index_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d listening_index_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      DATABASE_URL: postgres://postgres:postgres_ci_password@127.0.0.1:5432/listening_index_test
+      BENCHMARK_DATABASE_URL: postgres://postgres:postgres_ci_password@127.0.0.1:5432/listening_index_test
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify schema DDL and query plans on PostgreSQL 16
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+            CREATE TABLE IF NOT EXISTS artists (id TEXT PRIMARY KEY, name TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS albums (id TEXT PRIMARY KEY, name TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS tracks (
+              id TEXT PRIMARY KEY,
+              name TEXT NOT NULL,
+              artist_name TEXT NOT NULL,
+              album_name TEXT NOT NULL,
+              artist_group_key TEXT,
+              album_group_key TEXT,
+              duration_ms INT NOT NULL DEFAULT 0,
+              enrichment_status TEXT NOT NULL DEFAULT 'pending'
+            );
+            CREATE TABLE IF NOT EXISTS plays (
+              id BIGSERIAL PRIMARY KEY,
+              played_at TIMESTAMPTZ NOT NULL,
+              track_id TEXT NOT NULL REFERENCES tracks(id),
+              ms_played INT NOT NULL DEFAULT 0
+            );
+            CREATE INDEX IF NOT EXISTS idx_plays_played_at ON plays(played_at DESC);
+            CREATE INDEX IF NOT EXISTS idx_plays_track_id ON plays(track_id);
+            CREATE INDEX IF NOT EXISTS idx_plays_track_played_at ON plays(track_id, played_at DESC);
+            CREATE INDEX IF NOT EXISTS idx_tracks_artist_group_key ON tracks(artist_group_key);
+            CREATE INDEX IF NOT EXISTS idx_tracks_album_group_key ON tracks(album_group_key);
+            CREATE INDEX IF NOT EXISTS idx_tracks_enrichment_status ON tracks(enrichment_status);
+
+            INSERT INTO tracks (id, name, artist_name, album_name, artist_group_key, album_group_key, duration_ms)
+            SELECT 't' || g, 'Track ' || g, 'Artist ' || (g % 40), 'Album ' || (g % 25),
+                   'artist-' || (g % 40), 'album-' || (g % 25), 210000
+            FROM generate_series(1, 200) g
+            ON CONFLICT (id) DO NOTHING;
+
+            INSERT INTO plays (played_at, track_id, ms_played)
+            SELECT NOW() - (g || ' minutes')::interval, 't' || ((g % 200) + 1), 180000
+            FROM generate_series(1, 10000) g;
+
+            ANALYZE tracks;
+            ANALYZE plays;
+
+            EXPLAIN (ANALYZE, BUFFERS)
+            SELECT p.id, p.played_at, t.name
+            FROM plays p JOIN tracks t ON t.id = p.track_id
+            ORDER BY p.played_at DESC, p.id DESC
+            LIMIT 50;
+          SQL

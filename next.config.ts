@@ -9,6 +9,7 @@ function realValue(value: string | undefined): string | undefined {
 
 const nextConfig: NextConfig = {
   /* config options here */
+  ...(process.env.DOCKER_BUILD === "1" ? { output: "standalone" as const } : {}),
   devIndicators: false,
 
   // Spotify no longer accepts "localhost" in redirect URIs, only the loopback
