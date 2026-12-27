@@ -10,7 +10,19 @@ A personal Spotify dashboard that tracks and stores your streaming history.
 
 ## Demo and screenshots
 
-See the [live demo](https://listening-index.vercel.app/) or [run it locally](#local-development) with sample data.
+See the [upstream live demo](https://listening-index.vercel.app/) or [run it locally](#local-development) with sample data. To preview this fork's themes and Atlas live on your own Vercel deployment, import `EthereumEthan/Listening_Index` into Vercel and set `FORCE_MOCK_DATA=true` if you want sample data without connecting Spotify/Postgres.
+
+### Atmospheric themes & quiet-luxury navigation
+
+Includes 7 studio themes and 8 animated lo-fi atmospheric themes, a GPU-accelerated sliding tab indicator, unified metric ledger strips, a header live radio player, and an anonymized Global Atlas.
+
+| Rainy high-rise (`#F0A868`) | Atelier noir (`#C9A96E`) |
+| :---: | :---: |
+| ![Rainy high-rise theme](public/screenshots/theme-rainy-highrise.png) | ![Atelier noir theme](public/screenshots/theme-atelier-noir.png) |
+
+| Editorial paper (`#C2410C`) | Sliding tab indicator (Sessions) |
+| :---: | :---: |
+| ![Editorial paper theme](public/screenshots/theme-editorial-paper.png) | ![Atelier noir Sessions tab](public/screenshots/theme-atelier-sessions.png) |
 
 ### Overview
 
