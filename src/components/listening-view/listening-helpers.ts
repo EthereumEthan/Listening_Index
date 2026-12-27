@@ -50,6 +50,7 @@ export function parseModeParam(raw: string | null | undefined): Mode | null {
   if (raw === "3") return 3;
   if (raw === "4") return 4;
   if (raw === "5") return 5;
+  if (raw === "6") return 6;
   return null;
 }
 

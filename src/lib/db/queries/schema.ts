@@ -101,6 +101,8 @@ export async function migrateSchema(): Promise<void> {
       title TEXT NOT NULL,
       owner_name TEXT NOT NULL,
       accent_color TEXT NOT NULL,
+      theme TEXT NOT NULL DEFAULT 'terminal',
+      listenbrainz_username TEXT NOT NULL DEFAULT '',
       site_url TEXT NOT NULL,
       github_url TEXT NOT NULL,
       spotify_client_id TEXT NOT NULL DEFAULT '',
@@ -116,6 +118,8 @@ export async function migrateSchema(): Promise<void> {
 
     -- Added after the table shipped, so existing databases need it too.
     ALTER TABLE site_settings
+      ADD COLUMN IF NOT EXISTS theme TEXT NOT NULL DEFAULT 'terminal',
+      ADD COLUMN IF NOT EXISTS listenbrainz_username TEXT NOT NULL DEFAULT '',
       ADD COLUMN IF NOT EXISTS spotify_client_id TEXT NOT NULL DEFAULT '',
       ADD COLUMN IF NOT EXISTS owner_playback_token TEXT,
       ADD COLUMN IF NOT EXISTS owner_token_revision BIGINT NOT NULL DEFAULT 0,

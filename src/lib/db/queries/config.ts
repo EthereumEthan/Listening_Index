@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { getDb, isDbConfigured } from "../index";
-import { DEFAULT_SITE_CONFIG } from "@/lib/config-utils";
+import { DEFAULT_SITE_CONFIG, DEFAULT_THEME_ID, normalizeThemeId } from "@/lib/config-utils";
 import { siteConfigCache } from "./cache";
 import type { SiteConfigState } from "./types";
 
@@ -9,12 +9,14 @@ import type { SiteConfigState } from "./types";
  */
 async function ensureActiveSettingsRow(sql = getDb()): Promise<void> {
   await sql`
-    INSERT INTO site_settings (id, title, owner_name, accent_color, site_url, github_url, updated_at)
+    INSERT INTO site_settings (id, title, owner_name, accent_color, theme, listenbrainz_username, site_url, github_url, updated_at)
     VALUES (
       'active',
       ${DEFAULT_SITE_CONFIG.title},
       ${DEFAULT_SITE_CONFIG.ownerName},
       ${DEFAULT_SITE_CONFIG.accentColor},
+      ${normalizeThemeId(DEFAULT_SITE_CONFIG.theme, DEFAULT_THEME_ID)},
+      ${DEFAULT_SITE_CONFIG.listenbrainzUsername || ""},
       ${DEFAULT_SITE_CONFIG.siteUrl},
       ${DEFAULT_SITE_CONFIG.githubUrl},
       NOW()
@@ -39,7 +41,7 @@ export async function getActiveSiteConfig(): Promise<SiteConfigState> {
     try {
       const sql = getDb();
       const rows = ((await sql`
-        SELECT title, owner_name, accent_color, site_url, github_url
+        SELECT title, owner_name, accent_color, theme, listenbrainz_username, site_url, github_url
         FROM site_settings
         WHERE id = 'active'
         LIMIT 1;
@@ -51,6 +53,11 @@ export async function getActiveSiteConfig(): Promise<SiteConfigState> {
           title: row.title || DEFAULT_SITE_CONFIG.title,
           ownerName: row.owner_name || DEFAULT_SITE_CONFIG.ownerName,
           accentColor: row.accent_color || DEFAULT_SITE_CONFIG.accentColor,
+          theme: normalizeThemeId(row.theme, normalizeThemeId(DEFAULT_SITE_CONFIG.theme, DEFAULT_THEME_ID)),
+          listenbrainzUsername:
+            typeof row.listenbrainz_username === "string"
+              ? row.listenbrainz_username
+              : DEFAULT_SITE_CONFIG.listenbrainzUsername || "",
           siteUrl: row.site_url || DEFAULT_SITE_CONFIG.siteUrl,
           githubUrl: row.github_url || DEFAULT_SITE_CONFIG.githubUrl,
         };
@@ -82,6 +89,8 @@ export async function saveActiveSiteConfig(config: SiteConfigState): Promise<boo
         title = ${config.title},
         owner_name = ${config.ownerName},
         accent_color = ${config.accentColor},
+        theme = ${normalizeThemeId(config.theme, DEFAULT_THEME_ID)},
+        listenbrainz_username = ${(config.listenbrainzUsername || "").trim().slice(0, 64)},
         site_url = ${config.siteUrl},
         github_url = ${config.githubUrl},
         updated_at = NOW()
@@ -108,6 +117,8 @@ export async function resetActiveSiteConfig(): Promise<SiteConfigState> {
         title = ${DEFAULT_SITE_CONFIG.title},
         owner_name = ${DEFAULT_SITE_CONFIG.ownerName},
         accent_color = ${DEFAULT_SITE_CONFIG.accentColor},
+        theme = ${normalizeThemeId(DEFAULT_SITE_CONFIG.theme, DEFAULT_THEME_ID)},
+        listenbrainz_username = ${DEFAULT_SITE_CONFIG.listenbrainzUsername || ""},
         site_url = ${DEFAULT_SITE_CONFIG.siteUrl},
         github_url = ${DEFAULT_SITE_CONFIG.githubUrl},
         updated_at = NOW()

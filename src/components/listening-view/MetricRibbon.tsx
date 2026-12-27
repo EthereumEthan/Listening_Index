@@ -44,6 +44,8 @@ export const getRibbonLabels = (
       return ["Plays", "Rank", "First played", "Last played"];
     case 5:
       return ["Plays", "Active days", "Daily avg", "Peak day"];
+    case 6:
+      return ["Countries", "Global listens", "Artists", "Taste graph"];
   }
 };
 

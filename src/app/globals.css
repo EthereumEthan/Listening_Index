@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Sans+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -17,14 +17,540 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-:root {
+:root,
+html[data-theme="terminal"] {
   --background: #080808;
   --foreground: #EDEDE8;
+  --surface: #0E0E0D;
+  --surface-alt: #121211;
+  --surface-hover: #111110;
+  --surface-inset: #141413;
+  --surface-skeleton: #191917;
+  --border: #1C1C1A;
+  --border-subtle: #191917;
+  --border-strong: #26261F;
+  --border-hover: #3A3A32;
+  --text-secondary: #A0A099;
+  --text-muted: #8A8A83;
+  --text-subtle: #6A6A64;
+  --text-faint: #5A5A55;
+  --text-dim: #4A4A46;
+  --text-ghost: #2E2E2A;
+  --overlay-bg: rgba(8, 8, 8, 0.85);
+  --theme-radius: 0px;
+  --ruler-major: #8A8A82;
+  --ruler-medium: #5A5A52;
+  --ruler-minor: #3A3A32;
+  --ruler-baseline: #26261F;
+  --ruler-label: #8A8A82;
+  --cal-empty: #1C1C1A;
+  --cal-in-range: #353535;
+  --slider-track: #26261F;
+  --taste-tone-a: #2A2A24;
+  --taste-tone-b: #47473B;
   --motion-hover: 70ms;      /* set to 0ms to revert every hover to instant */
   --motion-press: 60ms;
   --motion-fast: 120ms;      /* selection, menus */
   --motion-medium: 200ms;    /* modals, card-row scroll; matches ZOOM_ANIM_DURATION_MS */
   --motion-exit: 150ms;      /* modal close; matches MODAL_EXIT_MS */
+  color-scheme: dark;
+}
+
+html[data-theme="paper"] {
+  --background: #F6F1E7;
+  --foreground: #1C1915;
+  --surface: #EFE8DA;
+  --surface-alt: #E7DECE;
+  --surface-hover: #EBE2D2;
+  --surface-inset: #E5DBCA;
+  --surface-skeleton: #DDD2BE;
+  --border: #D2C7B3;
+  --border-subtle: #DDD3C0;
+  --border-strong: #BEB19A;
+  --border-hover: #9C8E76;
+  --text-secondary: #3F3930;
+  --text-muted: #5C5448;
+  --text-subtle: #6E6557;
+  --text-faint: #7A7061;
+  --text-dim: #8D8374;
+  --text-ghost: #C7BFA9;
+  --overlay-bg: rgba(246, 241, 231, 0.86);
+  --theme-radius: 4px;
+  --font-display: "Newsreader", Georgia, "PingFang SC", "Noto Sans SC", serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --ruler-major: #5C5448;
+  --ruler-medium: #8A7F6E;
+  --ruler-minor: #B5AA96;
+  --ruler-baseline: #C9BDAA;
+  --ruler-label: #5C5448;
+  --cal-empty: #E4DAC8;
+  --cal-in-range: #C8BBA4;
+  --slider-track: #CFC4B0;
+  --taste-tone-a: #DDD3C0;
+  --taste-tone-b: #BFB39C;
+  --color-music-accent-hover: color-mix(in srgb, var(--music-accent) 78%, #1C1915);
+  color-scheme: light;
+}
+
+html[data-theme="midnight"] {
+  --background: #090E1A;
+  --foreground: #E8EFFA;
+  --surface: #0F172A;
+  --surface-alt: #131E36;
+  --surface-hover: #121D34;
+  --surface-inset: #16233E;
+  --surface-skeleton: #1B2B4B;
+  --border: #1E2E4D;
+  --border-subtle: #192640;
+  --border-strong: #2A3F66;
+  --border-hover: #3B568A;
+  --text-secondary: #B8C7E0;
+  --text-muted: #93A7C7;
+  --text-subtle: #788EB2;
+  --text-faint: #667CA1;
+  --text-dim: #4E6385;
+  --text-ghost: #2B3B59;
+  --overlay-bg: rgba(9, 14, 26, 0.85);
+  --theme-radius: 6px;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --ruler-major: #93A7C7;
+  --ruler-medium: #5F7599;
+  --ruler-minor: #334669;
+  --ruler-baseline: #223250;
+  --ruler-label: #93A7C7;
+  --cal-empty: #16223A;
+  --cal-in-range: #283C63;
+  --slider-track: #223250;
+  --taste-tone-a: #1D2D4A;
+  --taste-tone-b: #324A75;
+  color-scheme: dark;
+}
+
+html[data-theme="phosphor"] {
+  --background: #0B0805;
+  --foreground: #F7DFB6;
+  --surface: #130E09;
+  --surface-alt: #1A130C;
+  --surface-hover: #17110B;
+  --surface-inset: #1D150D;
+  --surface-skeleton: #261C12;
+  --border: #2C2015;
+  --border-subtle: #231910;
+  --border-strong: #3D2C1D;
+  --border-hover: #573F2A;
+  --text-secondary: #DEC292;
+  --text-muted: #BD9E6E;
+  --text-subtle: #9E8156;
+  --text-faint: #8A6F48;
+  --text-dim: #6B5536;
+  --text-ghost: #3A2D1D;
+  --overlay-bg: rgba(11, 8, 5, 0.86);
+  --theme-radius: 2px;
+  --ruler-major: #BD9E6E;
+  --ruler-medium: #826945;
+  --ruler-minor: #4D3D28;
+  --ruler-baseline: #332619;
+  --ruler-label: #BD9E6E;
+  --cal-empty: #211810;
+  --cal-in-range: #3D2D1E;
+  --slider-track: #342619;
+  --taste-tone-a: #2E2216;
+  --taste-tone-b: #4D3824;
+  color-scheme: dark;
+}
+
+html[data-theme="vapor"] {
+  --background: #0D0916;
+  --foreground: #F3ECFF;
+  --surface: #161024;
+  --surface-alt: #1E1532;
+  --surface-hover: #1B132C;
+  --surface-inset: #221838;
+  --surface-skeleton: #2A1E45;
+  --border: #2D2048;
+  --border-subtle: #24193B;
+  --border-strong: #3E2C63;
+  --border-hover: #583F8C;
+  --text-secondary: #CEBEF0;
+  --text-muted: #A995D4;
+  --text-subtle: #8F7BB8;
+  --text-faint: #7A67A3;
+  --text-dim: #5F4E82;
+  --text-ghost: #34284F;
+  --overlay-bg: rgba(13, 9, 22, 0.86);
+  --theme-radius: 8px;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --ruler-major: #A995D4;
+  --ruler-medium: #725E9C;
+  --ruler-minor: #413263;
+  --ruler-baseline: #2E224A;
+  --ruler-label: #A995D4;
+  --cal-empty: #1F1733;
+  --cal-in-range: #38285C;
+  --slider-track: #2E224A;
+  --taste-tone-a: #2B1F45;
+  --taste-tone-b: #493475;
+  color-scheme: dark;
+}
+
+html[data-theme="nord"] {
+  --background: #1D232E;
+  --foreground: #ECEFF4;
+  --surface: #252C3A;
+  --surface-alt: #2C3445;
+  --surface-hover: #28303F;
+  --surface-inset: #2E3749;
+  --surface-skeleton: #353F53;
+  --border: #364053;
+  --border-subtle: #2E3748;
+  --border-strong: #434F66;
+  --border-hover: #566682;
+  --text-secondary: #D8DEE9;
+  --text-muted: #AEBACD;
+  --text-subtle: #96A4BA;
+  --text-faint: #8492A8;
+  --text-dim: #6A788F;
+  --text-ghost: #434E63;
+  --overlay-bg: rgba(29, 35, 46, 0.86);
+  --theme-radius: 6px;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --ruler-major: #AEBACD;
+  --ruler-medium: #7B8AA3;
+  --ruler-minor: #4C5A73;
+  --ruler-baseline: #3B4659;
+  --ruler-label: #AEBACD;
+  --cal-empty: #2B3445;
+  --cal-in-range: #435069;
+  --slider-track: #3B4659;
+  --taste-tone-a: #333E52;
+  --taste-tone-b: #4C5B75;
+  color-scheme: dark;
+}
+
+/* =========================================================================
+   Lo-fi Atmospheric Themes (Rain, Snow, Space, Nature, Sakura, Train, Autumn, Ocean)
+   Sheer frosted-glass cards floating over vivid animated Canvas 2D scenes.
+   ========================================================================= */
+
+html[data-theme="lofi-rain"] {
+  --background: #101A2B;
+  --foreground: #F2F6FC;
+  --surface: rgba(18, 30, 48, 0.56);
+  --surface-alt: rgba(24, 38, 60, 0.60);
+  --surface-hover: rgba(34, 54, 82, 0.48);
+  --surface-inset: rgba(12, 22, 36, 0.44);
+  --surface-skeleton: rgba(42, 62, 92, 0.40);
+  --border: rgba(186, 218, 250, 0.22);
+  --border-subtle: rgba(186, 218, 250, 0.14);
+  --border-strong: rgba(186, 218, 250, 0.30);
+  --border-hover: rgba(240, 168, 104, 0.58);
+  --text-secondary: #D4E1F2;
+  --text-muted: #B2C7DF;
+  --text-subtle: #99B1CC;
+  --text-faint: #84A0BF;
+  --text-dim: #708CAE;
+  --text-ghost: #3D5470;
+  --overlay-bg: rgba(8, 14, 24, 0.56);
+  --theme-radius: 14px;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --lofi-card-bg: rgba(14, 24, 40, 0.38);
+  --lofi-card-border: rgba(202, 228, 255, 0.26);
+  --lofi-card-shadow: 0 12px 34px rgba(4, 10, 22, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --lofi-pill-bg: rgba(14, 24, 40, 0.34);
+  --ruler-major: #B2C7DF;
+  --ruler-medium: #7A95B5;
+  --ruler-minor: #486280;
+  --ruler-baseline: rgba(186, 218, 250, 0.24);
+  --ruler-label: #B2C7DF;
+  --cal-empty: rgba(34, 52, 78, 0.44);
+  --cal-in-range: rgba(68, 98, 138, 0.56);
+  --slider-track: rgba(186, 218, 250, 0.28);
+  --taste-tone-a: rgba(42, 62, 92, 0.58);
+  --taste-tone-b: rgba(74, 104, 142, 0.66);
+  color-scheme: dark;
+}
+
+html[data-theme="lofi-snow"] {
+  --background: #C7D9EC;
+  --foreground: #142232;
+  --surface: rgba(255, 255, 255, 0.62);
+  --surface-alt: rgba(244, 249, 255, 0.68);
+  --surface-hover: rgba(255, 255, 255, 0.78);
+  --surface-inset: rgba(226, 238, 250, 0.56);
+  --surface-skeleton: rgba(196, 214, 234, 0.58);
+  --border: rgba(72, 104, 142, 0.24);
+  --border-subtle: rgba(72, 104, 142, 0.16);
+  --border-strong: rgba(72, 104, 142, 0.34);
+  --border-hover: rgba(184, 74, 94, 0.54);
+  --text-secondary: #24384E;
+  --text-muted: #3A5068;
+  --text-subtle: #486078;
+  --text-faint: #556C85;
+  --text-dim: #687E96;
+  --text-ghost: #9EB2C8;
+  --overlay-bg: rgba(198, 214, 232, 0.52);
+  --theme-radius: 16px;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --lofi-card-bg: rgba(255, 255, 255, 0.44);
+  --lofi-card-border: rgba(255, 255, 255, 0.82);
+  --lofi-card-shadow: 0 12px 30px rgba(34, 58, 86, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --lofi-pill-bg: rgba(255, 255, 255, 0.40);
+  --ruler-major: #3A5068;
+  --ruler-medium: #68809A;
+  --ruler-minor: #9EB2C8;
+  --ruler-baseline: rgba(72, 104, 142, 0.28);
+  --ruler-label: #3A5068;
+  --cal-empty: rgba(202, 220, 238, 0.62);
+  --cal-in-range: rgba(162, 188, 216, 0.74);
+  --slider-track: rgba(72, 104, 142, 0.28);
+  --taste-tone-a: rgba(192, 212, 232, 0.72);
+  --taste-tone-b: rgba(154, 182, 210, 0.78);
+  --color-music-accent-hover: color-mix(in srgb, var(--music-accent) 80%, #142232);
+  color-scheme: light;
+}
+
+html[data-theme="lofi-space"] {
+  --background: #0B091D;
+  --foreground: #F6F0FF;
+  --surface: rgba(20, 16, 48, 0.56);
+  --surface-alt: rgba(28, 22, 64, 0.62);
+  --surface-hover: rgba(40, 32, 88, 0.54);
+  --surface-inset: rgba(14, 10, 36, 0.46);
+  --surface-skeleton: rgba(48, 38, 92, 0.44);
+  --border: rgba(212, 194, 255, 0.22);
+  --border-subtle: rgba(212, 194, 255, 0.14);
+  --border-strong: rgba(212, 194, 255, 0.30);
+  --border-hover: rgba(200, 168, 255, 0.60);
+  --text-secondary: #DFD4FA;
+  --text-muted: #C2B6E8;
+  --text-subtle: #A89BD4;
+  --text-faint: #9486C4;
+  --text-dim: #7C6DB0;
+  --text-ghost: #40366B;
+  --overlay-bg: rgba(8, 6, 22, 0.58);
+  --theme-radius: 16px;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --lofi-card-bg: rgba(18, 14, 46, 0.36);
+  --lofi-card-border: rgba(216, 198, 255, 0.26);
+  --lofi-card-shadow: 0 14px 38px rgba(4, 2, 18, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  --lofi-pill-bg: rgba(18, 14, 46, 0.32);
+  --ruler-major: #C2B6E8;
+  --ruler-medium: #8678B8;
+  --ruler-minor: #50447E;
+  --ruler-baseline: rgba(212, 194, 255, 0.24);
+  --ruler-label: #C2B6E8;
+  --cal-empty: rgba(40, 32, 82, 0.44);
+  --cal-in-range: rgba(78, 60, 142, 0.56);
+  --slider-track: rgba(212, 194, 255, 0.28);
+  --taste-tone-a: rgba(50, 40, 98, 0.60);
+  --taste-tone-b: rgba(88, 68, 156, 0.68);
+  color-scheme: dark;
+}
+
+html[data-theme="lofi-nature"] {
+  --background: #102016;
+  --foreground: #F6F4EA;
+  --surface: rgba(20, 38, 26, 0.56);
+  --surface-alt: rgba(28, 48, 34, 0.62);
+  --surface-hover: rgba(40, 68, 48, 0.52);
+  --surface-inset: rgba(14, 28, 19, 0.46);
+  --surface-skeleton: rgba(46, 74, 54, 0.44);
+  --border: rgba(190, 224, 178, 0.22);
+  --border-subtle: rgba(190, 224, 178, 0.14);
+  --border-strong: rgba(190, 224, 178, 0.30);
+  --border-hover: rgba(230, 193, 90, 0.58);
+  --text-secondary: #DCE8D4;
+  --text-muted: #BAD0B0;
+  --text-subtle: #A2BC96;
+  --text-faint: #8FA884;
+  --text-dim: #748E6A;
+  --text-ghost: #3A5238;
+  --overlay-bg: rgba(9, 18, 12, 0.56);
+  --theme-radius: 16px;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --lofi-card-bg: rgba(16, 32, 22, 0.36);
+  --lofi-card-border: rgba(198, 228, 184, 0.26);
+  --lofi-card-shadow: 0 14px 36px rgba(4, 12, 7, 0.26), inset 0 1px 0 rgba(244, 240, 214, 0.15);
+  --lofi-pill-bg: rgba(16, 32, 22, 0.32);
+  --ruler-major: #BAD0B0;
+  --ruler-medium: #829C78;
+  --ruler-minor: #4E6648;
+  --ruler-baseline: rgba(190, 224, 178, 0.24);
+  --ruler-label: #BAD0B0;
+  --cal-empty: rgba(36, 62, 44, 0.44);
+  --cal-in-range: rgba(68, 106, 76, 0.58);
+  --slider-track: rgba(190, 224, 178, 0.26);
+  --taste-tone-a: rgba(44, 72, 52, 0.58);
+  --taste-tone-b: rgba(78, 114, 84, 0.68);
+  color-scheme: dark;
+}
+
+html[data-theme="lofi-sakura"] {
+  --background: #1D1325;
+  --foreground: #FDF2F6;
+  --surface: rgba(42, 24, 48, 0.56);
+  --surface-alt: rgba(54, 30, 60, 0.62);
+  --surface-hover: rgba(72, 40, 78, 0.52);
+  --surface-inset: rgba(30, 17, 36, 0.46);
+  --surface-skeleton: rgba(80, 48, 86, 0.42);
+  --border: rgba(255, 198, 218, 0.24);
+  --border-subtle: rgba(255, 198, 218, 0.14);
+  --border-strong: rgba(255, 198, 218, 0.32);
+  --border-hover: rgba(255, 158, 184, 0.62);
+  --text-secondary: #F2D7E2;
+  --text-muted: #D8B2C4;
+  --text-subtle: #C299AD;
+  --text-faint: #AC8296;
+  --text-dim: #926A7E;
+  --text-ghost: #523446;
+  --overlay-bg: rgba(20, 10, 26, 0.56);
+  --theme-radius: 16px;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --lofi-card-bg: rgba(36, 20, 42, 0.36);
+  --lofi-card-border: rgba(255, 208, 224, 0.28);
+  --lofi-card-shadow: 0 14px 36px rgba(18, 6, 22, 0.28), inset 0 1px 0 rgba(255, 238, 246, 0.16);
+  --lofi-pill-bg: rgba(36, 20, 42, 0.32);
+  --ruler-major: #D8B2C4;
+  --ruler-medium: #A2788E;
+  --ruler-minor: #664658;
+  --ruler-baseline: rgba(255, 198, 218, 0.24);
+  --ruler-label: #D8B2C4;
+  --cal-empty: rgba(74, 42, 74, 0.44);
+  --cal-in-range: rgba(132, 70, 114, 0.58);
+  --slider-track: rgba(255, 198, 218, 0.28);
+  --taste-tone-a: rgba(82, 46, 80, 0.58);
+  --taste-tone-b: rgba(138, 76, 118, 0.68);
+  color-scheme: dark;
+}
+
+html[data-theme="lofi-train"] {
+  --background: #101726;
+  --foreground: #F6F0E6;
+  --surface: rgba(20, 28, 46, 0.58);
+  --surface-alt: rgba(26, 36, 58, 0.64);
+  --surface-hover: rgba(38, 52, 80, 0.52);
+  --surface-inset: rgba(14, 20, 34, 0.48);
+  --surface-skeleton: rgba(46, 62, 92, 0.42);
+  --border: rgba(226, 208, 184, 0.22);
+  --border-subtle: rgba(226, 208, 184, 0.14);
+  --border-strong: rgba(226, 208, 184, 0.30);
+  --border-hover: rgba(245, 185, 113, 0.60);
+  --text-secondary: #DED7CC;
+  --text-muted: #BFC4D4;
+  --text-subtle: #A4ACBE;
+  --text-faint: #8C95AA;
+  --text-dim: #737D94;
+  --text-ghost: #3C465E;
+  --overlay-bg: rgba(8, 12, 22, 0.58);
+  --theme-radius: 14px;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --lofi-card-bg: rgba(16, 22, 38, 0.38);
+  --lofi-card-border: rgba(232, 214, 188, 0.26);
+  --lofi-card-shadow: 0 14px 36px rgba(4, 8, 18, 0.28), inset 0 1px 0 rgba(255, 236, 208, 0.15);
+  --lofi-pill-bg: rgba(16, 22, 38, 0.34);
+  --ruler-major: #BFC4D4;
+  --ruler-medium: #848EA6;
+  --ruler-minor: #4D5770;
+  --ruler-baseline: rgba(226, 208, 184, 0.24);
+  --ruler-label: #BFC4D4;
+  --cal-empty: rgba(34, 46, 70, 0.44);
+  --cal-in-range: rgba(74, 92, 128, 0.58);
+  --slider-track: rgba(226, 208, 184, 0.28);
+  --taste-tone-a: rgba(44, 58, 86, 0.58);
+  --taste-tone-b: rgba(86, 102, 138, 0.68);
+  color-scheme: dark;
+}
+
+html[data-theme="lofi-autumn"] {
+  --background: #1F130D;
+  --foreground: #FCF2E8;
+  --surface: rgba(42, 22, 14, 0.56);
+  --surface-alt: rgba(54, 28, 18, 0.62);
+  --surface-hover: rgba(74, 38, 22, 0.52);
+  --surface-inset: rgba(28, 14, 9, 0.46);
+  --surface-skeleton: rgba(82, 44, 26, 0.42);
+  --border: rgba(250, 196, 152, 0.24);
+  --border-subtle: rgba(250, 196, 152, 0.14);
+  --border-strong: rgba(250, 196, 152, 0.32);
+  --border-hover: rgba(242, 139, 80, 0.62);
+  --text-secondary: #F0D6C0;
+  --text-muted: #D8B496;
+  --text-subtle: #C29A7A;
+  --text-faint: #AC8466;
+  --text-dim: #926A4E;
+  --text-ghost: #523322;
+  --overlay-bg: rgba(18, 8, 4, 0.56);
+  --theme-radius: 16px;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --lofi-card-bg: rgba(34, 18, 12, 0.36);
+  --lofi-card-border: rgba(255, 206, 162, 0.28);
+  --lofi-card-shadow: 0 14px 36px rgba(16, 6, 2, 0.28), inset 0 1px 0 rgba(255, 232, 204, 0.16);
+  --lofi-pill-bg: rgba(34, 18, 12, 0.32);
+  --ruler-major: #D8B496;
+  --ruler-medium: #A27A5A;
+  --ruler-minor: #66462E;
+  --ruler-baseline: rgba(250, 196, 152, 0.24);
+  --ruler-label: #D8B496;
+  --cal-empty: rgba(70, 36, 22, 0.44);
+  --cal-in-range: rgba(128, 66, 36, 0.58);
+  --slider-track: rgba(250, 196, 152, 0.28);
+  --taste-tone-a: rgba(82, 42, 24, 0.58);
+  --taste-tone-b: rgba(138, 72, 38, 0.68);
+  color-scheme: dark;
+}
+
+html[data-theme="lofi-ocean"] {
+  --background: #071A24;
+  --foreground: #ECFAF8;
+  --surface: rgba(10, 38, 52, 0.54);
+  --surface-alt: rgba(14, 48, 64, 0.60);
+  --surface-hover: rgba(20, 64, 84, 0.50);
+  --surface-inset: rgba(6, 26, 36, 0.44);
+  --surface-skeleton: rgba(24, 70, 88, 0.42);
+  --border: rgba(154, 236, 228, 0.24);
+  --border-subtle: rgba(154, 236, 228, 0.14);
+  --border-strong: rgba(154, 236, 228, 0.32);
+  --border-hover: rgba(110, 231, 216, 0.62);
+  --text-secondary: #CBEAE8;
+  --text-muted: #9FCED0;
+  --text-subtle: #82B6BC;
+  --text-faint: #6CA0A8;
+  --text-dim: #548690;
+  --text-ghost: #244C56;
+  --overlay-bg: rgba(4, 14, 20, 0.56);
+  --theme-radius: 16px;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --lofi-card-bg: rgba(8, 30, 42, 0.34);
+  --lofi-card-border: rgba(168, 242, 236, 0.28);
+  --lofi-card-shadow: 0 14px 36px rgba(2, 10, 16, 0.28), inset 0 1px 0 rgba(220, 255, 252, 0.16);
+  --lofi-pill-bg: rgba(8, 30, 42, 0.30);
+  --ruler-major: #9FCED0;
+  --ruler-medium: #649CA2;
+  --ruler-minor: #36646E;
+  --ruler-baseline: rgba(154, 236, 228, 0.24);
+  --ruler-label: #9FCED0;
+  --cal-empty: rgba(18, 56, 72, 0.44);
+  --cal-in-range: rgba(34, 102, 118, 0.58);
+  --slider-track: rgba(154, 236, 228, 0.28);
+  --taste-tone-a: rgba(24, 72, 88, 0.58);
+  --taste-tone-b: rgba(44, 118, 134, 0.68);
+  color-scheme: dark;
 }
 
 /* Reduced motion keeps opacity fades and drops movement. Press feedback is a
@@ -205,8 +731,8 @@ body {
   padding: 0;
   width: 100%;
   overflow-x: hidden;
-  background-color: #080808;
-  color: #EDEDE8;
+  background-color: var(--background);
+  color: var(--foreground);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scrollbar-width: none;
@@ -277,12 +803,12 @@ body::-webkit-scrollbar,
   background: linear-gradient(
     to right,
     var(--music-accent) var(--taste-stop),
-    #26261F var(--taste-stop)
+    var(--slider-track) var(--taste-stop)
   );
 }
 .taste-slider::-moz-range-track {
   height: 2px;
-  background: #26261F;
+  background: var(--slider-track);
 }
 .taste-slider::-moz-range-progress {
   height: 2px;
@@ -296,7 +822,7 @@ body::-webkit-scrollbar,
   height: 10px;
   margin-top: -4px;
   border-radius: 50%;
-  background: #080808;
+  background: var(--background);
   border: 2px solid var(--music-accent);
   transition: scale var(--motion-hover) var(--ease-snappy);
 }
@@ -305,7 +831,7 @@ body::-webkit-scrollbar,
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #080808;
+  background: var(--background);
   border: 2px solid var(--music-accent);
   transition: scale var(--motion-hover) var(--ease-snappy);
 }
@@ -318,12 +844,12 @@ body::-webkit-scrollbar,
 
 /* Calendar heatmap count shading levels following chosen accent token */
 .calendar-level-0 {
-  background-color: #1C1C1A;
+  background-color: var(--cal-empty);
 }
 
 /* Empty days inside a calendar selection, lifted so the range reads against dimmed days outside it */
 .calendar-level-0.calendar-in-range {
-  background-color: #353535;
+  background-color: var(--cal-in-range);
 }
 
 /* Pointer capture locks :hover on the anchor cell during drag; suppress its hover outline until release */
@@ -332,24 +858,19 @@ body::-webkit-scrollbar,
 }
 
 .calendar-level-1 {
-  background-color: color-mix(in srgb, var(--music-accent) 22%, #1C1C1A);
+  background-color: color-mix(in srgb, var(--music-accent) 22%, var(--cal-empty));
 }
 
 .calendar-level-2 {
-  background-color: color-mix(in srgb, var(--music-accent) 45%, #1C1C1A);
+  background-color: color-mix(in srgb, var(--music-accent) 45%, var(--cal-empty));
 }
 
 .calendar-level-3 {
-  background-color: color-mix(in srgb, var(--music-accent) 70%, #1C1C1A);
+  background-color: color-mix(in srgb, var(--music-accent) 70%, var(--cal-empty));
 }
 
 .calendar-level-4 {
-  background-color: color-mix(in srgb, var(--music-accent) 100%, #1C1C1A);
-}
-
-:root {
-  --taste-tone-a: #2A2A24;
-  --taste-tone-b: #47473B;
+  background-color: color-mix(in srgb, var(--music-accent) 100%, var(--cal-empty));
 }
 
 .taste-tone-a {
@@ -361,8 +882,671 @@ body::-webkit-scrollbar,
 }
 
 .taste-gap {
-  background: repeating-linear-gradient(135deg, transparent 0 3px, #2A2A24 3px 4px);
+  background: repeating-linear-gradient(135deg, transparent 0 3px, var(--taste-tone-a) 3px 4px);
 }
 
+/* =========================================================================
+   Full-app theme atmosphere & utility remapping for non-terminal themes.
+   The default "terminal" theme keeps exact upstream styling untouched.
+   ========================================================================= */
+
+html[data-theme="vapor"] #music-page-root {
+  background-image:
+    radial-gradient(ellipse 70% 45% at 15% 0%, color-mix(in srgb, var(--music-accent) 12%, transparent), transparent 65%),
+    radial-gradient(ellipse 60% 40% at 90% 100%, rgba(124, 58, 237, 0.14), transparent 60%);
+}
+
+html[data-theme="midnight"] #music-page-root {
+  background-image:
+    radial-gradient(ellipse 65% 40% at 85% 0%, rgba(56, 189, 248, 0.08), transparent 65%);
+}
+
+html[data-theme="phosphor"] #music-page-root::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 190, 92, 0.022) 0px,
+    rgba(255, 190, 92, 0.022) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+html[data-theme="paper"] #music-page-root {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255, 255, 255, 0.45), transparent 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="phosphor"] #music-page-root::after {
+    display: none;
+  }
+}
+
+/* Scoped remapping of core dark-terminal utility colors so every existing view,
+   modal, profile, chart, and footer transforms seamlessly with the chosen theme. */
+html[data-theme]:not([data-theme="terminal"]) .bg-\[\#080808\] { background-color: var(--background); }
+html[data-theme]:not([data-theme="terminal"]) .bg-\[\#080808\]\/85 { background-color: var(--overlay-bg); }
+html[data-theme]:not([data-theme="terminal"]) .bg-\[\#0B0B0A\] { background-color: var(--surface); }
+html[data-theme]:not([data-theme="terminal"]) .bg-\[\#0E0E0D\] { background-color: var(--surface); }
+html[data-theme]:not([data-theme="terminal"]) .bg-\[\#111110\] { background-color: var(--surface-hover); }
+html[data-theme]:not([data-theme="terminal"]) .bg-\[\#121210\] { background-color: var(--surface-alt); }
+html[data-theme]:not([data-theme="terminal"]) .bg-\[\#121211\] { background-color: var(--surface-alt); }
+html[data-theme]:not([data-theme="terminal"]) .bg-\[\#141413\] { background-color: var(--surface-inset); }
+html[data-theme]:not([data-theme="terminal"]) .bg-\[\#191917\] { background-color: var(--surface-skeleton); }
+html[data-theme]:not([data-theme="terminal"]) .bg-\[\#1C1C1A\] { background-color: var(--border); }
+html[data-theme]:not([data-theme="terminal"]) .bg-\[\#2A2A25\] { background-color: var(--taste-tone-a); }
+html[data-theme]:not([data-theme="terminal"]) .bg-\[\#3A3A32\] { background-color: var(--taste-tone-b); }
+
+html[data-theme]:not([data-theme="terminal"]) .hover\:bg-\[\#111110\]:hover { background-color: var(--surface-hover); }
+html[data-theme]:not([data-theme="terminal"]) .hover\:bg-\[\#121210\]:hover { background-color: var(--surface-alt); }
+html[data-theme]:not([data-theme="terminal"]) .hover\:bg-\[\#141413\]:hover { background-color: var(--surface-inset); }
+
+html[data-theme]:not([data-theme="terminal"]) .text-\[\#EDEDE8\] { color: var(--foreground); }
+html[data-theme]:not([data-theme="terminal"]) .text-\[\#A0A099\] { color: var(--text-secondary); }
+html[data-theme]:not([data-theme="terminal"]) .text-\[\#8A8A83\] { color: var(--text-muted); }
+html[data-theme]:not([data-theme="terminal"]) .text-\[\#8A8A82\] { color: var(--text-muted); }
+html[data-theme]:not([data-theme="terminal"]) .text-\[\#6A6A64\] { color: var(--text-subtle); }
+html[data-theme]:not([data-theme="terminal"]) .text-\[\#5A5A55\] { color: var(--text-faint); }
+html[data-theme]:not([data-theme="terminal"]) .text-\[\#4A4A46\] { color: var(--text-dim); }
+html[data-theme]:not([data-theme="terminal"]) .text-\[\#3A3A36\] { color: var(--text-dim); }
+html[data-theme]:not([data-theme="terminal"]) .text-\[\#2E2E2A\] { color: var(--text-ghost); }
+
+html[data-theme]:not([data-theme="terminal"]) .hover\:text-\[\#EDEDE8\]:hover { color: var(--foreground); }
+html[data-theme]:not([data-theme="terminal"]) .group:hover .group-hover\:text-\[\#EDEDE8\] { color: var(--foreground); }
+
+html[data-theme]:not([data-theme="terminal"]) .border-\[\#191917\] { border-color: var(--border-subtle); }
+html[data-theme]:not([data-theme="terminal"]) .border-\[\#1C1C1A\] { border-color: var(--border); }
+html[data-theme]:not([data-theme="terminal"]) .border-\[\#1F1F1C\] { border-color: var(--border-subtle); }
+html[data-theme]:not([data-theme="terminal"]) .border-\[\#26261F\] { border-color: var(--border-strong); }
+html[data-theme]:not([data-theme="terminal"]) .hover\:border-\[\#3A3A32\]:hover { border-color: var(--border-hover); }
+html[data-theme]:not([data-theme="terminal"]) .hover\:border-\[\#3A3A36\]:hover { border-color: var(--border-hover); }
+
+html[data-theme]:not([data-theme="terminal"]) .font-display { font-family: var(--font-display); }
+html[data-theme="paper"] header h1,
+html[data-theme="paper"] [aria-label="Metric ribbon summary"] .font-display {
+  letter-spacing: -0.025em;
+}
+html[data-theme]:not([data-theme="terminal"]) [role="dialog"] > div {
+  border-radius: var(--theme-radius);
+}
+html[data-theme="paper"] [role="dialog"] > div {
+  box-shadow: 0 24px 64px rgba(28, 25, 21, 0.16);
+}
+
+/* Subtle accent sheen while a section decodes from cipher glyphs back to text */
+html:not([data-theme="paper"]) [data-cipher-active="true"] {
+  text-shadow: 0 0 12px color-mix(in srgb, var(--music-accent) 30%, transparent);
+}
+
+html[data-theme="paper"] [data-cipher-active="true"] {
+  text-shadow: 0 0 8px color-mix(in srgb, var(--music-accent) 18%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cipher-active="true"] {
+    text-shadow: none !important;
+  }
+}
+
+/* =========================================================================
+   Complete Structural Transformation for Lo-fi Themes
+   Turns the sharp futuristic console into a cozy frosted-glass music journal
+   floating over live rain, snow, space, or forest canvas backdrops.
+   ========================================================================= */
+
+html[data-theme^="lofi-"] body {
+  font-family: var(--font-sans);
+}
+
+html[data-theme^="lofi-"] #music-page-root {
+  background-color: transparent !important;
+  font-family: var(--font-sans);
+}
+
+/* Replace harsh monospace styling with soft, warm rounded typography */
+html[data-theme^="lofi-"] .font-mono,
+html[data-theme^="lofi-"] .font-sans {
+  font-family: var(--font-sans) !important;
+}
+
+html[data-theme^="lofi-"] .font-display {
+  font-family: var(--font-display) !important;
+}
+
+html[data-theme^="lofi-"] header h1 {
+  font-family: var(--font-display) !important;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  text-shadow: 0 2px 18px color-mix(in srgb, var(--music-accent) 18%, transparent);
+}
+
+html[data-theme="lofi-snow"] header h1 {
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.85);
+}
+
+/* Mode tabs become a cozy floating sheer-glass pill bar */
+html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] {
+  border-bottom: 0;
+  background: var(--lofi-pill-bg);
+  border: 1px solid var(--lofi-card-border);
+  border-radius: 9999px;
+  padding: 6px 10px;
+  -webkit-backdrop-filter: blur(8px) saturate(138%);
+  backdrop-filter: blur(8px) saturate(138%);
+  box-shadow: var(--lofi-card-shadow);
+}
+
+html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] > div:first-child {
+  gap: 4px;
+}
+
+html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] [role="tab"] {
+  border-bottom: 0 !important;
+  border-radius: 9999px;
+  padding: 6px 14px;
+  font-weight: 500;
+  transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="true"] {
+  background: color-mix(in srgb, var(--music-accent) 18%, transparent);
+  color: var(--music-accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--music-accent) 42%, transparent);
+}
+
+html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="false"]:hover {
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+
+html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] > div:last-child button {
+  border-bottom: 0 !important;
+  border-radius: 9999px;
+  padding: 6px;
+}
+
+html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] > div:last-child button:hover {
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+
+/* Metric ribbon splits into 4 floating sheer-glass cards */
+html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] {
+  background-color: transparent !important;
+  border: 0 !important;
+  gap: 12px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] > div {
+  background: var(--lofi-card-bg) !important;
+  border: 1px solid var(--lofi-card-border);
+  border-radius: var(--theme-radius);
+  padding: 12px 18px;
+  -webkit-backdrop-filter: blur(8px) saturate(138%);
+  backdrop-filter: blur(8px) saturate(138%);
+  box-shadow: var(--lofi-card-shadow);
+  transition: transform 200ms var(--ease-expressive), border-color 180ms ease;
+}
+
+html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] > div:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-1px);
+}
+
+html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] .font-display {
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* Overview & section panels become crystal-clear frosted cards */
+html[data-theme^="lofi-"] [data-cipher-section] {
+  background: var(--lofi-card-bg);
+  border: 1px solid var(--lofi-card-border);
+  border-radius: var(--theme-radius);
+  padding: 14px 18px;
+  -webkit-backdrop-filter: blur(8px) saturate(138%);
+  backdrop-filter: blur(8px) saturate(138%);
+  box-shadow: var(--lofi-card-shadow);
+}
+
+/* Crisp subtle legibility shadow when text floats over sheer glass */
+html[data-theme^="lofi-"]:not([data-theme="lofi-snow"]) section[aria-label="Metric ribbon summary"],
+html[data-theme^="lofi-"]:not([data-theme="lofi-snow"]) [data-cipher-section],
+html[data-theme^="lofi-"]:not([data-theme="lofi-snow"]) nav[aria-label="Listening index view modes"] {
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.36);
+}
+
+html[data-theme="lofi-snow"] section[aria-label="Metric ribbon summary"],
+html[data-theme="lofi-snow"] [data-cipher-section],
+html[data-theme="lofi-snow"] nav[aria-label="Listening index view modes"] {
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.65);
+}
+
+html[data-theme^="lofi-"] [role="listitem"] {
+  border-radius: 10px;
+  padding-left: 8px;
+  padding-right: 8px;
+  transition: background-color 160ms ease;
+}
+
+html[data-theme^="lofi-"] [role="listitem"]:hover {
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+
+html[data-theme^="lofi-"] [data-profile-kind] img,
+html[data-theme^="lofi-"] [data-profile-kind] .rounded {
+  border-radius: 8px;
+}
+
+/* Overview right column height & card spacing so glass cards breathe cleanly */
+html[data-theme^="lofi-"] .md\:h-\[584px\] {
+  height: auto;
+  min-height: 584px;
+}
+
+html[data-theme^="lofi-"] .md\:gap-0 {
+  gap: 12px;
+}
+
+html[data-theme^="lofi-"] [data-cipher-section] .border-b {
+  border-color: var(--border-subtle);
+}
+
+html[data-theme^="lofi-"] .text-music-accent {
+  text-shadow: 0 0 18px color-mix(in srgb, var(--music-accent) 28%, transparent);
+}
+
+html[data-theme="lofi-snow"] .text-music-accent {
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.55);
+}
+
+/* Soft frosted Atlas panels, inputs, and buttons */
+html[data-theme^="lofi-"] [role="tablist"] {
+  border-radius: 9999px;
+}
+
+html[data-theme^="lofi-"] [role="tablist"] button {
+  border-radius: 9999px;
+}
+
+html[data-theme^="lofi-"] footer {
+  background: var(--lofi-pill-bg);
+  border: 1px solid var(--lofi-card-border);
+  border-radius: 9999px;
+  padding: 10px 18px;
+  margin-top: 24px;
+  -webkit-backdrop-filter: blur(8px) saturate(138%);
+  backdrop-filter: blur(8px) saturate(138%);
+}
+
+/* Modals transform into airy frosted glass sheets */
+html[data-theme^="lofi-"] [role="dialog"] {
+  background-color: var(--overlay-bg) !important;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+html[data-theme^="lofi-"] [role="dialog"] > div {
+  background: var(--surface) !important;
+  border-color: var(--lofi-card-border) !important;
+  border-radius: 18px !important;
+  -webkit-backdrop-filter: blur(14px) saturate(138%);
+  backdrop-filter: blur(14px) saturate(138%);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+html[data-theme="lofi-snow"] [role="dialog"] > div {
+  box-shadow: 0 24px 64px rgba(30, 50, 74, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+html[data-theme^="lofi-"] [role="dialog"] > div > div:first-child,
+html[data-theme^="lofi-"] [role="dialog"] > div > div:last-child {
+  background: transparent !important;
+  border-color: var(--border) !important;
+}
+
+html[data-theme^="lofi-"] [role="dialog"] button[role="radio"] {
+  background: var(--surface-inset) !important;
+  border-radius: 14px !important;
+}
+
+/* Softer rounded corners on Atlas cards and interactive buttons */
+html[data-theme^="lofi-"] .bg-\[\#0B0B0A\],
+html[data-theme^="lofi-"] .bg-\[\#0E0E0D\],
+html[data-theme^="lofi-"] .bg-\[\#121211\] {
+  border-radius: var(--theme-radius);
+  -webkit-backdrop-filter: blur(8px) saturate(135%);
+  backdrop-filter: blur(8px) saturate(135%);
+}
+
+/* Make the zoom ruler sit cleanly on a soft subtle glass strip */
+html[data-theme^="lofi-"] [aria-label="Date range"] {
+  border-radius: 12px;
+}
+
+/* Keep the loading veil matched to theme background during transitions */
+html[data-theme^="lofi-"] #music-page-root > div[aria-hidden="true"] {
+  background-color: var(--background) !important;
+}
+
+/* =========================================================================
+   Luxury Micro-Craft Layer
+   Inspired by Rauno Freiberg, Emil Kowalski, Jakub Krehel, Josh Comeau,
+   and modern oklch() / color-mix() / mask-composite lighting techniques.
+   Strictly scoped away from the default "terminal" theme.
+   ========================================================================= */
+
+/* 1. Perceptually uniform oklch() accent & highlight mixing */
+@supports (color: color-mix(in oklch, red, white)) {
+  html[data-theme]:not([data-theme="terminal"]) {
+    --color-music-accent-hover: color-mix(in oklch, var(--music-accent) 76%, white);
+    --lux-spot-color: color-mix(in oklch, var(--music-accent) 14%, transparent);
+    --lux-rim-color: color-mix(in oklch, var(--music-accent) 62%, white);
+    --lux-rim-soft: oklch(1 0 0 / 0.14);
+  }
+  html[data-theme="paper"],
+  html[data-theme="lofi-snow"] {
+    --color-music-accent-hover: color-mix(in oklch, var(--music-accent) 82%, black);
+    --lux-spot-color: color-mix(in oklch, var(--music-accent) 9%, transparent);
+    --lux-rim-color: color-mix(in oklch, var(--music-accent) 48%, white);
+    --lux-rim-soft: oklch(1 0 0 / 0.72);
+  }
+}
+
+/* Fallback for browsers without oklch color-mix */
+html[data-theme]:not([data-theme="terminal"]) {
+  --lux-spot-color: color-mix(in srgb, var(--music-accent) 10%, transparent);
+  --lux-rim-color: color-mix(in srgb, var(--music-accent) 55%, white);
+  --lux-rim-soft: rgba(255, 255, 255, 0.12);
+}
+
+/* 2. Fine monochrome SVG fractal noise film grain (anti-banding & tactile depth) */
+html[data-theme]:not([data-theme="terminal"]) #music-page-root::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 45;
+  opacity: 0.038;
+  mix-blend-mode: soft-light;
+  background-repeat: repeat;
+  background-size: 220px 220px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+html[data-theme="paper"]:not([data-theme="terminal"]) #music-page-root::before,
+html[data-theme="lofi-snow"]:not([data-theme="terminal"]) #music-page-root::before {
+  opacity: 0.028;
+  mix-blend-mode: multiply;
+}
+
+html[data-theme^="lofi-"]:not([data-theme="lofi-snow"]) #music-page-root::before {
+  opacity: 0.044;
+}
+
+/* 3. Art-directed atmospheric color grading washes & vignettes per studio theme.
+   (Lo-fi themes paint their color grade directly on the ThemeBackdrop canvas
+   so particles, washes, and vignette composite in one crisp layer.) */
+
+html[data-theme="nord"] #music-page-root {
+  background-image:
+    radial-gradient(ellipse 72% 46% at 80% 0%, rgba(136, 192, 208, 0.09), transparent 65%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, transparent 56%, rgba(18, 22, 30, 0.28) 100%);
+}
+
+html[data-theme="phosphor"] #music-page-root {
+  background-image:
+    radial-gradient(ellipse 75% 55% at 50% 45%, rgba(255, 158, 44, 0.045), transparent 68%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, transparent 50%, rgba(4, 3, 2, 0.45) 100%);
+}
+
+/* 4. Multi-layer elevation & specular top-edge rims for studio non-terminal themes */
+html[data-theme="midnight"] [data-cipher-section],
+html[data-theme="vapor"] [data-cipher-section],
+html[data-theme="nord"] [data-cipher-section],
+html[data-theme="phosphor"] [data-cipher-section] {
+  border-radius: var(--theme-radius);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 8px 28px rgba(0, 0, 0, 0.18);
+}
+
+html[data-theme="paper"] [data-cipher-section] {
+  border-radius: var(--theme-radius);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 20px rgba(28, 25, 21, 0.05);
+}
+
+/* Lo-fi elevated frosted glass with overhead machined bevel */
+html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] > div,
+html[data-theme^="lofi-"] [data-cipher-section],
+html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] {
+  box-shadow:
+    inset 0 1px 0 var(--lux-rim-soft),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+    0 1px 2px rgba(0, 0, 0, 0.18),
+    0 16px 40px rgba(0, 0, 0, 0.24);
+}
+
+html[data-theme="lofi-snow"] section[aria-label="Metric ribbon summary"] > div,
+html[data-theme="lofi-snow"] [data-cipher-section],
+html[data-theme="lofi-snow"] nav[aria-label="Listening index view modes"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(88, 118, 152, 0.08),
+    0 1px 3px rgba(30, 50, 74, 0.06),
+    0 14px 36px rgba(30, 50, 74, 0.10);
+}
+
+/* 5. Cursor-tracked ambient spotlight & 1px mask-composited specular border rim */
+html[data-theme]:not([data-theme="terminal"]) section[aria-label="Metric ribbon summary"] > div,
+html[data-theme]:not([data-theme="terminal"]) [data-cipher-section],
+html[data-theme]:not([data-theme="terminal"]) nav[aria-label="Listening index view modes"],
+html[data-theme]:not([data-theme="terminal"]) [role="dialog"] > div {
+  position: relative;
+}
+
+html[data-theme]:not([data-theme="terminal"]) section[aria-label="Metric ribbon summary"] > div::before,
+html[data-theme]:not([data-theme="terminal"]) [data-cipher-section]::before,
+html[data-theme]:not([data-theme="terminal"]) nav[aria-label="Listening index view modes"]::before,
+html[data-theme]:not([data-theme="terminal"]) [role="dialog"] > div::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 280ms var(--ease-out-strong);
+  background: radial-gradient(
+    360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    var(--lux-spot-color),
+    transparent 52%
+  );
+}
+
+html[data-theme]:not([data-theme="terminal"]) section[aria-label="Metric ribbon summary"] > div::after,
+html[data-theme]:not([data-theme="terminal"]) [data-cipher-section]::after,
+html[data-theme]:not([data-theme="terminal"]) nav[aria-label="Listening index view modes"]::after,
+html[data-theme]:not([data-theme="terminal"]) [role="dialog"] > div::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 240ms var(--ease-out-strong);
+  background: radial-gradient(
+    260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    var(--lux-rim-color),
+    transparent 56%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* Soft ambient resting rim on lo-fi cards so the top edge always catches faint overhead light */
+html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] > div::after,
+html[data-theme^="lofi-"] [data-cipher-section]::after,
+html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"]::after {
+  opacity: 0.42;
+  background: linear-gradient(
+    180deg,
+    var(--lux-rim-soft) 0%,
+    transparent 45%
+  );
+}
+
+/* Activate pointer spotlight & illuminated rim when SurfaceLightingEffect tracks the cursor */
+html[data-theme]:not([data-theme="terminal"]) section[aria-label="Metric ribbon summary"] > div[data-spot-active="true"]::before,
+html[data-theme]:not([data-theme="terminal"]) [data-cipher-section][data-spot-active="true"]::before,
+html[data-theme]:not([data-theme="terminal"]) nav[aria-label="Listening index view modes"][data-spot-active="true"]::before,
+html[data-theme]:not([data-theme="terminal"]) [role="dialog"] > div[data-spot-active="true"]::before {
+  opacity: 1;
+}
+
+html[data-theme]:not([data-theme="terminal"]) section[aria-label="Metric ribbon summary"] > div[data-spot-active="true"]::after,
+html[data-theme]:not([data-theme="terminal"]) [data-cipher-section][data-spot-active="true"]::after,
+html[data-theme]:not([data-theme="terminal"]) nav[aria-label="Listening index view modes"][data-spot-active="true"]::after,
+html[data-theme]:not([data-theme="terminal"]) [role="dialog"] > div[data-spot-active="true"]::after {
+  opacity: 0.92;
+  background:
+    radial-gradient(
+      260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      var(--lux-rim-color),
+      transparent 56%
+    ),
+    linear-gradient(180deg, var(--lux-rim-soft) 0%, transparent 45%);
+}
+
+/* 6. Active lo-fi nav pill glossy sheen sweep (GPU-only transform) */
+html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="true"] {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--music-accent) 24%, transparent) 0%,
+    color-mix(in oklch, var(--music-accent) 14%, transparent) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, var(--music-accent) 45%, white),
+    inset 0 0 0 1px color-mix(in oklch, var(--music-accent) 42%, transparent),
+    0 2px 12px color-mix(in oklch, var(--music-accent) 18%, transparent);
+}
+
+html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -4px -35%;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 36%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 64%
+  );
+  transform: translateX(-120%) skewX(-18deg);
+  transition: transform 620ms var(--ease-expressive);
+}
+
+html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="true"]:hover::after {
+  transform: translateX(120%) skewX(-18deg);
+}
+
+/* 7. Tactile artwork inner outline so covers never bleed or vanish into surfaces */
+html[data-theme]:not([data-theme="terminal"]) [data-profile-kind] img,
+html[data-theme]:not([data-theme="terminal"]) [role="listitem"] img {
+  outline: 1px solid rgba(255, 255, 255, 0.11);
+  outline-offset: -1px;
+}
+
+html[data-theme="paper"] [data-profile-kind] img,
+html[data-theme="paper"] [role="listitem"] img,
+html[data-theme="lofi-snow"] [data-profile-kind] img,
+html[data-theme="lofi-snow"] [role="listitem"] img {
+  outline: 1px solid rgba(0, 0, 0, 0.08);
+  outline-offset: -1px;
+}
+
+/* 8. Subtle typographic precision (tabular counters, balanced headings, pretty copy) */
+html[data-theme]:not([data-theme="terminal"]) header h1,
+html[data-theme]:not([data-theme="terminal"]) [role="dialog"] h2 {
+  text-wrap: balance;
+}
+
+html[data-theme]:not([data-theme="terminal"]) [role="dialog"] p {
+  text-wrap: pretty;
+}
+
+html[data-theme]:not([data-theme="terminal"]) section[aria-label="Metric ribbon summary"] .font-display,
+html[data-theme]:not([data-theme="terminal"]) [role="listitem"] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile press feedback on lo-fi nav pills and buttons */
+html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] [role="tab"]:active,
+html[data-theme^="lofi-"] [role="dialog"] button:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme]:not([data-theme="terminal"]) #music-page-root::before {
+    display: none;
+  }
+  html[data-theme]:not([data-theme="terminal"]) [data-spot-active="true"]::before,
+  html[data-theme]:not([data-theme="terminal"]) [data-spot-active="true"]::after,
+  html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="true"]::after {
+    transition: none;
+    transform: none;
+  }
+  .radio-eq-bar {
+    animation: none;
+    height: 7px;
+  }
+}
+
+/* Header live radio pill & equalizer */
+@keyframes radio-eq-bounce {
+  0%, 100% {
+    height: 3px;
+  }
+  50% {
+    height: 11px;
+  }
+}
+
+.radio-eq-bar {
+  width: 2px;
+  height: 4px;
+  border-radius: 1px;
+  animation: radio-eq-bounce 900ms ease-in-out infinite;
+}
+
+.radio-eq-bar:nth-child(2) {
+  animation-delay: -300ms;
+  animation-duration: 780ms;
+}
+
+.radio-eq-bar:nth-child(3) {
+  animation-delay: -560ms;
+  animation-duration: 1020ms;
+}
+
+html[data-theme^="lofi-"] .header-radio-pill {
+  -webkit-backdrop-filter: blur(8px) saturate(138%);
+  backdrop-filter: blur(8px) saturate(138%);
+  box-shadow: var(--lofi-card-shadow);
+}
 
 

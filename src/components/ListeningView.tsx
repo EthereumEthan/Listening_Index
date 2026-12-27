@@ -13,7 +13,14 @@ import { SessionView } from "@/components/views/session-view/SessionView";
 import { SearchView } from "@/components/views/search-view/SearchView";
 import { ProfileView } from "@/components/views/search-view/ProfileView";
 import { CalendarView } from "@/components/views/CalendarView";
+const AtlasView = dynamic(
+  () => import("@/components/views/atlas-view/AtlasView").then((mod) => mod.AtlasView),
+  { ssr: false }
+);
 import { ListeningFooter } from "@/components/listening-view/ListeningFooter";
+import { CipherHoverEffect } from "@/components/CipherHoverEffect";
+import { SurfaceLightingEffect } from "@/components/SurfaceLightingEffect";
+import { ThemeBackdrop } from "@/components/ThemeBackdrop";
 import { MiniPlayerBar } from "@/components/listening-view/MiniPlayerBar";
 import {
   shouldShowMiniPlayer,
@@ -284,6 +291,14 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
   // Mode 5: Calendar selection and Taste detail level state
   const [calendarSelection, setCalendarSelection] = useState<CalendarSelection | null>(null);
   const [tasteLevel, setTasteLevel] = useState<number | null>(null);
+
+  // Mode 6: Atlas ribbon summary metrics
+  const [atlasMetrics, setAtlasMetrics] = useState<[string, string, string, string]>([
+    "--",
+    "--",
+    "--",
+    "--",
+  ]);
 
   // Mode 4: Search & Profile state
   const {
@@ -905,6 +920,7 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
     3: livePlayerMetrics,
     4: profileMetrics,
     5: calendarMetrics,
+    6: atlasMetrics,
   };
   const currentMetrics = metricByMode[activeMode];
 
@@ -966,6 +982,9 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
         activeMode === 5 ? "overflow-x-clip" : "overflow-x-hidden"
       }`}
     >
+      <ThemeBackdrop />
+      <CipherHoverEffect containerId="music-page-root" />
+      <SurfaceLightingEffect containerId="music-page-root" />
       {/* Black veil holding the screen as long as needed until real data is ready */}
       <div
         aria-hidden="true"
@@ -973,7 +992,7 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
           }`}
       />
       <main
-        className={`max-w-[1240px] w-full mx-auto px-4 py-3 sm:px-8 sm:py-4 md:px-10 md:py-5 min-h-[100dvh] flex flex-col justify-between ${
+        className={`relative z-10 max-w-[1240px] w-full mx-auto px-4 py-3 sm:px-8 sm:py-4 md:px-10 md:py-5 min-h-[100dvh] flex flex-col justify-between ${
           showMiniPlayer ? "pb-[72px] sm:pb-[76px] md:pb-[76px]" : ""
         }`}
       >
@@ -1055,7 +1074,7 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
           <div
             key={activeMode}
             aria-busy={isViewDimmed}
-            className={`h-auto ${activeMode === 3 || activeMode === 4 || activeMode === 5 ? "md:min-h-[584px] md:h-auto" : "md:h-[584px]"
+            className={`h-auto ${activeMode === 3 || activeMode === 4 || activeMode === 5 || activeMode === 6 ? "md:min-h-[584px] md:h-auto" : "md:h-[584px]"
               } transition-opacity duration-150 ${isViewDimmed
                 ? "opacity-60 pointer-events-none"
                 : "opacity-100"
@@ -1201,6 +1220,29 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
                   onTasteLevelChange={setTasteLevel}
                 />
               )
+            )}
+            {activeMode === 6 && (
+              <AtlasView
+                overview={currentOverview}
+                streamLogEntries={streamLogData.entries}
+                rangeLabel={overviewRangeLabel}
+                onMetricsChange={setAtlasMetrics}
+                onOpenProfile={(target) => {
+                  shouldPushHistoryRef.current = true;
+                  setActiveMode(4);
+                  handleOpenProfile(target);
+                  window.scrollTo(0, 0);
+                }}
+                onOpenSearchArtist={(artistName) => {
+                  shouldPushHistoryRef.current = true;
+                  setSearchQuery(artistName);
+                  setSearchFilter("artists");
+                  setSearchPage(1);
+                  setActiveMode(4);
+                  handleReturnToSearch();
+                  window.scrollTo(0, 0);
+                }}
+              />
             )}
           </div>
         </div>

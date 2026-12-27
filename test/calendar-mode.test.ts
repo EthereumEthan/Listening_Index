@@ -5,15 +5,16 @@ import { getRibbonLabels } from "../src/components/listening-view/MetricRibbon";
 import { BASE_MODES } from "../src/components/listening-view/ModeTabs";
 import { presetRange } from "../src/lib/range";
 
-test("parseModeParam accepts valid modes 0-5 and rejects invalid values", () => {
+test("parseModeParam accepts valid modes 0-6 and rejects invalid values", () => {
   assert.equal(parseModeParam("5"), 5);
   assert.equal(parseModeParam("0"), 0);
   assert.equal(parseModeParam("1"), 1);
   assert.equal(parseModeParam("2"), 2);
   assert.equal(parseModeParam("3"), 3);
   assert.equal(parseModeParam("4"), 4);
+  assert.equal(parseModeParam("6"), 6);
 
-  assert.equal(parseModeParam("6"), null);
+  assert.equal(parseModeParam("7"), null);
   assert.equal(parseModeParam("05"), null);
   assert.equal(parseModeParam(""), null);
   assert.equal(parseModeParam(null), null);
@@ -50,7 +51,7 @@ test("getRibbonLabels(5) returns the four calendar labels", () => {
   assert.deepEqual(labels, ["Plays", "Active days", "Daily avg", "Peak day"]);
 });
 
-test("BASE_MODES ids are [0, 1, 2, 5, 4]", () => {
+test("BASE_MODES ids are [0, 1, 2, 5, 6, 4]", () => {
   const ids = BASE_MODES.map((m) => m.id);
-  assert.deepEqual(ids, [0, 1, 2, 5, 4]);
+  assert.deepEqual(ids, [0, 1, 2, 5, 6, 4]);
 });

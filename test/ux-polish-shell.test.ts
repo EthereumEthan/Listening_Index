@@ -220,7 +220,7 @@ test("ModeTabs and SyncStatus use focus-ring without outline-none, and ModeTabs 
     )
   );
   const adminButtons = adminTabsMarkup.match(/<button\b[^>]*>/g) ?? [];
-  assert.equal(adminButtons.length, 10);
+  assert.equal(adminButtons.length, 11);
   for (const btn of adminButtons) {
     assert.match(btn, /\bfocus-ring\b/, `ModeTabs button missing focus-ring: ${btn}`);
     assert.match(btn, /\brelative\b/, `ModeTabs button missing relative: ${btn}`);
@@ -240,7 +240,7 @@ test("ModeTabs and SyncStatus use focus-ring without outline-none, and ModeTabs 
     )
   );
   const guestButtons = guestTabsMarkup.match(/<button\b[^>]*>/g) ?? [];
-  assert.equal(guestButtons.length, 7);
+  assert.equal(guestButtons.length, 8);
   for (const btn of guestButtons) {
     assert.match(btn, /\bfocus-ring\b/);
     assert.match(btn, /\brelative\b/);

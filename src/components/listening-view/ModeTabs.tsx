@@ -22,6 +22,7 @@ export const BASE_MODES: Array<{ id: Mode; label: string; abbrev: string }> = [
   { id: 1, label: "Stream log", abbrev: "Log" },
   { id: 2, label: "Sessions", abbrev: "Sessions" },
   { id: 5, label: "Calendar", abbrev: "Cal" },
+  { id: 6, label: "Atlas", abbrev: "Atlas" },
   { id: 4, label: "Search", abbrev: "Search" },
 ];
 

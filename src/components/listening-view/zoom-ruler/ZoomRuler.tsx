@@ -236,11 +236,11 @@ function readPalette(el: HTMLElement): RulerPalette {
   const fontFamily = cs.fontFamily || "monospace";
   return {
     accent,
-    major: "#8A8A82",
-    medium: "#5A5A52",
-    minor: "#3A3A32",
-    baseline: "#26261F",
-    label: "#8A8A82",
+    major: cs.getPropertyValue("--ruler-major").trim() || "#8A8A82",
+    medium: cs.getPropertyValue("--ruler-medium").trim() || "#5A5A52",
+    minor: cs.getPropertyValue("--ruler-minor").trim() || "#3A3A32",
+    baseline: cs.getPropertyValue("--ruler-baseline").trim() || "#26261F",
+    label: cs.getPropertyValue("--ruler-label").trim() || "#8A8A82",
     font: `10px ${fontFamily}`,
   };
 }
@@ -933,7 +933,7 @@ export function ZoomRuler({
       });
       accentObserver.observe(document.documentElement, {
         attributes: true,
-        attributeFilter: ["style", "class"],
+        attributeFilter: ["style", "class", "data-theme"],
       });
       if (document.body) {
         accentObserver.observe(document.body, {

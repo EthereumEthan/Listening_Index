@@ -146,6 +146,8 @@ export const ControlRow: React.FC<ControlRowProps> = ({
         if (profileKind === "artist") return "Artist profile";
         if (profileKind === "album") return "Album profile";
         return "Search";
+      case 6:
+        return "Global atlas & public data";
     }
   };
 
@@ -240,6 +242,8 @@ export const ControlRow: React.FC<ControlRowProps> = ({
         ) : null;
       case 5:
         return <CalendarLegend />;
+      case 6:
+        return null;
     }
   };
 

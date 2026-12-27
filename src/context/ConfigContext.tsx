@@ -6,6 +6,11 @@ import { detectLocalTimezone, syncLocalTimezoneCookie } from "@/lib/timezone-uti
 import {
   SiteConfigState,
   DEFAULT_SITE_CONFIG,
+  DEFAULT_THEME_ID,
+  THEME_STORAGE_KEY,
+  applyThemeToDom,
+  isValidThemeId,
+  normalizeThemeId,
   normalizeSiteConfig,
   generateConfigTsCode as buildConfigTsCode,
 } from "@/lib/config-utils";
@@ -108,18 +113,23 @@ export const ConfigProvider: React.FC<{
     applyAccentColorToDom(color);
   }, []);
 
-  // Sync document title and timezone cookie
+  // Sync document title, theme, and accent color
   const syncSideEffects = useCallback((cfg: SiteConfigState) => {
     if (typeof document !== "undefined") {
       document.title = `${cfg.title} | ${cfg.ownerName}`;
       applyAccentColorToDom(cfg.accentColor);
+      applyThemeToDom(normalizeThemeId(cfg.theme, DEFAULT_THEME_ID));
     }
   }, []);
 
-  // Guarantee immediate DOM accent recoloring whenever config.accentColor changes
+  // Guarantee immediate DOM accent & theme repaint whenever config changes
   useEffect(() => {
     applyAccentColorToDom(config.accentColor);
   }, [config.accentColor]);
+
+  useEffect(() => {
+    applyThemeToDom(normalizeThemeId(config.theme, DEFAULT_THEME_ID));
+  }, [config.theme]);
 
   // Run once on mount to initialize side effects and probe database status
   useEffect(() => {
@@ -128,16 +138,29 @@ export const ConfigProvider: React.FC<{
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       const parsed = stored ? JSON.parse(stored) : null;
+      const storedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      const localTheme = isValidThemeId(storedTheme) ? storedTheme : undefined;
       if (parsed && typeof parsed.accentColor === "string" && isValidHex(parsed.accentColor)) {
         const accentColor = normalizeHex(parsed.accentColor);
-        const localCfg = { ...(initialConfig || DEFAULT_CONFIG), accentColor };
+        const localCfg = {
+          ...(initialConfig || DEFAULT_CONFIG),
+          accentColor,
+          ...(localTheme ? { theme: localTheme } : {}),
+        };
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, accentColor }));
         setConfig(localCfg);
         setIsCustomized(true);
         syncSideEffects(localCfg);
       } else {
         if (stored) localStorage.removeItem(STORAGE_KEY);
-        syncSideEffects(config);
+        if (localTheme) {
+          const localCfg = { ...(initialConfig || DEFAULT_CONFIG), theme: localTheme };
+          setConfig(localCfg);
+          setIsCustomized(true);
+          syncSideEffects(localCfg);
+        } else {
+          syncSideEffects(config);
+        }
       }
     } catch {
       syncSideEffects(config);
@@ -154,7 +177,11 @@ export const ConfigProvider: React.FC<{
           if (data?.config) {
             const normalized = normalizeSiteConfig(data.config, DEFAULT_CONFIG);
             setDeployedConfig(normalized);
-            setConfig(prev => ({ ...normalized, accentColor: prev.accentColor }));
+            setConfig(prev => ({
+              ...normalized,
+              accentColor: prev.accentColor,
+              theme: prev.theme ?? normalized.theme,
+            }));
           }
         })
         .catch(() => {});
@@ -165,8 +192,12 @@ export const ConfigProvider: React.FC<{
   const updateConfig = useCallback(
     (patch: Partial<SiteConfigState>) => {
       const normalizedAccent = patch.accentColor ? normalizeHex(patch.accentColor) : undefined;
+      const normalizedTheme = patch.theme !== undefined ? normalizeThemeId(patch.theme, DEFAULT_THEME_ID) : undefined;
       if (normalizedAccent) {
         applyAccentColorToDom(normalizedAccent);
+      }
+      if (normalizedTheme) {
+        applyThemeToDom(normalizedTheme);
       }
 
       setConfig((prev) => {
@@ -174,9 +205,13 @@ export const ConfigProvider: React.FC<{
           ...prev,
           ...patch,
           accentColor: normalizedAccent || prev.accentColor,
+          theme: normalizedTheme ?? prev.theme ?? DEFAULT_THEME_ID,
         };
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, accentColor: next.accentColor }));
+          if (normalizedTheme) {
+            localStorage.setItem(THEME_STORAGE_KEY, normalizedTheme);
+          }
           setIsCustomized(true);
         } catch (e) {
           console.warn("[CONFIG] Failed to save configuration to localStorage:", e);
@@ -194,11 +229,13 @@ export const ConfigProvider: React.FC<{
   const resetToDefaults = useCallback(() => {
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(THEME_STORAGE_KEY);
       setIsCustomized(false);
     } catch (e) {
       console.warn("[CONFIG] Failed to remove configuration from localStorage:", e);
     }
     applyAccentColorToDom(DEFAULT_CONFIG.accentColor);
+    applyThemeToDom(normalizeThemeId(DEFAULT_CONFIG.theme, DEFAULT_THEME_ID));
     const prev = config;
     setConfig(DEFAULT_CONFIG);
     syncSideEffects(DEFAULT_CONFIG);
@@ -210,11 +247,13 @@ export const ConfigProvider: React.FC<{
   const resetLocalCustomizations = useCallback(() => {
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(THEME_STORAGE_KEY);
       setIsCustomized(false);
     } catch (e) {
       console.warn("[CONFIG] Failed to remove configuration from localStorage:", e);
     }
     applyAccentColorToDom(deployedConfig.accentColor);
+    applyThemeToDom(normalizeThemeId(deployedConfig.theme, DEFAULT_THEME_ID));
     const prev = config;
     setConfig(deployedConfig);
     syncSideEffects(deployedConfig);

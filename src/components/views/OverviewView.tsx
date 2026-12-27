@@ -73,7 +73,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   return (
     <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-4 md:gap-[26px] mt-4 md:mt-6">
       {/* Left Column: Top Tracks (1.5fr) */}
-      <div className="min-w-0">
+      <div className="min-w-0" data-cipher-section>
         <div className="flex justify-between items-baseline mb-2 select-none">
           <span className="font-mono text-[12px] text-[#5A5A55]">
             Top tracks
@@ -208,7 +208,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       {/* Right Column: Artist Index, Album Index, Activity Tracker (1fr) */}
       <div className="flex flex-col gap-4 md:gap-0 md:justify-between h-full min-w-0">
         {/* Artist index (top 5) */}
-        <div>
+        <div data-cipher-section>
           <div className="font-mono text-[12px] text-[#5A5A55] mb-2 select-none">
             Artist index
           </div>
@@ -276,7 +276,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </div>
 
         {/* Album index (top 5) */}
-        <div>
+        <div data-cipher-section>
           <div className="font-mono text-[12px] text-[#5A5A55] mb-2 select-none">
             Album index
           </div>

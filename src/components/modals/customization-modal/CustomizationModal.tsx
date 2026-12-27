@@ -11,7 +11,16 @@ import {
 } from "lucide-react";
 import { useConfig, SiteConfigState } from "@/context/ConfigContext";
 import { ColorPicker } from "@/components/modals/customization-modal/ColorPicker";
+import { ThemePicker } from "@/components/modals/customization-modal/ThemePicker";
 import { normalizeHex, applyAccentColorToDom } from "@/lib/color-utils";
+import {
+  DEFAULT_THEME_ID,
+  applyThemeToDom,
+  isLofiTheme,
+  normalizeThemeId,
+  type ThemeDefinition,
+} from "@/lib/themes";
+import { isCipherEnabled, setCipherEnabled } from "@/lib/cipher-scramble";
 import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
 import { useDialogFocus } from "@/lib/hooks/useDialogFocus";
 import { MODAL_EXIT_MS, modalBackdropClass, modalPanelClass, modalPhase } from "@/lib/modal-motion";
@@ -40,6 +49,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = () => {
   // Local draft state while modal is open
   const [draft, setDraft] = useState<SiteConfigState>(config);
   const [copiedCode, setCopiedCode] = useState<boolean>(false);
+  const [cipherOn, setCipherOn] = useState<boolean>(() => isCipherEnabled());
 
   // Lock document body scroll while modal is open
   useBodyScrollLock(isModalOpen);
@@ -92,6 +102,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = () => {
   // Close modal without applying uncommitted changes
   const handleCancel = useCallback(() => {
     applyAccentColorToDom(config.accentColor);
+    applyThemeToDom(normalizeThemeId(config.theme, DEFAULT_THEME_ID));
     closeModal();
   }, [closeModal, config]);
 
@@ -113,6 +124,19 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = () => {
   const handleColorChange = (hex: string) => {
     const normalized = normalizeHex(hex);
     setDraft((prev) => ({ ...prev, accentColor: normalized }));
+  };
+
+  // Theme picker change handler: previews theme immediately on draft
+  const handleThemeSelect = (themeDef: ThemeDefinition, applyDefaultAccent: boolean) => {
+    applyThemeToDom(themeDef.id);
+    if (applyDefaultAccent) {
+      applyAccentColorToDom(themeDef.defaultAccent);
+    }
+    setDraft((prev) => ({
+      ...prev,
+      theme: themeDef.id,
+      ...(applyDefaultAccent ? { accentColor: normalizeHex(themeDef.defaultAccent) } : {}),
+    }));
   };
 
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -144,10 +168,10 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = () => {
 
   // Save and apply changes to site (persists to Neon DB if authenticated, or local fallback)
   const handleSave = async () => {
-    // For unauthenticated visitors: save accent color locally to DOM & localStorage and close modal
+    // For unauthenticated visitors: save accent color & theme locally to DOM & localStorage and close modal
     if (!isAuthenticated) {
       applyAccentColorToDom(draft.accentColor);
-      updateConfig({ accentColor: draft.accentColor });
+      updateConfig({ accentColor: draft.accentColor, theme: draft.theme });
       closeModal();
       return;
     }
@@ -185,8 +209,10 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = () => {
   // Reset accent color to site owner's deployed color and clear local visitor override
   const handleResetColor = () => {
     const ownerColor = deployedConfig.accentColor;
-    setDraft((prev) => ({ ...prev, accentColor: ownerColor }));
+    const ownerTheme = normalizeThemeId(deployedConfig.theme, DEFAULT_THEME_ID);
+    setDraft((prev) => ({ ...prev, accentColor: ownerColor, theme: ownerTheme }));
     applyAccentColorToDom(ownerColor);
+    applyThemeToDom(ownerTheme);
     resetLocalCustomizations();
   };
 
@@ -294,7 +320,62 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = () => {
             </div>
           )}
 
-          {/* Section 2: Accent Color (Photo-App Color Picker) */}
+          {/* Section 2: Interface Theme */}
+          <div className="space-y-3">
+            <div className="flex items-baseline justify-between border-b border-[#1F1F1C] pb-1.5">
+              <span className="font-mono text-[11px] text-[#8A8A82]">
+                Theme
+              </span>
+              <span className="font-mono text-[10px] text-[#6A6A64]">
+                Changes palette, surfaces, and typography
+              </span>
+            </div>
+
+            <ThemePicker
+              theme={normalizeThemeId(draft.theme, DEFAULT_THEME_ID)}
+              onSelectTheme={handleThemeSelect}
+            />
+
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <div className="min-w-0">
+                <span className="block font-mono text-[11px] text-[#EDEDE8]">
+                  Cipher hover
+                </span>
+                <span className="block font-mono text-[10px] text-[#6A6A64]">
+                  {isLofiTheme(draft.theme)
+                    ? "Paused automatically on lo-fi themes for a calmer feel"
+                    : "Decode section text from cryptographic glyphs on hover"}
+                </span>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={cipherOn}
+                aria-label="Toggle cipher hover effect"
+                onClick={() => {
+                  const next = !cipherOn;
+                  setCipherOn(next);
+                  setCipherEnabled(next);
+                }}
+                className={`relative inline-flex h-5 w-9 shrink-0 items-center border cursor-pointer motion-hover focus-ring ${
+                  cipherOn
+                    ? "bg-music-accent/25 border-music-accent"
+                    : "bg-[#141413] border-[#26261F]"
+                }`}
+                style={{ borderRadius: "9999px" }}
+              >
+                <span
+                  className={`inline-block h-3.5 w-3.5 rounded-full transition-transform duration-150 ${
+                    cipherOn
+                      ? "translate-x-[18px] bg-music-accent"
+                      : "translate-x-[3px] bg-[#6A6A64]"
+                  }`}
+                />
+              </button>
+            </div>
+          </div>
+
+          {/* Section 3: Accent Color (Photo-App Color Picker) */}
           <div className="space-y-3">
             <div className="flex items-baseline justify-between border-b border-[#1F1F1C] pb-1.5">
               <span className="font-mono text-[11px] text-[#8A8A82]">
@@ -310,7 +391,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = () => {
             <div className="space-y-3">
               <div className="flex items-baseline justify-between border-b border-[#1F1F1C] pb-1.5">
                 <span className="font-mono text-[11px] text-[#8A8A82]">
-                  Links
+                  Links &amp; Atlas
                 </span>
               </div>
 
@@ -359,6 +440,19 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = () => {
                       <ExternalLink className="w-4 h-4" />
                     </a>
                   </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block font-mono text-[11px] text-[#6A6A64]">
+                    ListenBrainz username (optional, powers Taste neighbors)
+                  </label>
+                  <input
+                    type="text"
+                    value={draft.listenbrainzUsername || ""}
+                    onChange={(e) => setDraft({ ...draft, listenbrainzUsername: e.target.value })}
+                    placeholder="your_username"
+                    className="w-full bg-[#141413] border border-[#26261F] text-[#EDEDE8] font-mono text-[13px] px-2.5 py-1.5 focus:border-music-accent focus:outline-none"
+                  />
                 </div>
               </div>
             </div>
