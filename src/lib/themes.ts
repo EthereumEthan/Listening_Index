@@ -177,8 +177,8 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
   },
   "lofi-rain": {
     id: "lofi-rain",
-    name: "Rainy window",
-    description: "Soft glass cards with falling rain & bokeh",
+    name: "Rainy high-rise",
+    description: "Midnight rain glass, skyline bokeh & lavender mist",
     defaultAccent: "#F0A868",
     group: "lofi",
     effect: "rain",

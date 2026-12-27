@@ -273,42 +273,48 @@ html[data-theme="atelier"] {
    ========================================================================= */
 
 html[data-theme="lofi-rain"] {
-  --background: #101A2B;
-  --foreground: #F2F6FC;
-  --surface: rgba(18, 30, 48, 0.56);
-  --surface-alt: rgba(24, 38, 60, 0.60);
-  --surface-hover: rgba(34, 54, 82, 0.48);
-  --surface-inset: rgba(12, 22, 36, 0.44);
-  --surface-skeleton: rgba(42, 62, 92, 0.40);
-  --border: rgba(186, 218, 250, 0.22);
-  --border-subtle: rgba(186, 218, 250, 0.14);
-  --border-strong: rgba(186, 218, 250, 0.30);
-  --border-hover: rgba(240, 168, 104, 0.58);
-  --text-secondary: #D4E1F2;
-  --text-muted: #B2C7DF;
-  --text-subtle: #99B1CC;
-  --text-faint: #84A0BF;
-  --text-dim: #708CAE;
-  --text-ghost: #3D5470;
-  --overlay-bg: rgba(8, 14, 24, 0.56);
+  --background: #0B111E;
+  --foreground: #F0EFF6;
+  --surface: rgba(15, 22, 38, 0.54);
+  --surface-alt: rgba(20, 29, 49, 0.58);
+  --surface-hover: rgba(30, 42, 68, 0.48);
+  --surface-inset: rgba(10, 15, 28, 0.46);
+  --surface-skeleton: rgba(36, 48, 76, 0.40);
+  --border: rgba(206, 198, 236, 0.18);
+  --border-subtle: rgba(206, 198, 236, 0.11);
+  --border-strong: rgba(206, 198, 236, 0.28);
+  --border-hover: rgba(240, 168, 104, 0.46);
+  --text-secondary: #D7D6E6;
+  --text-muted: #B4B8CE;
+  --text-subtle: #979DB8;
+  --text-faint: #7F87A4;
+  --text-dim: #69728F;
+  --text-ghost: #3A425B;
+  --overlay-bg: rgba(7, 10, 20, 0.62);
   --theme-radius: 14px;
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --lofi-card-bg: rgba(14, 24, 40, 0.38);
-  --lofi-card-border: rgba(202, 228, 255, 0.26);
-  --lofi-card-shadow: 0 12px 34px rgba(4, 10, 22, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  --lofi-pill-bg: rgba(14, 24, 40, 0.34);
-  --ruler-major: #B2C7DF;
-  --ruler-medium: #7A95B5;
-  --ruler-minor: #486280;
-  --ruler-baseline: rgba(186, 218, 250, 0.24);
-  --ruler-label: #B2C7DF;
-  --cal-empty: rgba(34, 52, 78, 0.44);
-  --cal-in-range: rgba(68, 98, 138, 0.56);
-  --slider-track: rgba(186, 218, 250, 0.28);
-  --taste-tone-a: rgba(42, 62, 92, 0.58);
-  --taste-tone-b: rgba(74, 104, 142, 0.66);
+  --lofi-card-bg: rgba(13, 19, 34, 0.42);
+  --lofi-card-border: rgba(214, 206, 240, 0.20);
+  --lofi-card-shadow:
+    inset 0 1px 0 rgba(214, 206, 240, 0.19),
+    inset 0 -1px 0 rgba(4, 7, 16, 0.30),
+    0 1px 2px rgba(4, 7, 16, 0.28),
+    0 18px 44px rgba(5, 8, 18, 0.36);
+  --lofi-pill-bg: rgba(13, 19, 34, 0.38);
+  --ruler-major: #B8B5CE;
+  --ruler-medium: #7A809C;
+  --ruler-minor: #444C68;
+  --ruler-baseline: rgba(206, 198, 236, 0.20);
+  --ruler-label: #B8B5CE;
+  --cal-empty: rgba(26, 36, 58, 0.44);
+  --cal-in-range: rgba(66, 76, 118, 0.54);
+  --slider-track: rgba(206, 198, 236, 0.24);
+  --taste-tone-a: rgba(34, 42, 68, 0.58);
+  --taste-tone-b: rgba(74, 78, 118, 0.66);
+  --motion-hover: 120ms;
+  --motion-medium: 260ms;
   color-scheme: dark;
 }
 
@@ -1364,22 +1370,64 @@ html[data-theme="atelier"]:not([data-theme="terminal"]) #music-page-root::before
 }
 
 /* 4. Multi-layer elevation & specular top-edge rims for studio non-terminal themes */
-html[data-theme="midnight"] [data-cipher-section],
-html[data-theme="vapor"] [data-cipher-section],
-html[data-theme="nord"] [data-cipher-section],
+html[data-theme="midnight"] [data-cipher-section] {
+  border-radius: var(--theme-radius);
+  box-shadow: inset 0 1px 0 rgba(184, 214, 255, 0.09), 0 12px 32px rgba(2, 6, 16, 0.42);
+}
+
+html[data-theme="midnight"] #music-page-root {
+  background-image:
+    radial-gradient(ellipse 65% 40% at 85% 0%, rgba(56, 189, 248, 0.08), transparent 65%),
+    linear-gradient(128deg, rgba(120, 178, 245, 0.045) 0%, transparent 34%, transparent 66%, rgba(12, 24, 54, 0.24) 100%);
+}
+
+html[data-theme="vapor"] [data-cipher-section] {
+  border-radius: var(--theme-radius);
+  box-shadow:
+    inset 0 1px 0 rgba(235, 214, 255, 0.10),
+    inset 0 -1px 0 rgba(168, 128, 255, 0.08),
+    0 14px 36px rgba(6, 3, 14, 0.44);
+}
+
+html[data-theme="nord"] [data-cipher-section] {
+  border-radius: var(--theme-radius);
+  box-shadow:
+    inset 0 1px 0 rgba(236, 239, 244, 0.10),
+    inset 0 0 24px rgba(136, 192, 208, 0.025),
+    0 10px 26px rgba(14, 18, 26, 0.24);
+}
+
+html[data-theme="nord"]:not([data-theme="terminal"]) #music-page-root::before {
+  opacity: 0.026;
+}
+
 html[data-theme="phosphor"] [data-cipher-section] {
   border-radius: var(--theme-radius);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 8px 28px rgba(0, 0, 0, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 206, 132, 0.085), 0 10px 30px rgba(0, 0, 0, 0.52);
+}
+
+@keyframes phosphor-hum {
+  0%, 100% {
+    opacity: 0.94;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+html[data-theme="phosphor"] #music-page-root::after {
+  animation: phosphor-hum 7.5s ease-in-out infinite;
 }
 
 html[data-theme="atelier"] [data-cipher-section],
 html[data-theme="atelier"] section[aria-label="Metric ribbon summary"] > div,
 html[data-theme="atelier"] nav[aria-label="Listening index view modes"] {
   border-radius: var(--theme-radius);
+  background-image: linear-gradient(168deg, rgba(235, 214, 173, 0.032) 0%, transparent 32%, transparent 100%);
   box-shadow:
-    inset 0 1px 0 rgba(235, 214, 173, 0.14),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-    0 12px 38px rgba(0, 0, 0, 0.42);
+    inset 0 1px 0 rgba(235, 214, 173, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.40),
+    0 16px 46px rgba(0, 0, 0, 0.54);
 }
 
 html[data-theme="atelier"] header h1 {
@@ -1398,7 +1446,11 @@ html[data-theme="atelier"] nav[aria-label="Listening index view modes"] [role="t
 
 html[data-theme="paper"] [data-cipher-section] {
   border-radius: var(--theme-radius);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 20px rgba(28, 25, 21, 0.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 248, 0.8),
+    inset 0 0 0 3px var(--surface),
+    inset 0 0 0 4px rgba(156, 142, 118, 0.15),
+    0 8px 24px rgba(58, 44, 28, 0.06);
 }
 
 /* Lo-fi elevated frosted glass with overhead machined bevel */

@@ -28,21 +28,115 @@ interface Renderer {
 }
 
 // ---------------------------------------------------------------------------
-// 1. Rainy window — adapted from greywen/web-weather (SoA + splash pool)
+// 1. Rainy window — highrise after midnight with lavender humidifier mist
+//    (SoA Float32Array streaks adapted from greywen/web-weather)
 // ---------------------------------------------------------------------------
+function buildHighriseSkylineCanvas(w: number, h: number): HTMLCanvasElement {
+  const off = document.createElement("canvas");
+  off.width = Math.max(1, Math.round(w));
+  off.height = Math.max(1, Math.round(h));
+  const ctx = off.getContext("2d");
+  if (!ctx) return off;
+
+  const baseY = h;
+  const horizonTop = h * 0.62;
+  let x = -12;
+  let seed = 417;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  // Back haze towers (very soft distant layer)
+  while (x < w + 40) {
+    const bw = 38 + Math.floor(rand() * 76);
+    const bh = h * (0.14 + rand() * 0.24);
+    const topY = baseY - bh;
+    ctx.fillStyle = "rgba(8, 13, 24, 0.42)";
+    ctx.fillRect(x, topY, bw, bh);
+    x += bw + Math.floor(rand() * 14) - 6;
+  }
+
+  // Closer silhouette skyscrapers + warm distant apartment pinprick lights
+  x = -18;
+  while (x < w + 50) {
+    const bw = 44 + Math.floor(rand() * 88);
+    const bh = h * (0.10 + rand() * 0.22);
+    const topY = baseY - bh;
+    ctx.fillStyle = "rgba(6, 10, 20, 0.66)";
+    ctx.fillRect(x, topY, bw, bh);
+
+    // Subtle rooftop beacon / spire on tallest towers
+    if (bh > h * 0.25 && rand() > 0.45) {
+      const spireX = x + bw * 0.5;
+      ctx.fillStyle = "rgba(255, 166, 136, 0.34)";
+      ctx.beginPath();
+      ctx.arc(spireX, topY - 4, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Scattered out-of-focus warm & silver-lavender window specks
+    const cols = Math.floor((bw - 10) / 10);
+    const rows = Math.floor((bh - 14) / 11);
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (rand() > 0.24) continue;
+        const wx = x + 6 + c * 10 + (rand() - 0.5) * 1.4;
+        const wy = topY + 8 + r * 11;
+        const warm = rand() > 0.28;
+        const a = 0.09 + rand() * 0.22;
+        ctx.fillStyle = warm
+          ? `rgba(255, 198, 136, ${a.toFixed(3)})`
+          : `rgba(196, 190, 240, ${(a * 0.85).toFixed(3)})`;
+        ctx.fillRect(wx, wy, 2.6, 1.9);
+      }
+    }
+    x += bw + Math.floor(rand() * 18) - 4;
+  }
+
+  // Dissolve base gently into midnight fog below the apartment window
+  const fog = ctx.createLinearGradient(0, horizonTop, 0, baseY);
+  fog.addColorStop(0, "rgba(13, 19, 34, 0)");
+  fog.addColorStop(0.65, "rgba(11, 16, 30, 0.26)");
+  fog.addColorStop(1, "rgba(7, 10, 20, 0.72)");
+  ctx.fillStyle = fog;
+  ctx.fillRect(0, horizonTop, w, baseY - horizonTop);
+
+  return off;
+}
+
+function buildMistPuffCanvas(size: number): HTMLCanvasElement {
+  const off = document.createElement("canvas");
+  off.width = size;
+  off.height = size;
+  const ctx = off.getContext("2d");
+  if (!ctx) return off;
+  const r = size * 0.5;
+  const g = ctx.createRadialGradient(r, r, r * 0.05, r, r, r);
+  g.addColorStop(0, "rgba(198, 184, 238, 0.28)");
+  g.addColorStop(0.45, "rgba(168, 152, 218, 0.13)");
+  g.addColorStop(1, "rgba(148, 134, 204, 0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  return off;
+}
+
 function createRainRenderer(initialW: number, initialH: number): Renderer {
   let width = initialW;
   let height = initialH;
-  const wind = -1.75;
+  const wind = -1.65;
 
-  const MAX_DROPS = 320;
+  let skylineCache = buildHighriseSkylineCanvas(width, height);
+  const mistPuff = buildMistPuffCanvas(220);
+
+  const MAX_DROPS = 300;
   const BIN_COUNT = 3;
   const binStyles = [
-    "rgba(176, 210, 246, 0.26)",
-    "rgba(196, 224, 252, 0.42)",
-    "rgba(226, 240, 255, 0.62)",
+    "rgba(182, 206, 240, 0.22)",
+    "rgba(202, 218, 248, 0.36)",
+    "rgba(226, 236, 255, 0.54)",
   ];
-  const binWidths = [0.9, 1.3, 1.8];
+  const binWidths = [0.85, 1.25, 1.7];
 
   const dropX = new Float32Array(MAX_DROPS);
   const dropY = new Float32Array(MAX_DROPS);
@@ -56,14 +150,14 @@ function createRainRenderer(initialW: number, initialH: number): Renderer {
     dropX[i] = Math.random() * (width + 260) - 80;
     dropY[i] = scatterY ? Math.random() * height : -Math.random() * 140 - 20;
     const depth = bin + 1;
-    dropSpeed[i] = (6.8 + Math.random() * 5.4) * (0.68 + depth * 0.28);
-    dropLen[i] = (18 + Math.random() * 22) * (0.7 + depth * 0.34);
+    dropSpeed[i] = (6.2 + Math.random() * 4.8) * (0.68 + depth * 0.26);
+    dropLen[i] = (17 + Math.random() * 21) * (0.7 + depth * 0.32);
   };
 
   for (let i = 0; i < MAX_DROPS; i++) initDrop(i, true);
 
-  // Object-pooled splash droplets at bottom window sill
-  const MAX_SPLASH = 130;
+  // Subtle window-sill mist drips (much calmer than ground-floor street splashes)
+  const MAX_SPLASH = 60;
   const spX = new Float32Array(MAX_SPLASH);
   const spY = new Float32Array(MAX_SPLASH);
   const spVx = new Float32Array(MAX_SPLASH);
@@ -76,39 +170,48 @@ function createRainRenderer(initialW: number, initialH: number): Renderer {
     const idx = spCount++;
     spX[idx] = x;
     spY[idx] = y;
-    spVx[idx] = (Math.random() - 0.5) * 2.8;
-    spVy[idx] = -(1.5 + Math.random() * 2.6);
+    spVx[idx] = (Math.random() - 0.5) * 1.6;
+    spVy[idx] = -(0.8 + Math.random() * 1.6);
     spLife[idx] = 1;
   };
 
-  // Vivid out-of-focus streetlamp bokeh orbs behind wet window glass
-  const bokeh = Array.from({ length: 18 }, (_, i) => ({
+  // Out-of-focus distant high-rise city lights behind wet glass
+  const bokeh = Array.from({ length: 20 }, (_, i) => ({
     x: Math.random() * width,
-    y: Math.random() * height * 0.88,
-    r: 34 + Math.random() * 76,
+    y: height * (0.34 + Math.random() * 0.58),
+    r: 28 + Math.random() * 68,
     phase: Math.random() * Math.PI * 2,
-    speed: 0.22 + Math.random() * 0.35,
-    warm: i % 3 !== 0,
-    alpha: 0.08 + Math.random() * 0.08,
+    speed: 0.18 + Math.random() * 0.28,
+    tint: i % 4 === 0 ? "lavender" : i % 3 === 0 ? "silver" : "warm",
+    alpha: 0.055 + Math.random() * 0.065,
   }));
 
-  // Slow beads sliding down glass pane
-  const beads = Array.from({ length: 30 }, () => ({
+  // Slow beads sliding lazily down the highrise glass pane
+  const beads = Array.from({ length: 28 }, () => ({
     x: Math.random() * width,
     y: Math.random() * height,
-    r: 2.0 + Math.random() * 2.8,
-    speed: 0.38 + Math.random() * 0.9,
+    r: 1.9 + Math.random() * 2.6,
+    speed: 0.28 + Math.random() * 0.72,
     wobble: Math.random() * Math.PI * 2,
-    tail: 30 + Math.random() * 52,
+    tail: 34 + Math.random() * 58,
   }));
+
+  // Slow-rising ultrasonic humidifier lavender mist plumes (lower-left corner)
+  const mistPlumes = [
+    { offset: 0.0, period: 11.5, driftX: 0.05, scale: 1.05, maxAlpha: 0.34 },
+    { offset: 3.8, period: 13.0, driftX: 0.09, scale: 1.38, maxAlpha: 0.26 },
+    { offset: 7.4, period: 10.8, driftX: 0.03, scale: 0.92, maxAlpha: 0.28 },
+    { offset: 9.2, period: 14.2, driftX: 0.12, scale: 1.55, maxAlpha: 0.20 },
+  ];
 
   return {
     resize(w, h) {
       width = w;
       height = h;
+      skylineCache = buildHighriseSkylineCanvas(w, h);
       for (const b of bokeh) {
         b.x = Math.min(w, Math.max(0, b.x));
-        b.y = Math.min(h, Math.max(0, b.y));
+        b.y = Math.min(h, Math.max(h * 0.28, b.y));
       }
       for (const bd of beads) {
         bd.x = Math.random() * w;
@@ -118,34 +221,45 @@ function createRainRenderer(initialW: number, initialH: number): Renderer {
       const scale = dt * 60;
       ctx.clearRect(0, 0, w, h);
 
-      // Night-rain cobalt-teal gradient sky + warm corner window lamp wash
+      // Deep after-midnight highrise rain sky
       const bg = ctx.createLinearGradient(0, 0, 0, h);
-      bg.addColorStop(0, "#121E32");
-      bg.addColorStop(0.5, "#192B44");
-      bg.addColorStop(1, "#0E1929");
+      bg.addColorStop(0, "#0C1220");
+      bg.addColorStop(0.52, "#141D32");
+      bg.addColorStop(1, "#090D18");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      const lamp = ctx.createRadialGradient(w * 0.82, h * 0.14, 10, w * 0.82, h * 0.14, Math.max(w, h) * 0.54);
-      lamp.addColorStop(0, "rgba(255, 178, 104, 0.30)");
-      lamp.addColorStop(0.42, "rgba(240, 168, 104, 0.10)");
+      // Warm dim bedside lamp bounce reflecting gently off upper-right interior glass
+      const lamp = ctx.createRadialGradient(w * 0.86, h * 0.12, 10, w * 0.86, h * 0.12, Math.max(w, h) * 0.50);
+      lamp.addColorStop(0, "rgba(248, 178, 114, 0.24)");
+      lamp.addColorStop(0.45, "rgba(240, 168, 104, 0.08)");
       lamp.addColorStop(1, "rgba(240, 168, 104, 0)");
       ctx.fillStyle = lamp;
       ctx.fillRect(0, 0, w, h);
 
-      const cool = ctx.createRadialGradient(w * 0.16, h * 0.84, 10, w * 0.16, h * 0.84, Math.max(w, h) * 0.52);
-      cool.addColorStop(0, "rgba(92, 172, 240, 0.28)");
-      cool.addColorStop(1, "rgba(92, 172, 240, 0)");
-      ctx.fillStyle = cool;
+      // Soft lavender ultrasonic humidifier halo from lower-left ledge
+      const lav = ctx.createRadialGradient(w * 0.12, h * 0.92, 10, w * 0.12, h * 0.92, Math.max(w, h) * 0.48);
+      lav.addColorStop(0, "rgba(176, 154, 224, 0.24)");
+      lav.addColorStop(0.48, "rgba(146, 128, 200, 0.09)");
+      lav.addColorStop(1, "rgba(130, 116, 186, 0)");
+      ctx.fillStyle = lav;
       ctx.fillRect(0, 0, w, h);
 
-      // Out-of-focus city streetlamp bokeh
+      // Distant blurred highrise skyline below eye level
+      ctx.drawImage(skylineCache, 0, 0, w, h);
+
+      // Out-of-focus skyscraper city bokeh lights
       for (const b of bokeh) {
-        const pulse = 0.84 + Math.sin(nowSec * b.speed + b.phase) * 0.16;
+        const pulse = 0.86 + Math.sin(nowSec * b.speed + b.phase) * 0.14;
         const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
-        const rgb = b.warm ? "255, 186, 114" : "126, 198, 250";
+        const rgb =
+          b.tint === "lavender"
+            ? "196, 180, 240"
+            : b.tint === "silver"
+              ? "166, 206, 244"
+              : "255, 192, 128";
         grad.addColorStop(0, `rgba(${rgb}, ${(b.alpha * pulse * 1.45).toFixed(3)})`);
-        grad.addColorStop(0.62, `rgba(${rgb}, ${(b.alpha * pulse * 0.55).toFixed(3)})`);
+        grad.addColorStop(0.6, `rgba(${rgb}, ${(b.alpha * pulse * 0.5).toFixed(3)})`);
         grad.addColorStop(1, `rgba(${rgb}, 0)`);
         ctx.fillStyle = grad;
         ctx.beginPath();
@@ -153,18 +267,18 @@ function createRainRenderer(initialW: number, initialH: number): Renderer {
         ctx.fill();
       }
 
-      // Bin-grouped SoA rain streaks
-      const groundY = h - 3;
-      const dxFactor = wind * 2.15;
+      // Bin-grouped SoA rain streaks with subtle gust breathing
+      const gust = Math.sin(nowSec * 0.22) * 0.28;
+      const groundY = h - 2;
+      const dxFactor = (wind + gust) * 2.1;
       for (let i = 0; i < MAX_DROPS; i++) {
         const spd = dropSpeed[i] * scale;
         dropY[i] += spd;
-        dropX[i] += wind * scale;
+        dropX[i] += (wind + gust) * scale;
 
         if (dropY[i] >= groundY) {
-          if (Math.random() < 0.42 && spCount < MAX_SPLASH - 2) {
+          if (Math.random() < 0.12 && spCount < MAX_SPLASH - 1) {
             spawnSplash(dropX[i], groundY);
-            if (Math.random() < 0.5) spawnSplash(dropX[i], groundY);
           }
           initDrop(i, false);
         } else if (dropX[i] < -120 || dropX[i] > w + 220) {
@@ -188,39 +302,56 @@ function createRainRenderer(initialW: number, initialH: number): Renderer {
         ctx.stroke();
       }
 
-      // Slow condensation beads running down glass
+      // Slow condensation beads running lazily down the highrise glass
       for (const bd of beads) {
         bd.y += bd.speed * scale;
-        const wx = bd.x + Math.sin(bd.y * 0.028 + bd.wobble) * 1.8;
+        const wx = bd.x + Math.sin(bd.y * 0.025 + bd.wobble) * 1.6;
         if (bd.y - bd.tail > h) {
           bd.y = -Math.random() * 120;
           bd.x = Math.random() * w;
         }
         const trail = ctx.createLinearGradient(wx, bd.y - bd.tail, wx, bd.y);
-        trail.addColorStop(0, "rgba(196, 224, 255, 0)");
-        trail.addColorStop(1, "rgba(196, 224, 255, 0.34)");
+        trail.addColorStop(0, "rgba(212, 206, 240, 0)");
+        trail.addColorStop(1, "rgba(212, 206, 240, 0.28)");
         ctx.strokeStyle = trail;
-        ctx.lineWidth = bd.r * 0.72;
+        ctx.lineWidth = bd.r * 0.68;
         ctx.beginPath();
         ctx.moveTo(wx, bd.y - bd.tail);
         ctx.lineTo(wx, bd.y);
         ctx.stroke();
 
-        ctx.fillStyle = "rgba(226, 240, 255, 0.58)";
+        ctx.fillStyle = "rgba(232, 228, 250, 0.52)";
         ctx.beginPath();
         ctx.arc(wx, bd.y, bd.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Splash droplets (swap-and-pop pool)
+      // Slow-rising ultrasonic humidifier lavender mist plumes
+      ctx.save();
+      for (const p of mistPlumes) {
+        const progress = ((nowSec + p.offset) % p.period) / p.period;
+        const fadeIn = Math.min(1, progress / 0.22);
+        const fadeOut = Math.max(0, 1 - (progress - 0.35) / 0.65);
+        const alpha = fadeIn * fadeOut * p.maxAlpha;
+        if (alpha <= 0.005) continue;
+
+        const size = (160 + progress * 240) * p.scale;
+        const mx = w * (0.09 + p.driftX * progress) + Math.sin(nowSec * 0.38 + p.offset) * 18;
+        const my = h * (0.98 - progress * 0.42);
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(mistPuff, mx - size * 0.5, my - size * 0.5, size, size);
+      }
+      ctx.restore();
+
+      // Subtle window-sill bead drips
       let i = 0;
-      ctx.fillStyle = "rgba(218, 236, 255, 0.66)";
+      ctx.fillStyle = "rgba(218, 214, 242, 0.46)";
       ctx.beginPath();
       while (i < spCount) {
-        spVy[i] += 0.16 * scale;
+        spVy[i] += 0.14 * scale;
         spX[i] += spVx[i] * scale;
         spY[i] += spVy[i] * scale;
-        spLife[i] -= 0.048 * scale;
+        spLife[i] -= 0.052 * scale;
         if (spLife[i] <= 0) {
           const last = --spCount;
           spX[i] = spX[last];
@@ -229,7 +360,7 @@ function createRainRenderer(initialW: number, initialH: number): Renderer {
           spVy[i] = spVy[last];
           spLife[i] = spLife[last];
         } else {
-          const r = 1.2 + spLife[i] * 1.1;
+          const r = 1.0 + spLife[i] * 0.9;
           ctx.moveTo(spX[i] + r, spY[i]);
           ctx.arc(spX[i], spY[i], r, 0, Math.PI * 2);
           i++;
@@ -1571,21 +1702,21 @@ function buildLuxuryColorGradeCanvas(
   if (!ctx) return off;
 
   if (effect === "rain") {
-    const warm = ctx.createRadialGradient(ow * 0.88, oh * 0.06, 0, ow * 0.88, oh * 0.06, ow * 0.62);
-    warm.addColorStop(0, "rgba(255, 178, 104, 0.16)");
+    const warm = ctx.createRadialGradient(ow * 0.88, oh * 0.08, 0, ow * 0.88, oh * 0.08, ow * 0.58);
+    warm.addColorStop(0, "rgba(248, 178, 114, 0.16)");
     warm.addColorStop(1, "rgba(240, 168, 104, 0)");
     ctx.fillStyle = warm;
     ctx.fillRect(0, 0, ow, oh);
 
-    const cool = ctx.createRadialGradient(ow * 0.10, oh * 0.94, 0, ow * 0.10, oh * 0.94, ow * 0.68);
-    cool.addColorStop(0, "rgba(58, 118, 182, 0.22)");
-    cool.addColorStop(1, "rgba(58, 96, 152, 0)");
-    ctx.fillStyle = cool;
+    const lavender = ctx.createRadialGradient(ow * 0.12, oh * 0.94, 0, ow * 0.12, oh * 0.94, ow * 0.64);
+    lavender.addColorStop(0, "rgba(154, 134, 206, 0.20)");
+    lavender.addColorStop(1, "rgba(130, 116, 186, 0)");
+    ctx.fillStyle = lavender;
     ctx.fillRect(0, 0, ow, oh);
 
-    const vig = ctx.createRadialGradient(ow * 0.5, oh * 0.48, Math.min(ow, oh) * 0.32, ow * 0.5, oh * 0.5, Math.max(ow, oh) * 0.74);
-    vig.addColorStop(0, "rgba(5, 9, 17, 0)");
-    vig.addColorStop(1, "rgba(5, 9, 17, 0.30)");
+    const vig = ctx.createRadialGradient(ow * 0.5, oh * 0.46, Math.min(ow, oh) * 0.28, ow * 0.5, oh * 0.5, Math.max(ow, oh) * 0.74);
+    vig.addColorStop(0, "rgba(4, 6, 16, 0)");
+    vig.addColorStop(1, "rgba(4, 6, 16, 0.36)");
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, ow, oh);
   } else if (effect === "snow") {
