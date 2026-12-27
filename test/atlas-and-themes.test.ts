@@ -30,13 +30,14 @@ import { getRibbonLabels } from "../src/components/listening-view/MetricRibbon";
 import { parseModeParam, buildListeningUrlSearch } from "../src/components/listening-view/listening-helpers";
 import { presetRange } from "../src/lib/range";
 
-test("themes provide 6 studio + 8 lo-fi atmospheric full-palette definitions", () => {
-  assert.equal(THEME_IDS.length, 14);
-  assert.equal(THEME_LIST.length, 14);
-  assert.equal(STUDIO_THEMES.length, 6);
+test("themes provide 7 studio + 8 lo-fi atmospheric full-palette definitions", () => {
+  assert.equal(THEME_IDS.length, 15);
+  assert.equal(THEME_LIST.length, 15);
+  assert.equal(STUDIO_THEMES.length, 7);
   assert.equal(LOFI_THEMES.length, 8);
   assert.equal(DEFAULT_THEME_ID, "terminal");
   assert.equal(normalizeThemeId("paper"), "paper");
+  assert.equal(normalizeThemeId("atelier"), "atelier");
   assert.equal(normalizeThemeId("lofi-rain"), "lofi-rain");
   assert.equal(normalizeThemeId("lofi-sakura"), "lofi-sakura");
   assert.equal(normalizeThemeId("lofi-train"), "lofi-train");
@@ -44,15 +45,18 @@ test("themes provide 6 studio + 8 lo-fi atmospheric full-palette definitions", (
   assert.equal(normalizeThemeId("lofi-ocean"), "lofi-ocean");
   assert.equal(normalizeThemeId("nonexistent"), "terminal");
   assert.equal(getThemeDefinition("paper").preview.isLight, true);
+  assert.equal(getThemeDefinition("atelier").preview.isLight, false);
   assert.equal(getThemeDefinition("midnight").preview.isLight, false);
   assert.equal(getThemeDefinition("lofi-snow").preview.isLight, true);
   assert.equal(isLofiTheme("terminal"), false);
+  assert.equal(isLofiTheme("atelier"), false);
   assert.equal(isLofiTheme("lofi-rain"), true);
   assert.equal(isLofiTheme("lofi-sakura"), true);
   assert.equal(isLofiTheme("lofi-train"), true);
   assert.equal(isLofiTheme("lofi-autumn"), true);
   assert.equal(isLofiTheme("lofi-ocean"), true);
   assert.equal(getThemeEffect("terminal"), null);
+  assert.equal(getThemeEffect("atelier"), null);
   assert.equal(getThemeEffect("lofi-rain"), "rain");
   assert.equal(getThemeEffect("lofi-snow"), "snow");
   assert.equal(getThemeEffect("lofi-space"), "space");
@@ -63,7 +67,7 @@ test("themes provide 6 studio + 8 lo-fi atmospheric full-palette definitions", (
   assert.equal(getThemeEffect("lofi-ocean"), "ocean");
 
   const bgs = new Set(THEME_LIST.map((t) => t.preview.bg));
-  assert.equal(bgs.size, 14, "every theme must have a distinct background color");
+  assert.equal(bgs.size, 15, "every theme must have a distinct background color");
 });
 
 test("config normalization and equality handle theme and listenbrainzUsername", () => {

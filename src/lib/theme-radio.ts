@@ -49,6 +49,12 @@ export const THEME_RADIO_PRESETS: Record<ThemeId, ThemeRadioPreset> = {
     primaryTag: "ambient",
     fallbackTags: ["chillout", "electronic"],
   },
+  atelier: {
+    label: "Atelier lounge",
+    subtitle: "Late-night piano jazz & velvet soul",
+    primaryTag: "jazz",
+    fallbackTags: ["soul", "classical"],
+  },
   "lofi-rain": {
     label: "Rainy lo-fi",
     subtitle: "Warm beats for rainy windows",

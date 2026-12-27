@@ -55,7 +55,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var c=localStorage.getItem("listening_index_config");if(c){var parsed=JSON.parse(c);if(parsed.accentColor){document.documentElement.style.setProperty("--music-accent",parsed.accentColor,"important");document.documentElement.style.setProperty("--color-music-accent",parsed.accentColor,"important");}}var t=localStorage.getItem("listening_index_theme");if(t&&["terminal","paper","midnight","phosphor","vapor","nord","lofi-rain","lofi-snow","lofi-space","lofi-nature","lofi-sakura","lofi-train","lofi-autumn","lofi-ocean"].indexOf(t)!==-1){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();`,
+            __html: `(function(){try{var c=localStorage.getItem("listening_index_config");if(c){var parsed=JSON.parse(c);if(parsed.accentColor){document.documentElement.style.setProperty("--music-accent",parsed.accentColor,"important");document.documentElement.style.setProperty("--color-music-accent",parsed.accentColor,"important");}}var t=localStorage.getItem("listening_index_theme");if(t&&["terminal","paper","midnight","phosphor","vapor","nord","atelier","lofi-rain","lofi-snow","lofi-space","lofi-nature","lofi-sakura","lofi-train","lofi-autumn","lofi-ocean"].indexOf(t)!==-1){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();`,
           }}
         />
         <script
