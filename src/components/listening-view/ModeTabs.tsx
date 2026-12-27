@@ -103,9 +103,9 @@ export const ModeTabs: React.FC<ModeTabsProps> = ({
   return (
     <nav
       aria-label="Listening index view modes"
-      className="flex flex-wrap items-center justify-between gap-y-1 sm:flex-nowrap mt-4 md:mt-5 border-b border-[#1C1C1A] select-none"
+      className="mode-tabs-nav flex flex-wrap items-center justify-between gap-y-1 sm:flex-nowrap mt-4 md:mt-5 border-b border-[#1C1C1A] select-none"
     >
-      <div className="flex gap-3.5 sm:gap-6 mr-3 sm:mr-4">
+      <div className="mode-tabs-rail flex gap-3.5 sm:gap-6 mr-3 sm:mr-4">
         {modes.map((m) => {
           const isActive = activeMode === m.id;
           return (
@@ -114,6 +114,7 @@ export const ModeTabs: React.FC<ModeTabsProps> = ({
               type="button"
               role="tab"
               aria-selected={isActive}
+              data-active={isActive ? "true" : "false"}
               disabled={isSyncing}
               onPointerEnter={() => onPrefetchMode?.(m.id)}
               onFocus={() => onPrefetchMode?.(m.id)}
@@ -122,7 +123,7 @@ export const ModeTabs: React.FC<ModeTabsProps> = ({
                 e.currentTarget.blur();
                 if (!isSyncing) onSelectMode(m.id);
               }}
-              className={`relative hit-area focus-ring font-mono text-[11px] sm:text-[13px] pb-2 sm:pb-2.5 bg-transparent motion-hover select-none border-0 border-b whitespace-nowrap ${isSyncing ? "cursor-wait" : "cursor-pointer"
+              className={`mode-tab-item relative hit-area focus-ring font-mono text-[11px] sm:text-[13px] pb-2 sm:pb-2.5 bg-transparent motion-hover select-none border-0 border-b whitespace-nowrap ${isSyncing ? "cursor-wait" : "cursor-pointer"
                 } ${isActive
                   ? "text-music-accent border-music-accent"
                   : "text-[#5A5A55] border-transparent hover:text-[#EDEDE8]"
@@ -135,7 +136,7 @@ export const ModeTabs: React.FC<ModeTabsProps> = ({
         })}
       </div>
 
-      <div className="ml-auto flex items-center gap-3 sm:gap-3.5 shrink-0">
+      <div className="mode-tabs-actions ml-auto flex items-center gap-3 sm:gap-3.5 shrink-0">
         
         {isAuthenticated && onOpenUpload && (
           <button
@@ -143,7 +144,7 @@ export const ModeTabs: React.FC<ModeTabsProps> = ({
             onClick={onOpenUpload}
             title="Import Spotify Extended Streaming History (.zip / .json)"
             aria-label="Import Spotify Extended Streaming History"
-            className="relative hit-area focus-ring inline-flex items-center gap-0.5 sm:gap-1 font-mono text-[11px] sm:text-[12px] pb-2 sm:pb-2.5 text-[#5A5A55] hover:text-music-accent motion-hover cursor-pointer bg-transparent border-0 border-b border-transparent hover:border-music-accent whitespace-nowrap"
+            className="mode-action-btn relative hit-area focus-ring inline-flex items-center gap-0.5 sm:gap-1 font-mono text-[11px] sm:text-[12px] pb-2 sm:pb-2.5 text-[#5A5A55] hover:text-music-accent motion-hover cursor-pointer bg-transparent border-0 border-b border-transparent hover:border-music-accent whitespace-nowrap"
           >
             <Upload className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
@@ -155,7 +156,7 @@ export const ModeTabs: React.FC<ModeTabsProps> = ({
             onClick={handleOpenSpotify}
             title={spotifyTab.title}
             aria-label="Manage Spotify connection"
-            className={`relative hit-area focus-ring inline-flex items-center gap-0.5 sm:gap-1 font-mono text-[11px] sm:text-[12px] pb-2 sm:pb-2.5 motion-hover cursor-pointer bg-transparent border-0 border-b border-transparent hover:border-music-accent whitespace-nowrap ${
+            className={`mode-action-btn relative hit-area focus-ring inline-flex items-center gap-0.5 sm:gap-1 font-mono text-[11px] sm:text-[12px] pb-2 sm:pb-2.5 motion-hover cursor-pointer bg-transparent border-0 border-b border-transparent hover:border-music-accent whitespace-nowrap ${
               spotifyTab.variant === "setup"
                 ? "text-music-accent hover:text-[#EDEDE8] animate-slow-blink"
                 : spotifyTab.variant === "expiring"
@@ -173,7 +174,7 @@ export const ModeTabs: React.FC<ModeTabsProps> = ({
           onClick={openModal}
           title={isAuthenticated ? "Open configuration settings" : "Open appearance settings"}
           aria-label="Appearance and configuration settings"
-          className="relative hit-area focus-ring inline-flex items-center gap-0.5 sm:gap-1 font-mono text-[11px] sm:text-[12px] pb-2 sm:pb-2.5 text-[#5A5A55] hover:text-music-accent motion-hover cursor-pointer bg-transparent border-0 border-b border-transparent hover:border-music-accent whitespace-nowrap"
+          className="mode-action-btn relative hit-area focus-ring inline-flex items-center gap-0.5 sm:gap-1 font-mono text-[11px] sm:text-[12px] pb-2 sm:pb-2.5 text-[#5A5A55] hover:text-music-accent motion-hover cursor-pointer bg-transparent border-0 border-b border-transparent hover:border-music-accent whitespace-nowrap"
         >
           <Menu className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
         </button>
@@ -184,7 +185,7 @@ export const ModeTabs: React.FC<ModeTabsProps> = ({
             onClick={logout}
             title="Admin session active · click to lock"
             aria-label="Lock admin session"
-            className="relative hit-area focus-ring inline-flex items-center gap-0.5 sm:gap-1 font-mono text-[11px] sm:text-[12px] pb-2 sm:pb-2.5 text-music-accent hover:text-[#EDEDE8] motion-hover cursor-pointer bg-transparent border-0 border-b border-transparent hover:border-music-accent whitespace-nowrap"
+            className="mode-action-btn relative hit-area focus-ring inline-flex items-center gap-0.5 sm:gap-1 font-mono text-[11px] sm:text-[12px] pb-2 sm:pb-2.5 text-music-accent hover:text-[#EDEDE8] motion-hover cursor-pointer bg-transparent border-0 border-b border-transparent hover:border-music-accent whitespace-nowrap"
           >
             <Unlock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-music-accent" />
           </button>
@@ -194,7 +195,7 @@ export const ModeTabs: React.FC<ModeTabsProps> = ({
             onClick={openAdminLoginModal}
             title="Admin login"
             aria-label="Admin login"
-            className="relative hit-area focus-ring inline-flex items-center gap-0.5 sm:gap-1 font-mono text-[11px] sm:text-[12px] pb-2 sm:pb-2.5 text-[#5A5A55] hover:text-music-accent motion-hover cursor-pointer bg-transparent border-0 border-b border-transparent hover:border-music-accent whitespace-nowrap"
+            className="mode-action-btn relative hit-area focus-ring inline-flex items-center gap-0.5 sm:gap-1 font-mono text-[11px] sm:text-[12px] pb-2 sm:pb-2.5 text-[#5A5A55] hover:text-music-accent motion-hover cursor-pointer bg-transparent border-0 border-b border-transparent hover:border-music-accent whitespace-nowrap"
           >
             <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>

@@ -1839,7 +1839,7 @@ function buildLuxuryColorGradeCanvas(
 }
 
 export const ThemeBackdrop: React.FC = () => {
-  const [effect, setEffect] = useState<ThemeEffect | null>(() => readCurrentDomEffect());
+  const [effect, setEffect] = useState<ThemeEffect | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // Stay strictly synced with `data-theme` (covers live draft previews in Appearance modal!)
