@@ -65,6 +65,7 @@ export const MetricRibbon: React.FC<MetricRibbonProps> = ({
   return (
     <section
       aria-label="Metric ribbon summary"
+      data-no-cipher=""
       className="grid grid-cols-2 sm:grid-cols-4 gap-[1px] bg-[#1C1C1A] border-t border-b border-[#1C1C1A] my-1 sm:my-1.5 md:my-2"
     >
       {labels.map((label, i) => {
@@ -122,18 +123,10 @@ export const MetricRibbon: React.FC<MetricRibbonProps> = ({
                 : ""
             }`}
           >
-            <span aria-hidden="true" className="metric-card-sheen" />
-            <span aria-hidden="true" className="metric-card-filament" />
             {/* The cell background stays put: the gap lines behind it would show through a fading cell. */}
             <div className="intro-rise relative z-[1] flex flex-1 flex-col justify-between" style={introDelayStyle(metricIntroDelay(i))}>
             <div className="font-mono text-[12px] text-[#5A5A55] flex items-center justify-between gap-2">
               <span className="metric-card-label">{label}</span>
-              <span aria-hidden="true" className="metric-card-meta">
-                {isToggleable && <span className="metric-toggle-cue" />}
-                <span className="metric-card-index font-mono text-[10px] tabular-nums">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-              </span>
             </div>
             <div
               className={`metric-card-value font-display text-[18px] sm:text-[19px] text-[#EDEDE8] tabular-nums mt-1.5 leading-tight select-all ${

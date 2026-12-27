@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Mode } from "@/lib/types";
 import { useConfig } from "@/context/ConfigContext";
 import { Menu, Upload, Lock, Unlock, Music2 } from "lucide-react";
@@ -100,17 +100,57 @@ export const ModeTabs: React.FC<ModeTabsProps> = ({
   const spotifyTab = getSpotifyTabState(isAuthenticated, spotifyStatus);
   const handleOpenSpotify = onOpenSpotifyModal || openAdminSpotifyModal;
 
+  const railRef = useRef<HTMLDivElement | null>(null);
+  const tabRefs = useRef<Record<number, HTMLButtonElement | null>>({});
+  const [indicator, setIndicator] = useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
+
+  const measureIndicator = useCallback(() => {
+    const rail = railRef.current;
+    const activeEl = tabRefs.current[activeMode];
+    if (!rail || !activeEl) return;
+    setIndicator({
+      left: activeEl.offsetLeft,
+      width: activeEl.offsetWidth,
+      ready: true,
+    });
+  }, [activeMode]);
+
+  useEffect(() => {
+    measureIndicator();
+    const rail = railRef.current;
+    if (!rail || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measureIndicator);
+    ro.observe(rail);
+    return () => ro.disconnect();
+  }, [measureIndicator, isAuthenticated]);
+
   return (
     <nav
       aria-label="Listening index view modes"
-      className="mode-tabs-nav flex flex-wrap items-center justify-between gap-y-1 sm:flex-nowrap mt-4 md:mt-5 border-b border-[#1C1C1A] select-none"
+      className="mode-tabs-nav flex flex-wrap items-center justify-between gap-y-2 sm:flex-nowrap mt-4 md:mt-5 border-b border-[#1C1C1A] select-none"
     >
-      <div className="mode-tabs-rail flex gap-3.5 sm:gap-6 mr-3 sm:mr-4">
+      <div ref={railRef} className="mode-tabs-rail relative flex gap-3.5 sm:gap-6 mr-3 sm:mr-4">
+        <span
+          aria-hidden="true"
+          className="mode-tab-indicator"
+          data-ready={indicator.ready ? "true" : "false"}
+          style={{
+            width: indicator.width > 0 ? `${indicator.width}px` : undefined,
+            transform: `translate3d(${indicator.left}px, 0, 0)`,
+          }}
+        />
         {modes.map((m) => {
           const isActive = activeMode === m.id;
           return (
             <button
               key={m.id}
+              ref={(el) => {
+                tabRefs.current[m.id] = el;
+              }}
               type="button"
               role="tab"
               aria-selected={isActive}

@@ -1075,140 +1075,218 @@ html[data-theme="lofi-snow"] header h1 {
   text-shadow: 0 1px 12px rgba(255, 255, 255, 0.85);
 }
 
-/* Mode tabs become a sleek frosted-glass architectural dock */
+/* Mode tabs become two compact, concentric frosted-glass capsules
+   (outer 14px = inner 9px + 4px padding + 1px border). Zero dead void. */
 html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] {
   border-bottom: 0;
-  background: color-mix(in srgb, var(--lofi-pill-bg) 90%, transparent);
-  border: 1px solid var(--lofi-card-border);
-  border-radius: 16px;
-  padding: 6px 8px 6px 10px;
-  -webkit-backdrop-filter: blur(12px) saturate(145%);
-  backdrop-filter: blur(12px) saturate(145%);
-  box-shadow: var(--lofi-card-shadow);
-}
-
-html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] .mode-tabs-rail {
-  gap: 2px;
+  background: transparent;
+  padding: 0;
+  gap: 12px;
   align-items: center;
 }
 
+html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] .mode-tabs-rail {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: 0;
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--lofi-card-border);
+  background: var(--lofi-pill-bg);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.12),
+    0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+html[data-theme="lofi-snow"] nav[aria-label="Listening index view modes"] .mode-tabs-rail {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 6px 20px rgba(30, 50, 74, 0.08);
+}
+
+/* Sliding active capsule inside lo-fi dock */
+html[data-theme^="lofi-"] .mode-tab-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: 9px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--foreground) 11%, transparent);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.14);
+  transition:
+    transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    width 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 160ms ease;
+}
+
+html[data-theme="lofi-snow"] .mode-tab-indicator {
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 1px 3px rgba(30, 50, 74, 0.08);
+}
+
+html[data-theme^="lofi-"] .mode-tab-indicator[data-ready="true"] {
+  opacity: 1;
+}
+
 html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] [role="tab"] {
+  position: relative;
+  z-index: 1;
   border-bottom: 0 !important;
-  border-radius: 10px;
+  border-radius: 9px;
   padding: 6px 13px;
   font-weight: 500;
   line-height: 1.2;
   transition:
-    background-color 220ms var(--ease-expressive),
-    color 180ms ease,
-    box-shadow 220ms var(--ease-expressive),
-    transform 220ms var(--ease-expressive);
+    color 160ms ease,
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="false"]:hover {
-  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="true"] {
+  background: transparent;
   color: var(--foreground);
-  transform: translateY(-0.5px);
 }
 
+html[data-theme="lofi-snow"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="true"] {
+  color: var(--music-accent);
+}
+
+html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] [role="tab"]:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="false"]:hover {
+    color: var(--foreground);
+  }
+}
+
+/* Compact companion capsule for utility icons (no giant gap, no orphan divider) */
 html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] .mode-tabs-actions {
-  position: relative;
-  gap: 6px;
-  padding-left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--lofi-card-border);
+  background: var(--lofi-pill-bg);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.12),
+    0 8px 24px rgba(0, 0, 0, 0.22);
 }
 
-html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] .mode-tabs-actions::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 1px;
-  height: 18px;
-  background: linear-gradient(
-    180deg,
-    transparent,
-    color-mix(in srgb, var(--foreground) 18%, transparent),
-    transparent
-  );
+html[data-theme="lofi-snow"] nav[aria-label="Listening index view modes"] .mode-tabs-actions {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 6px 20px rgba(30, 50, 74, 0.08);
 }
 
 html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] .mode-action-btn {
   border-bottom: 0 !important;
-  border-radius: 9999px;
-  width: 30px;
-  height: 30px;
+  border-radius: 9px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   justify-content: center;
-  border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent) !important;
-  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  color: color-mix(in srgb, var(--foreground) 68%, transparent);
   transition:
-    color 180ms ease,
-    background-color 200ms var(--ease-expressive),
-    border-color 200ms var(--ease-expressive),
-    box-shadow 220ms var(--ease-expressive),
-    transform 220ms var(--ease-expressive);
+    color 160ms ease,
+    background-color 160ms ease,
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] .mode-action-btn:hover {
-  background: color-mix(in srgb, var(--music-accent) 14%, transparent);
-  border-color: color-mix(in srgb, var(--music-accent) 42%, transparent) !important;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--music-accent) 20%, transparent);
-  transform: translateY(-1px);
+html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] .mode-action-btn:active {
+  transform: scale(0.95);
 }
 
-html[data-theme="lofi-snow"] nav[aria-label="Listening index view modes"] .mode-action-btn {
-  border-color: rgba(30, 50, 74, 0.14) !important;
-  background: rgba(255, 255, 255, 0.48);
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] .mode-action-btn:hover {
+    color: var(--foreground);
+    background: color-mix(in srgb, var(--foreground) 9%, transparent);
+  }
 }
 
-/* Metric ribbon splits into 4 floating optical frosted-glass lenses */
+/* Metric ribbon: ONE unified frosted-glass ledger bar with hairline dividers
+   (replaces 4 identical clone cards) */
 html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] {
-  background-color: transparent !important;
-  border: 0 !important;
-  gap: 12px;
+  background: var(--lofi-card-bg) !important;
+  border: 1px solid var(--lofi-card-border) !important;
+  border-radius: 14px;
+  gap: 0 !important;
+  overflow: hidden;
   margin-top: 12px;
   margin-bottom: 12px;
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.12),
+    0 12px 32px rgba(0, 0, 0, 0.24);
+}
+
+html[data-theme="lofi-snow"] section[aria-label="Metric ribbon summary"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 10px 28px rgba(30, 50, 74, 0.08);
 }
 
 html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] > div {
-  overflow: hidden;
-  background: var(--lofi-card-bg) !important;
-  border: 1px solid var(--lofi-card-border);
-  border-radius: var(--theme-radius);
-  padding: 13px 18px 14px;
-  -webkit-backdrop-filter: blur(10px) saturate(142%);
-  backdrop-filter: blur(10px) saturate(142%);
-  box-shadow: var(--lofi-card-shadow);
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  padding: 15px 20px;
   transition:
-    transform 280ms var(--ease-expressive),
-    border-color 220ms ease,
-    box-shadow 280ms var(--ease-expressive),
-    background-color 220ms ease;
+    background-color 180ms ease,
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] > div:hover {
-  border-color: color-mix(in srgb, var(--music-accent) 34%, var(--lofi-card-border));
-  transform: translateY(-2px);
+html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] > div + div {
+  border-left: 1px solid color-mix(in srgb, var(--foreground) 9%, transparent) !important;
 }
 
 html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] > div[data-toggleable="true"]:active {
-  transform: translateY(0) scale(0.985);
+  transform: scale(0.985);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] > div[data-toggleable="true"]:hover {
+    background: color-mix(in srgb, var(--foreground) 5%, transparent) !important;
+  }
+  html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] > div[data-toggleable="true"]:hover .metric-card-label {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: color-mix(in srgb, var(--music-accent) 65%, transparent);
+  }
 }
 
 html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] .font-display {
-  font-size: 24px;
+  font-size: 25px;
   font-weight: 500;
-  letter-spacing: -0.024em;
-  transition: color 220ms ease, text-shadow 260ms ease;
+  letter-spacing: -0.025em;
 }
 
-html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] > div:hover .font-display {
-  text-shadow: 0 0 18px color-mix(in srgb, var(--music-accent) 26%, transparent);
-}
-
-html[data-theme="lofi-snow"] section[aria-label="Metric ribbon summary"] > div:hover .font-display {
-  text-shadow: none;
+/* Mobile 2x2 hairline grid fix for unified ledger */
+@media (max-width: 639px) {
+  html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] > div:nth-child(3) {
+    border-left: 0 !important;
+  }
+  html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] > div:nth-child(n+3) {
+    border-top: 1px solid color-mix(in srgb, var(--foreground) 9%, transparent) !important;
+  }
 }
 
 /* Overview & section panels become crystal-clear frosted cards */
@@ -1508,10 +1586,8 @@ html[data-theme="paper"] [data-cipher-section] {
     0 8px 24px rgba(58, 44, 28, 0.06);
 }
 
-/* Lo-fi elevated frosted glass with overhead machined bevel */
-html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] > div,
-html[data-theme^="lofi-"] [data-cipher-section],
-html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] {
+/* Lo-fi elevated frosted glass with overhead machined bevel (main panels only) */
+html[data-theme^="lofi-"] [data-cipher-section] {
   box-shadow:
     inset 0 1px 0 var(--lux-rim-soft),
     inset 0 -1px 0 rgba(0, 0, 0, 0.14),
@@ -1519,17 +1595,7 @@ html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] {
     0 16px 40px rgba(0, 0, 0, 0.24);
 }
 
-html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] > div:hover {
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--lux-rim-soft) 100%, rgba(255, 255, 255, 0.14)),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
-    0 2px 6px rgba(0, 0, 0, 0.24),
-    0 22px 48px rgba(0, 0, 0, 0.34);
-}
-
-html[data-theme="lofi-snow"] section[aria-label="Metric ribbon summary"] > div,
-html[data-theme="lofi-snow"] [data-cipher-section],
-html[data-theme="lofi-snow"] nav[aria-label="Listening index view modes"] {
+html[data-theme="lofi-snow"] [data-cipher-section] {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
     inset 0 -1px 0 rgba(88, 118, 152, 0.08),
@@ -1537,25 +1603,14 @@ html[data-theme="lofi-snow"] nav[aria-label="Listening index view modes"] {
     0 14px 36px rgba(30, 50, 74, 0.10);
 }
 
-html[data-theme="lofi-snow"] section[aria-label="Metric ribbon summary"] > div:hover {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    inset 0 -1px 0 rgba(88, 118, 152, 0.10),
-    0 4px 12px rgba(30, 50, 74, 0.09),
-    0 20px 44px rgba(30, 50, 74, 0.14);
-}
-
-/* 5. Cursor-tracked ambient spotlight & 1px mask-composited specular border rim */
-html[data-theme]:not([data-theme="terminal"]) section[aria-label="Metric ribbon summary"] > div,
+/* 5. Cursor-tracked ambient spotlight & 1px mask-composited specular border rim
+      (Scoped to main reading panels and dialogs — never fighting navigation or data rows) */
 html[data-theme]:not([data-theme="terminal"]) [data-cipher-section],
-html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"],
 html[data-theme]:not([data-theme="terminal"]) [role="dialog"] > div {
   position: relative;
 }
 
-html[data-theme]:not([data-theme="terminal"]) section[aria-label="Metric ribbon summary"] > div::before,
 html[data-theme]:not([data-theme="terminal"]) [data-cipher-section]::before,
-html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"]::before,
 html[data-theme]:not([data-theme="terminal"]) [role="dialog"] > div::before {
   content: "";
   position: absolute;
@@ -1572,9 +1627,7 @@ html[data-theme]:not([data-theme="terminal"]) [role="dialog"] > div::before {
   );
 }
 
-html[data-theme]:not([data-theme="terminal"]) section[aria-label="Metric ribbon summary"] > div::after,
 html[data-theme]:not([data-theme="terminal"]) [data-cipher-section]::after,
-html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"]::after,
 html[data-theme]:not([data-theme="terminal"]) [role="dialog"] > div::after {
   content: "";
   position: absolute;
@@ -1600,10 +1653,8 @@ html[data-theme]:not([data-theme="terminal"]) [role="dialog"] > div::after {
   mask-composite: exclude;
 }
 
-/* Soft ambient resting rim on lo-fi cards so the top edge always catches faint overhead light */
-html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] > div::after,
-html[data-theme^="lofi-"] [data-cipher-section]::after,
-html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"]::after {
+/* Soft ambient resting rim on lo-fi panels so the top edge catches faint overhead light */
+html[data-theme^="lofi-"] [data-cipher-section]::after {
   opacity: 0.42;
   background: linear-gradient(
     180deg,
@@ -1613,16 +1664,12 @@ html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"]::after {
 }
 
 /* Activate pointer spotlight & illuminated rim when SurfaceLightingEffect tracks the cursor */
-html[data-theme]:not([data-theme="terminal"]) section[aria-label="Metric ribbon summary"] > div[data-spot-active="true"]::before,
 html[data-theme]:not([data-theme="terminal"]) [data-cipher-section][data-spot-active="true"]::before,
-html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"][data-spot-active="true"]::before,
 html[data-theme]:not([data-theme="terminal"]) [role="dialog"] > div[data-spot-active="true"]::before {
   opacity: 1;
 }
 
-html[data-theme]:not([data-theme="terminal"]) section[aria-label="Metric ribbon summary"] > div[data-spot-active="true"]::after,
 html[data-theme]:not([data-theme="terminal"]) [data-cipher-section][data-spot-active="true"]::after,
-html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"][data-spot-active="true"]::after,
 html[data-theme]:not([data-theme="terminal"]) [role="dialog"] > div[data-spot-active="true"]::after {
   opacity: 0.92;
   background:
@@ -1634,472 +1681,205 @@ html[data-theme]:not([data-theme="terminal"]) [role="dialog"] > div[data-spot-ac
     linear-gradient(180deg, var(--lux-rim-soft) 0%, transparent 45%);
 }
 
-/* 6. Active lo-fi nav capsule: seamless luminous lens (no double ring border) + glossy sheen sweep */
-html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="true"] {
-  position: relative;
-  overflow: hidden;
-  color: var(--foreground);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--music-accent) 20%, rgba(255, 255, 255, 0.08)) 0%,
-    color-mix(in srgb, var(--music-accent) 10%, transparent) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--music-accent) 38%, rgba(255, 255, 255, 0.42)),
-    0 2px 14px color-mix(in srgb, var(--music-accent) 18%, transparent);
+/* 6. Shared indicator default (hidden on default "terminal" theme) */
+html[data-theme="terminal"] .mode-tab-indicator,
+html:not([data-theme]) .mode-tab-indicator {
+  display: none;
 }
 
-html[data-theme="lofi-snow"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="true"] {
-  color: var(--music-accent);
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.88) 0%,
-    color-mix(in srgb, var(--music-accent) 10%, rgba(255, 255, 255, 0.6)) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 2px 10px rgba(30, 50, 74, 0.10);
-}
-
-html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="true"]::after {
-  content: "";
-  position: absolute;
-  inset: -4px -35%;
-  pointer-events: none;
-  background: linear-gradient(
-    105deg,
-    transparent 36%,
-    rgba(255, 255, 255, 0.24) 50%,
-    transparent 64%
-  );
-  transform: translateX(-120%) skewX(-18deg);
-  transition: transform 620ms var(--ease-expressive);
-}
-
-html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="true"]:hover::after {
-  transform: translateX(120%) skewX(-18deg);
-}
-
-/* 6b. Architectural open top rail for non-terminal studio themes
-       (atelier, midnight, vapor, nord, phosphor, paper) */
+/* 6b. Editorial open top rail for non-terminal studio themes
+       (atelier, midnight, vapor, nord, phosphor, paper)
+       Pure quiet restraint: single hairline rule, sliding solid underline, borderless utility icons. */
 html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] {
   position: relative;
-  border-bottom: 0;
+  border-bottom: 1px solid var(--border);
   background: transparent;
-  padding-top: 2px;
-  padding-bottom: 10px;
+  padding: 0;
   align-items: center;
 }
 
-/* Fading hairline horizon rule across the full rail */
-html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"]::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--music-accent) 42%, var(--border)) 0%,
-    var(--border) 38%,
-    var(--border) 82%,
-    transparent 100%
-  );
-}
-
-html[data-theme="atelier"] nav[aria-label="Listening index view modes"]::after {
-  background: linear-gradient(
-    90deg,
-    rgba(201, 169, 110, 0.42) 0%,
-    rgba(201, 169, 110, 0.16) 45%,
-    rgba(201, 169, 110, 0.08) 84%,
-    transparent 100%
-  );
+html[data-theme="atelier"] nav[aria-label="Listening index view modes"] {
+  border-bottom-color: rgba(201, 169, 110, 0.22);
 }
 
 html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] .mode-tabs-rail {
+  position: relative;
   align-items: center;
-  gap: 22px;
+  gap: 24px;
+}
+
+/* Emil Kowalski sliding active underline: crisp solid bar, zero blur glow */
+html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) .mode-tab-indicator {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 1.5px;
+  pointer-events: none;
+  background: var(--music-accent);
+  opacity: 0;
+  transition:
+    transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    width 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 150ms ease;
+}
+
+html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) .mode-tab-indicator[data-ready="true"] {
+  opacity: 1;
 }
 
 html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] [role="tab"] {
   position: relative;
   border-bottom: 0 !important;
-  padding: 6px 2px 10px;
-  margin-bottom: -10px;
-  letter-spacing: 0.01em;
-  transition: color 220ms ease, transform 220ms var(--ease-expressive), text-shadow 260ms ease;
-}
-
-/* Center-expanding luminous underline filament on every studio tab */
-html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] [role="tab"]::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1.5px;
-  border-radius: 9999px;
-  background: var(--music-accent);
-  transform: scaleX(0);
-  transform-origin: center;
-  opacity: 0;
+  padding: 10px 0 11px;
+  letter-spacing: 0.005em;
+  color: color-mix(in srgb, var(--foreground) 54%, transparent);
   transition:
-    transform 300ms var(--ease-expressive),
-    opacity 220ms ease,
-    box-shadow 260ms ease;
-}
-
-html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="false"]:hover {
-  color: var(--foreground);
-  transform: translateY(-0.5px);
-}
-
-html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="false"]:hover::after {
-  transform: scaleX(0.65);
-  opacity: 0.55;
+    color 160ms ease,
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="true"] {
-  color: var(--music-accent);
-  text-shadow: 0 0 18px color-mix(in srgb, var(--music-accent) 26%, transparent);
+  color: var(--foreground);
 }
 
-html[data-theme="paper"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="true"] {
-  text-shadow: none;
+html[data-theme="atelier"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="true"] {
+  color: #F0E9DC;
 }
 
-html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="true"]::after {
-  transform: scaleX(1);
-  opacity: 1;
-  box-shadow: 0 0 12px color-mix(in srgb, var(--music-accent) 60%, transparent);
+html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] [role="tab"]:active {
+  transform: scale(0.97);
 }
 
-html[data-theme="paper"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="true"]::after {
-  box-shadow: none;
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="false"]:hover {
+    color: var(--foreground);
+  }
 }
 
-/* Separated circular machined bezels for right-side utility icons */
+/* Borderless quiet utility icons on the right — no circle rings, no orphan divider */
 html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] .mode-tabs-actions {
-  position: relative;
-  gap: 7px;
-  padding-left: 14px;
-}
-
-html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] .mode-tabs-actions::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 1px;
-  height: 16px;
-  background: linear-gradient(
-    180deg,
-    transparent,
-    color-mix(in srgb, var(--music-accent) 32%, var(--border)),
-    transparent
-  );
+  gap: 8px;
+  padding-left: 0;
 }
 
 html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] .mode-action-btn {
   border-bottom: 0 !important;
-  border-radius: 9999px;
-  width: 30px;
-  height: 30px;
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   justify-content: center;
-  border: 1px solid color-mix(in srgb, var(--border) 95%, transparent) !important;
-  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  color: color-mix(in srgb, var(--foreground) 54%, transparent);
   transition:
-    color 200ms ease,
-    border-color 220ms var(--ease-expressive),
-    background-color 220ms var(--ease-expressive),
-    box-shadow 260ms var(--ease-expressive),
-    transform 220ms var(--ease-expressive);
+    color 160ms ease,
+    background-color 160ms ease,
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-html[data-theme="atelier"] nav[aria-label="Listening index view modes"] .mode-action-btn {
-  border-color: rgba(201, 169, 110, 0.22) !important;
-  background: linear-gradient(180deg, rgba(201, 169, 110, 0.055), rgba(10, 10, 9, 0.65));
-  color: rgba(240, 233, 220, 0.68);
+html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] .mode-action-btn:active {
+  transform: scale(0.95);
 }
 
-html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] .mode-action-btn:hover {
-  color: var(--music-accent);
-  border-color: color-mix(in srgb, var(--music-accent) 52%, transparent) !important;
-  background: color-mix(in srgb, var(--music-accent) 10%, var(--surface));
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--music-accent) 18%, transparent);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] .mode-action-btn:hover {
+    color: var(--foreground);
+    background: color-mix(in srgb, var(--foreground) 7%, transparent);
+  }
 }
 
-/* 6c. Sculpted MetricRibbon data plaques (terminal stays 100% untouched) */
-.metric-card-sheen,
-.metric-card-filament,
-.metric-card-meta {
-  display: none;
-}
-
-/* Studio non-terminal themes break out of the tight 1px cell grid into floating plaques */
+/* 6c. Open editorial ledger MetricRibbon for non-terminal studio themes
+       (No 4 clone boxes, no 01-04 filler, no glow, no moving data numbers) */
 html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) section[aria-label="Metric ribbon summary"] {
-  background-color: transparent !important;
-  border: 0 !important;
-  gap: 12px;
-  margin-top: 14px;
-  margin-bottom: 12px;
+  background: transparent !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-top: 1px solid var(--border) !important;
+  border-bottom: 1px solid var(--border) !important;
+  gap: 0 !important;
+  margin-top: 10px;
+  margin-bottom: 14px;
+}
+
+html[data-theme="atelier"] section[aria-label="Metric ribbon summary"] {
+  border-top-color: rgba(201, 169, 110, 0.22) !important;
+  border-bottom-color: rgba(201, 169, 110, 0.22) !important;
 }
 
 html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) section[aria-label="Metric ribbon summary"] > div {
-  overflow: hidden;
-  border-radius: var(--theme-radius);
-  padding: 13px 18px 14px;
-  background: var(--surface) !important;
-  border: 1px solid var(--border);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 10px 26px rgba(0, 0, 0, 0.30);
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 16px 20px;
   transition:
-    transform 280ms var(--ease-expressive),
-    border-color 220ms ease,
-    box-shadow 280ms var(--ease-expressive);
+    background-color 180ms ease,
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) section[aria-label="Metric ribbon summary"] > div:hover {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--music-accent) 36%, var(--border));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 18px 38px rgba(0, 0, 0, 0.42);
+html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) section[aria-label="Metric ribbon summary"] > div:first-child {
+  padding-left: 0;
+}
+
+html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) section[aria-label="Metric ribbon summary"] > div + div {
+  border-left: 1px solid var(--border) !important;
+}
+
+html[data-theme="atelier"] section[aria-label="Metric ribbon summary"] > div + div {
+  border-left-color: rgba(201, 169, 110, 0.14) !important;
 }
 
 html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) section[aria-label="Metric ribbon summary"] > div[data-toggleable="true"]:active {
-  transform: translateY(0) scale(0.985);
+  transform: scale(0.985);
 }
 
-/* Atelier Noir: obsidian lacquer plaques with delicate champagne L-bracket corner framing */
-html[data-theme="atelier"] section[aria-label="Metric ribbon summary"] > div {
-  border-color: rgba(201, 169, 110, 0.16);
-  background-color: #0B0A08 !important;
-  background-image:
-    /* top-left corner tick */
-    linear-gradient(rgba(201, 169, 110, 0.58), rgba(201, 169, 110, 0.58)),
-    linear-gradient(rgba(201, 169, 110, 0.58), rgba(201, 169, 110, 0.58)),
-    /* top-right corner tick */
-    linear-gradient(rgba(201, 169, 110, 0.58), rgba(201, 169, 110, 0.58)),
-    linear-gradient(rgba(201, 169, 110, 0.58), rgba(201, 169, 110, 0.58)),
-    /* bottom-left corner tick */
-    linear-gradient(rgba(201, 169, 110, 0.34), rgba(201, 169, 110, 0.34)),
-    linear-gradient(rgba(201, 169, 110, 0.34), rgba(201, 169, 110, 0.34)),
-    /* bottom-right corner tick */
-    linear-gradient(rgba(201, 169, 110, 0.34), rgba(201, 169, 110, 0.34)),
-    linear-gradient(rgba(201, 169, 110, 0.34), rgba(201, 169, 110, 0.34)),
-    /* subtle brushed vertical lacquer sheen */
-    linear-gradient(168deg, rgba(235, 214, 173, 0.055) 0%, transparent 42%, rgba(0, 0, 0, 0.25) 100%) !important;
-  background-repeat: no-repeat !important;
-  background-size:
-    9px 1px, 1px 9px,
-    9px 1px, 1px 9px,
-    9px 1px, 1px 9px,
-    9px 1px, 1px 9px,
-    100% 100% !important;
-  background-position:
-    0 0, 0 0,
-    100% 0, 100% 0,
-    0 100%, 0 100%,
-    100% 100%, 100% 100%,
-    0 0 !important;
-  box-shadow:
-    inset 0 1px 0 rgba(235, 214, 173, 0.14),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
-    0 14px 36px rgba(0, 0, 0, 0.52);
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) section[aria-label="Metric ribbon summary"] > div[data-toggleable="true"]:hover {
+    background: color-mix(in srgb, var(--foreground) 3.5%, transparent) !important;
+  }
+  html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) section[aria-label="Metric ribbon summary"] > div[data-toggleable="true"]:hover .metric-card-label {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: color-mix(in srgb, var(--music-accent) 65%, transparent);
+  }
 }
 
-html[data-theme="atelier"] section[aria-label="Metric ribbon summary"] > div:hover {
-  border-color: rgba(201, 169, 110, 0.38);
-  box-shadow:
-    inset 0 1px 0 rgba(235, 214, 173, 0.24),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
-    0 20px 44px rgba(0, 0, 0, 0.62),
-    0 0 24px rgba(201, 169, 110, 0.07);
+html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) section[aria-label="Metric ribbon summary"] .metric-card-label {
+  font-size: 12px;
+  color: color-mix(in srgb, var(--foreground) 52%, transparent);
+  transition: color 160ms ease;
 }
 
-/* Paper: archival letterpress specimen cards */
-html[data-theme="paper"] section[aria-label="Metric ribbon summary"] > div {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 253, 248, 0.9),
-    inset 0 0 0 3px var(--surface),
-    inset 0 0 0 4px rgba(156, 142, 118, 0.16),
-    0 8px 20px rgba(58, 44, 28, 0.05);
+html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) section[aria-label="Metric ribbon summary"] .font-display {
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  margin-top: 8px;
 }
 
-html[data-theme="paper"] section[aria-label="Metric ribbon summary"] > div:hover {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    inset 0 0 0 3px var(--surface),
-    inset 0 0 0 4px color-mix(in srgb, var(--music-accent) 26%, transparent),
-    0 14px 28px rgba(58, 44, 28, 0.09);
+html[data-theme="atelier"] section[aria-label="Metric ribbon summary"] .font-display {
+  font-weight: 400;
+  color: #F0E9DC;
 }
 
-/* Theme-tuned rim hues on studio instrument cards */
-html[data-theme="midnight"] section[aria-label="Metric ribbon summary"] > div {
-  box-shadow: inset 0 1px 0 rgba(184, 214, 255, 0.11), 0 12px 28px rgba(2, 6, 16, 0.42);
+@media (max-width: 639px) {
+  html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) section[aria-label="Metric ribbon summary"] > div:nth-child(3) {
+    border-left: 0 !important;
+    padding-left: 0;
+  }
+  html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) section[aria-label="Metric ribbon summary"] > div:nth-child(n+3) {
+    border-top: 1px solid var(--border) !important;
+  }
+  html[data-theme="atelier"] section[aria-label="Metric ribbon summary"] > div:nth-child(n+3) {
+    border-top-color: rgba(201, 169, 110, 0.14) !important;
+  }
 }
 
-html[data-theme="vapor"] section[aria-label="Metric ribbon summary"] > div {
-  box-shadow: inset 0 1px 0 rgba(235, 214, 255, 0.12), inset 0 -1px 0 rgba(168, 128, 255, 0.08), 0 12px 30px rgba(6, 3, 14, 0.44);
-}
-
-html[data-theme="nord"] section[aria-label="Metric ribbon summary"] > div {
-  box-shadow: inset 0 1px 0 rgba(236, 239, 244, 0.11), 0 10px 24px rgba(14, 18, 26, 0.24);
-}
-
-html[data-theme="phosphor"] section[aria-label="Metric ribbon summary"] > div {
-  box-shadow: inset 0 1px 0 rgba(255, 206, 132, 0.10), 0 10px 26px rgba(0, 0, 0, 0.50);
-}
-
-/* Diagonal optical specular sheen sweep across card on hover (GPU transform only) */
-html[data-theme]:not([data-theme="terminal"]) .metric-card-sheen {
-  display: block;
-  position: absolute;
-  inset: -12% -45%;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0;
-  background: linear-gradient(
-    112deg,
-    transparent 38%,
-    rgba(255, 255, 255, 0.09) 50%,
-    transparent 62%
-  );
-  transform: translateX(-62%) skewX(-16deg);
-  transition: transform 760ms var(--ease-expressive), opacity 260ms ease;
-}
-
-html[data-theme="atelier"] .metric-card-sheen {
-  background: linear-gradient(
-    112deg,
-    transparent 38%,
-    rgba(235, 214, 173, 0.11) 50%,
-    transparent 62%
-  );
-}
-
-html[data-theme="paper"] .metric-card-sheen,
-html[data-theme="lofi-snow"] .metric-card-sheen {
-  background: linear-gradient(
-    112deg,
-    transparent 38%,
-    rgba(255, 255, 255, 0.52) 50%,
-    transparent 62%
-  );
-}
-
-html[data-theme]:not([data-theme="terminal"]) .metric-card:hover .metric-card-sheen {
-  opacity: 1;
-  transform: translateX(62%) skewX(-16deg);
-}
-
-/* Bottom accent filament that ignites cleanly from center on hover */
-html[data-theme]:not([data-theme="terminal"]) .metric-card-filament {
-  display: block;
-  position: absolute;
-  left: 16%;
-  right: 16%;
-  bottom: 0;
-  height: 1.5px;
-  border-radius: 9999px;
-  pointer-events: none;
-  z-index: 3;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--music-accent),
-    transparent
-  );
-  opacity: 0;
-  transform: scaleX(0.15);
-  transition:
-    transform 360ms var(--ease-expressive),
-    opacity 240ms ease;
-}
-
-html[data-theme]:not([data-theme="terminal"]) .metric-card:hover .metric-card-filament {
-  opacity: 0.9;
-  transform: scaleX(1);
-}
-
-/* Specimen index numeral (01–04) + tactile toggle cue */
-html[data-theme]:not([data-theme="terminal"]) .metric-card-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-html[data-theme]:not([data-theme="terminal"]) .metric-card-index {
-  color: color-mix(in srgb, var(--foreground) 34%, transparent);
-  transition: color 220ms ease;
-}
-
-html[data-theme="atelier"] .metric-card-index {
-  color: rgba(201, 169, 110, 0.46);
-}
-
-html[data-theme]:not([data-theme="terminal"]) .metric-card:hover .metric-card-index {
-  color: var(--music-accent);
-}
-
-html[data-theme]:not([data-theme="terminal"]) .metric-toggle-cue {
-  position: relative;
-  display: inline-block;
-  width: 16px;
-  height: 9px;
-  border-radius: 9999px;
-  border: 1px solid color-mix(in srgb, var(--foreground) 28%, transparent);
-  transition: border-color 220ms ease, background-color 220ms ease;
-}
-
-html[data-theme]:not([data-theme="terminal"]) .metric-toggle-cue::after {
-  content: "";
-  position: absolute;
-  top: 1.5px;
-  left: 1.5px;
-  width: 4px;
-  height: 4px;
-  border-radius: 9999px;
-  background: var(--music-accent);
-  transition: transform 240ms var(--ease-expressive);
-}
-
-html[data-theme]:not([data-theme="terminal"]) .metric-card[data-toggleable="true"]:hover .metric-toggle-cue {
-  border-color: color-mix(in srgb, var(--music-accent) 70%, transparent);
-  background: color-mix(in srgb, var(--music-accent) 12%, transparent);
-}
-
-html[data-theme]:not([data-theme="terminal"]) .metric-card[data-toggleable="true"]:hover .metric-toggle-cue::after {
-  transform: translateX(7px);
-}
-
-/* Subtle luminance lift on numeric value when hovering a plaque */
-html[data-theme]:not([data-theme="terminal"]) .metric-card-value {
-  transition: color 220ms ease, transform 280ms var(--ease-expressive), text-shadow 260ms ease;
-}
-
-html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) .metric-card:hover .metric-card-value {
-  transform: translateX(1px);
-  text-shadow: 0 0 18px color-mix(in srgb, var(--music-accent) 18%, transparent);
-}
-
-html[data-theme="paper"] .metric-card:hover .metric-card-value {
-  text-shadow: none;
-}
-
-/* 7. Tactile artwork inner outline so covers never bleed or vanish into surfaces */
+/* 7. Pure black/white 10% artwork inner outlines (better-ui rule: no tinted fringe) */
 html[data-theme]:not([data-theme="terminal"]) [data-profile-kind] img,
 html[data-theme]:not([data-theme="terminal"]) [role="listitem"] img {
-  outline: 1px solid rgba(255, 255, 255, 0.11);
+  outline: 1px solid oklch(1 0 0 / 0.1);
   outline-offset: -1px;
 }
 
@@ -2107,13 +1887,7 @@ html[data-theme="paper"] [data-profile-kind] img,
 html[data-theme="paper"] [role="listitem"] img,
 html[data-theme="lofi-snow"] [data-profile-kind] img,
 html[data-theme="lofi-snow"] [role="listitem"] img {
-  outline: 1px solid rgba(0, 0, 0, 0.08);
-  outline-offset: -1px;
-}
-
-html[data-theme="atelier"] [data-profile-kind] img,
-html[data-theme="atelier"] [role="listitem"] img {
-  outline: 1px solid rgba(201, 169, 110, 0.22);
+  outline: 1px solid oklch(0 0 0 / 0.1);
   outline-offset: -1px;
 }
 
@@ -2132,10 +1906,9 @@ html[data-theme]:not([data-theme="terminal"]) [role="listitem"] {
   font-variant-numeric: tabular-nums;
 }
 
-/* Tactile press feedback on lo-fi nav pills and buttons */
-html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] [role="tab"]:active,
+/* Tactile press feedback on lo-fi dialog buttons */
 html[data-theme^="lofi-"] [role="dialog"] button:active:not(:disabled) {
-  transform: scale(0.975);
+  transform: scale(0.97);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2144,19 +1917,11 @@ html[data-theme^="lofi-"] [role="dialog"] button:active:not(:disabled) {
   }
   html[data-theme]:not([data-theme="terminal"]) [data-spot-active="true"]::before,
   html[data-theme]:not([data-theme="terminal"]) [data-spot-active="true"]::after,
-  html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="true"]::after,
-  html[data-theme]:not([data-theme="terminal"]) .metric-card-sheen,
-  html[data-theme]:not([data-theme="terminal"]) .metric-card-filament,
-  html[data-theme]:not([data-theme="terminal"]) .metric-card,
-  html[data-theme]:not([data-theme="terminal"]) .metric-card-value,
-  html[data-theme]:not([data-theme="terminal"]) .metric-toggle-cue::after,
-  html[data-theme]:not([data-theme="terminal"]) nav[aria-label="Listening index view modes"] [role="tab"]::after,
-  html[data-theme]:not([data-theme="terminal"]) nav[aria-label="Listening index view modes"] .mode-action-btn {
+  html[data-theme]:not([data-theme="terminal"]) .mode-tab-indicator,
+  html[data-theme]:not([data-theme="terminal"]) nav[aria-label="Listening index view modes"] [role="tab"],
+  html[data-theme]:not([data-theme="terminal"]) nav[aria-label="Listening index view modes"] .mode-action-btn,
+  html[data-theme]:not([data-theme="terminal"]) section[aria-label="Metric ribbon summary"] > div {
     transition: none;
-    transform: none;
-  }
-  html[data-theme]:not([data-theme="terminal"]) .metric-card-sheen {
-    display: none;
   }
   .radio-eq-bar {
     animation: none;
