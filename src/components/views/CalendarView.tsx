@@ -36,6 +36,92 @@ import {
 import { TastePhaseCards } from "@/components/views/TastePhaseCards";
 import { phaseScrollTarget } from "@/lib/phase-scroll";
 import { scrollBehavior } from "@/lib/motion";
+import {
+  DEFAULT_QOL_PREFS,
+  QOL_PREFS_EVENT,
+  QOL_PREFS_STORAGE_KEY,
+  applyVisualPrefsToDom,
+  loadQolPrefs,
+  updateQolPrefs,
+  type CalendarMetric,
+  type HeatmapPalette,
+  type QolPrefs,
+} from "@/lib/qol-prefs";
+import { computeStreakLeaderboard, findOnThisDayEntries } from "@/lib/qol-utils";
+
+const HEATMAP_PALETTE_RAMPS: Record<Exclude<HeatmapPalette, "theme">, readonly [string, string, string, string]> = {
+  viridis: ["#482878", "#26828e", "#35b779", "#fde725"],
+  cividis: ["#2d406b", "#5c6f7a", "#a39a65", "#ffea46"],
+};
+
+const METRIC_OPTIONS: readonly { id: CalendarMetric; label: string }[] = [
+  { id: "plays", label: "Plays" },
+  { id: "minutes", label: "Minutes" },
+  { id: "artists", label: "Artists" },
+  { id: "discoveries", label: "Discoveries" },
+];
+
+const PALETTE_OPTIONS: readonly { id: HeatmapPalette; label: string }[] = [
+  { id: "theme", label: "Theme" },
+  { id: "viridis", label: "Viridis" },
+  { id: "cividis", label: "Cividis" },
+];
+
+const WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+
+function getHeatmapCellColor(level: number, palette: HeatmapPalette): string | undefined {
+  if (palette === "theme" || level <= 0) return undefined;
+  const ramp = HEATMAP_PALETTE_RAMPS[palette];
+  return ramp[Math.min(3, Math.max(0, level - 1))];
+}
+
+function useSafeQolPrefs(): [
+  QolPrefs,
+  (patch: Partial<QolPrefs> | ((prev: QolPrefs) => QolPrefs)) => void,
+] {
+  const [prefs, setPrefs] = useState<QolPrefs>(DEFAULT_QOL_PREFS);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const initial = loadQolPrefs();
+    setPrefs(initial);
+    applyVisualPrefsToDom(initial);
+
+    if (typeof window.addEventListener !== "function") return;
+    const onChange = (ev: Event) => {
+      const detail = (ev as CustomEvent<QolPrefs>).detail;
+      const next = detail ?? loadQolPrefs();
+      setPrefs(next);
+      applyVisualPrefsToDom(next);
+    };
+    const onStorage = (ev: StorageEvent) => {
+      if (ev.key === QOL_PREFS_STORAGE_KEY) {
+        const next = loadQolPrefs();
+        setPrefs(next);
+        applyVisualPrefsToDom(next);
+      }
+    };
+    window.addEventListener(QOL_PREFS_EVENT, onChange);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      if (typeof window.removeEventListener === "function") {
+        window.removeEventListener(QOL_PREFS_EVENT, onChange);
+        window.removeEventListener("storage", onStorage);
+      }
+    };
+  }, []);
+
+  const update = useCallback(
+    (patch: Partial<QolPrefs> | ((prev: QolPrefs) => QolPrefs)) => {
+      const next = updateQolPrefs(patch);
+      setPrefs(next);
+      applyVisualPrefsToDom(next);
+    },
+    [],
+  );
+
+  return [prefs, update];
+}
 
 const SHORT_MONTHS = [
   "Jan",
@@ -116,6 +202,7 @@ export interface YearDayGridComparisonProps {
   hasActiveSelection: boolean;
   dayCounts: Map<string, number>;
   thresholds: [number, number, number];
+  palette?: HeatmapPalette;
 }
 
 export function areYearDayGridPropsEqual(
@@ -127,6 +214,7 @@ export function areYearDayGridPropsEqual(
   if (prev.today !== next.today) return false;
   if (prev.hasActiveSelection !== next.hasActiveSelection) return false;
   if (prev.dayCounts !== next.dayCounts) return false;
+  if ((prev.palette ?? "theme") !== (next.palette ?? "theme")) return false;
   if (
     prev.thresholds[0] !== next.thresholds[0] ||
     prev.thresholds[1] !== next.thresholds[1] ||
@@ -359,6 +447,7 @@ const YearMobileDayGrid = React.memo<YearMobileDayGridProps>(
     hasActiveSelection,
     dayCounts,
     thresholds,
+    palette = "theme",
     months,
     onSelectMonth,
   }) {
@@ -469,13 +558,19 @@ const YearMobileDayGrid = React.memo<YearMobileDayGridProps>(
                   const inRangeClass =
                     hasActiveSelection && isSelected ? "calendar-in-range" : "";
 
+                  const paletteColor = getHeatmapCellColor(level, palette);
+
                   return (
                     <div
                       key={dateKey}
                       data-date={dateKey}
                       title={`${dateKey} · ${count} plays`}
                       className={`h-[10px] w-full rounded-[1px] calendar-level-${level} ${opacityClass} ${inRangeClass} cursor-pointer transition-[opacity,box-shadow] duration-75 group-data-[dragging=true]:transition-none`}
-                      style={{ touchAction: "pan-y" }}
+                      style={
+                        paletteColor
+                          ? { touchAction: "pan-y", backgroundColor: paletteColor }
+                          : { touchAction: "pan-y" }
+                      }
                     />
                   );
                 })}
@@ -524,6 +619,7 @@ const YearDesktopDayGrid = React.memo<YearDesktopDayGridProps>(
     hasActiveSelection,
     dayCounts,
     thresholds,
+    palette = "theme",
     cols,
     monthCols,
     months,
@@ -655,11 +751,17 @@ const YearDesktopDayGrid = React.memo<YearDesktopDayGridProps>(
               const inRangeClass =
                 hasActiveSelection && isSelected ? "calendar-in-range" : "";
 
+              const paletteColor = getHeatmapCellColor(level, palette);
+
               return (
                 <div
                   key={dateKey}
                   data-date={dateKey}
-                  style={{ gridColumn: colNum, gridRow: rowNum, touchAction: "pan-y" }}
+                  style={
+                    paletteColor
+                      ? { gridColumn: colNum, gridRow: rowNum, touchAction: "pan-y", backgroundColor: paletteColor }
+                      : { gridColumn: colNum, gridRow: rowNum, touchAction: "pan-y" }
+                  }
                   title={`${dateKey} · ${count} plays`}
                   className={`aspect-square rounded-[1.5px] calendar-level-${level} ${opacityClass} ${inRangeClass} cursor-pointer transition-[opacity,box-shadow] duration-75 group-data-[dragging=true]:transition-none hover:outline hover:outline-1.5 hover:outline-[#EDEDE8] hover:z-20`}
                 />
@@ -701,6 +803,7 @@ interface YearBlockProps {
   isAnchorYear: boolean;
   dayCounts: Map<string, number>;
   thresholds: [number, number, number];
+  palette?: HeatmapPalette;
   ribbon: YearRibbonData | null;
   selectedPhaseId: string | null;
   onSelectMonth: (year: number, month: number) => void;
@@ -718,6 +821,7 @@ const YearBlock = React.memo<YearBlockProps>(
     isAnchorYear,
     dayCounts,
     thresholds,
+    palette = "theme",
     ribbon,
     selectedPhaseId,
     onSelectMonth,
@@ -742,16 +846,45 @@ const YearBlock = React.memo<YearBlockProps>(
     );
     const numCols = cols.length;
 
-    // Calculate total plays in this year
-    const yearPlays = useMemo(() => {
+    // Calculate annual stats, monthly marginals, peak day, and peak weekday
+    const yearStats = useMemo(() => {
       let total = 0;
+      let activeDays = 0;
+      let peakDay: { date: string; count: number } | null = null;
+      const monthly = Array<number>(12).fill(0);
+      const weekday = Array<number>(7).fill(0);
       const prefix = `${String(year).padStart(4, "0")}-`;
       for (const [d, count] of dayCounts.entries()) {
-        if (d.startsWith(prefix)) {
-          total += count;
+        if (!d.startsWith(prefix) || count <= 0) continue;
+        total += count;
+        activeDays += 1;
+        if (!peakDay || count > peakDay.count) {
+          peakDay = { date: d, count };
         }
+        const mIdx = Number(d.slice(5, 7)) - 1;
+        if (mIdx >= 0 && mIdx < 12) monthly[mIdx] += count;
+        const dt = new Date(`${d}T00:00:00Z`);
+        if (!Number.isNaN(dt.getTime())) weekday[dt.getUTCDay()] += count;
       }
-      return total;
+      const maxMonthly = Math.max(...monthly, 1);
+      let bestWeekdayIdx = 0;
+      for (let i = 1; i < 7; i++) {
+        if (weekday[i] > weekday[bestWeekdayIdx]) bestWeekdayIdx = i;
+      }
+      const peakWeekday =
+        weekday[bestWeekdayIdx] > 0
+          ? { label: WEEKDAY_NAMES[bestWeekdayIdx], count: weekday[bestWeekdayIdx] }
+          : null;
+      const avgPerActiveDay = activeDays > 0 ? Math.round((total / activeDays) * 10) / 10 : 0;
+      return {
+        total,
+        activeDays,
+        peakDay,
+        monthly,
+        maxMonthly,
+        peakWeekday,
+        avgPerActiveDay,
+      };
     }, [year, dayCounts]);
 
     return (
@@ -762,7 +895,7 @@ const YearBlock = React.memo<YearBlockProps>(
         data-year={year}
       >
         {/* Header */}
-        <div className="flex items-baseline justify-between gap-2 mb-3 select-none">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3 select-none">
           <div className="flex items-baseline gap-2.5">
             <button
               type="button"
@@ -773,9 +906,14 @@ const YearBlock = React.memo<YearBlockProps>(
               {year}
             </button>
             <span className="font-mono text-[11px] text-[#5A5A55]">
-              {yearPlays.toLocaleString("en-US")} plays
+              {yearStats.total.toLocaleString("en-US")} plays
             </span>
           </div>
+          {yearStats.peakDay && (
+            <span className="font-mono text-[11px] text-[#5A5A55] tabular-nums">
+              Peak {yearStats.peakDay.date.slice(5)} · {yearStats.peakDay.count.toLocaleString("en-US")} plays
+            </span>
+          )}
         </div>
 
         {/* 1. Mobile Heatmap (md:hidden) */}
@@ -793,6 +931,7 @@ const YearBlock = React.memo<YearBlockProps>(
             hasActiveSelection={hasActiveSelection}
             dayCounts={dayCounts}
             thresholds={thresholds}
+            palette={palette}
             months={months}
             onSelectMonth={onSelectMonth}
           />
@@ -814,11 +953,69 @@ const YearBlock = React.memo<YearBlockProps>(
             hasActiveSelection={hasActiveSelection}
             dayCounts={dayCounts}
             thresholds={thresholds}
+            palette={palette}
             cols={cols}
             monthCols={monthCols}
             months={months}
             onSelectMonth={onSelectMonth}
           />
+        </div>
+
+        {/* #44 Subtle monthly marginal totals strip */}
+        <div className="mt-3 pt-2 border-t border-[#191917] hidden sm:grid grid-cols-12 gap-1.5 select-none">
+          {months.map((month, mIdx) => {
+            const mTotal = yearStats.monthly[mIdx] ?? 0;
+            const barPct = mTotal > 0 ? Math.max(8, Math.round((mTotal / yearStats.maxMonthly) * 100)) : 0;
+            const disabled =
+              firstDate === null ||
+              month.selection.to < firstDate ||
+              month.selection.from > today;
+            return (
+              <button
+                key={`marg-${year}-${month.monthNum}`}
+                type="button"
+                disabled={disabled}
+                onClick={() => onSelectMonth(year, month.monthNum)}
+                title={`${month.label} ${year}: ${mTotal.toLocaleString("en-US")} plays`}
+                className="flex flex-col items-start gap-0.5 bg-transparent border-0 p-0 text-left cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed group/marg focus-ring"
+              >
+                <span className="font-mono text-[10px] text-[#5A5A55] group-hover/marg:text-[#EDEDE8] tabular-nums leading-none">
+                  {mTotal > 0 ? mTotal.toLocaleString("en-US") : "·"}
+                </span>
+                <span className="w-full h-[3px] bg-[#191917] block">
+                  {barPct > 0 && (
+                    <span
+                      className="block h-full bg-music-accent/70 group-hover/marg:bg-music-accent"
+                      style={{ width: `${barPct}%` }}
+                    />
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* #50 Annual summary caption line */}
+        <div className="mt-2 font-mono text-[11px] text-[#5A5A55] flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums select-none">
+          <span>
+            {yearStats.activeDays} {yearStats.activeDays === 1 ? "active day" : "active days"}
+          </span>
+          {yearStats.peakDay && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                Peak day {yearStats.peakDay.date} ({yearStats.peakDay.count.toLocaleString("en-US")})
+              </span>
+            </>
+          )}
+          <span aria-hidden="true">·</span>
+          <span>Avg {yearStats.avgPerActiveDay} plays/active day</span>
+          {yearStats.peakWeekday && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>Top weekday {yearStats.peakWeekday.label}</span>
+            </>
+          )}
         </div>
       </section>
     );
@@ -852,6 +1049,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   tasteLevel = null,
   onTasteLevelChange,
 }) => {
+  const [prefs, updatePrefs] = useSafeQolPrefs();
+
   // Sync draft from selection prop
   const [draft, setDraft] = useState<CalendarSelection | null>(selection);
   const draftRef = useRef<CalendarSelection | null>(selection);
@@ -1172,6 +1371,29 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     return calendarYears(data.firstDate, data.today);
   }, [data]);
 
+  const handleSelectRange = useCallback(
+    (from: string, to: string) => {
+      const next = normalizeSelection(from, to);
+      draftRef.current = next;
+      setDraft(next);
+      setPendingTouchAnchor(null);
+      onSelectionChange(next);
+    },
+    [onSelectionChange]
+  );
+
+  // #41 & #42 Streak leaderboard with optional 1 grace day per month
+  const streakLeaderboard = useMemo(
+    () => computeStreakLeaderboard(dayCounts, prefs.streakFreeze ? 1 : 0, 5),
+    [dayCounts, prefs.streakFreeze]
+  );
+
+  // #45 On This Day memories lookup
+  const onThisDayEntries = useMemo(
+    () => (data?.today ? findOnThisDayEntries(dayCounts, data.today) : []),
+    [dayCounts, data?.today]
+  );
+
   const activeTaste = hasTastePhases(taste) ? taste : null;
   const activeTasteLevel = activeTaste
     ? clampTasteLevel(activeTaste, tasteLevel)
@@ -1349,6 +1571,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             isAnchorYear={isAnchorYear}
             dayCounts={dayCounts}
             thresholds={thresholds}
+            palette={prefs.heatmapPalette}
             ribbon={ribbonsByYear?.get(year) ?? null}
             selectedPhaseId={activePhaseId}
             onSelectMonth={handleSelectMonth}
@@ -1359,6 +1582,9 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       })}
     </div>
   );
+
+  const maxStreakLength = Math.max(...streakLeaderboard.map((s) => s.length), 1);
+  const todayMmDd = data.today.slice(5, 10);
 
   return (
     <div className="w-full flex flex-col">
@@ -1453,6 +1679,223 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       ) : (
         heatmapsContainer
       )}
+
+      {/* #41, #42, #43, #45, #46 Calendar controls & insights below heatmaps */}
+      <div className="mt-6 flex flex-col gap-4">
+        {/* Controls strip */}
+        <div className="border border-[#1C1C1A] bg-[#0B0B0A] p-3 flex flex-col gap-2.5 font-mono text-[11px]">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {/* #43 Metric scale selector */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[#5A5A55]">Metric</span>
+              <div
+                className="inline-flex items-center border border-[#1C1C1A] bg-[#080808]"
+                role="radiogroup"
+                aria-label="Calendar metric scale"
+              >
+                {METRIC_OPTIONS.map((opt) => {
+                  const active = prefs.calendarMetric === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => updatePrefs({ calendarMetric: opt.id })}
+                      className={`px-2 py-0.5 border-0 cursor-pointer motion-hover focus-ring ${
+                        active
+                          ? "bg-[#181614] text-music-accent"
+                          : "bg-transparent text-[#6A6A64] hover:text-[#EDEDE8]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              {/* #46 Heatmap palette selector */}
+              <div className="flex items-center gap-2">
+                <span className="text-[#5A5A55]">Palette</span>
+                <div
+                  className="inline-flex items-center border border-[#1C1C1A] bg-[#080808]"
+                  role="radiogroup"
+                  aria-label="Heatmap color palette"
+                >
+                  {PALETTE_OPTIONS.map((opt) => {
+                    const active = prefs.heatmapPalette === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => updatePrefs({ heatmapPalette: opt.id })}
+                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 border-0 cursor-pointer motion-hover focus-ring ${
+                          active
+                            ? "bg-[#181614] text-music-accent"
+                            : "bg-transparent text-[#6A6A64] hover:text-[#EDEDE8]"
+                        }`}
+                      >
+                        {opt.id !== "theme" && (
+                          <span className="inline-flex items-center gap-[2px]" aria-hidden="true">
+                            {HEATMAP_PALETTE_RAMPS[opt.id].map((hex) => (
+                              <span
+                                key={hex}
+                                className="inline-block w-[5px] h-[5px] rounded-[1px]"
+                                style={{ backgroundColor: hex }}
+                              />
+                            ))}
+                          </span>
+                        )}
+                        <span>{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* #42 Grace-day (streak freeze) toggle */}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={prefs.streakFreeze}
+                onClick={() => updatePrefs({ streakFreeze: !prefs.streakFreeze })}
+                className={`inline-flex items-center gap-1.5 px-2 py-0.5 border cursor-pointer motion-hover focus-ring ${
+                  prefs.streakFreeze
+                    ? "border-music-accent/60 bg-[#181614] text-music-accent"
+                    : "border-[#1C1C1A] bg-[#080808] text-[#6A6A64] hover:text-[#EDEDE8]"
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`inline-block w-1.5 h-1.5 rounded-full ${
+                    prefs.streakFreeze ? "bg-music-accent" : "bg-[#4A4A46]"
+                  }`}
+                />
+                <span>Grace day (1/mo)</span>
+              </button>
+            </div>
+          </div>
+
+          {prefs.calendarMetric !== "plays" && (
+            <div className="font-mono text-[10px] text-[#6A6A64]">
+              Daily calendar data currently provides play counts only, so cell shading reflects plays until per-day {prefs.calendarMetric} are available.
+            </div>
+          )}
+
+          {prefs.heatmapPalette !== "theme" && (
+            <div className="flex items-center gap-1.5 font-mono text-[10px] text-[#5A5A55]">
+              <span>Colorblind-safe ramp ({prefs.heatmapPalette}):</span>
+              <span className="inline-flex items-center gap-[3px]">
+                <span className="inline-block w-[9px] h-[9px] rounded-[1px] calendar-level-0" />
+                {HEATMAP_PALETTE_RAMPS[prefs.heatmapPalette].map((hex, i) => (
+                  <span
+                    key={hex}
+                    title={`Level ${i + 1}`}
+                    className="inline-block w-[9px] h-[9px] rounded-[1px]"
+                    style={{ backgroundColor: hex }}
+                  />
+                ))}
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* 2-Column Insights Grid: Streak Leaderboard + On This Day */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* #41 Streak leaderboard panel */}
+          <div className="border border-[#1C1C1A] bg-[#0B0B0A] p-3 md:p-4">
+            <div className="flex items-baseline justify-between gap-2 mb-2.5 select-none">
+              <span className="font-display text-[13px] font-medium text-[#EDEDE8]">
+                Longest streaks
+              </span>
+              <span className="font-mono text-[10px] text-[#5A5A55]">
+                {prefs.streakFreeze ? "With 1 grace day/mo" : "Strict daily"}
+              </span>
+            </div>
+            {streakLeaderboard.length === 0 ? (
+              <div className="py-3 font-mono text-[11px] text-[#5A5A55]">
+                No streaks recorded yet.
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1.5">
+                {streakLeaderboard.map((entry, idx) => {
+                  const pct = Math.max(8, Math.round((entry.length / maxStreakLength) * 100));
+                  return (
+                    <button
+                      key={`streak-${entry.start}-${entry.end}`}
+                      type="button"
+                      onClick={() => handleSelectRange(entry.start, entry.end)}
+                      className="grid grid-cols-[20px_minmax(0,1fr)_44px] gap-2 items-center py-1 px-1.5 border border-transparent hover:border-[#26261F] hover:bg-[#111110] bg-transparent text-left cursor-pointer motion-hover focus-ring"
+                    >
+                      <span className="font-mono text-[10px] text-[#5A5A55] tabular-nums">
+                        #{idx + 1}
+                      </span>
+                      <span className="flex flex-col gap-1 min-w-0">
+                        <span className="font-mono text-[11px] text-[#A0A099] truncate tabular-nums">
+                          {entry.start === entry.end ? entry.start : `${entry.start} → ${entry.end}`}
+                        </span>
+                        <span className="block w-full h-[3px] bg-[#191917]">
+                          <span
+                            className="block h-full bg-music-accent"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </span>
+                      </span>
+                      <span className="font-mono text-[12px] text-[#EDEDE8] text-right tabular-nums">
+                        {entry.length}d
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* #45 On This Day card */}
+          <div className="border border-[#1C1C1A] bg-[#0B0B0A] p-3 md:p-4">
+            <div className="flex items-baseline justify-between gap-2 mb-2.5 select-none">
+              <span className="font-display text-[13px] font-medium text-[#EDEDE8]">
+                On this day
+              </span>
+              <span className="font-mono text-[10px] text-[#5A5A55] tabular-nums">
+                {todayMmDd}
+              </span>
+            </div>
+            {onThisDayEntries.length === 0 ? (
+              <div className="py-3 font-mono text-[11px] text-[#5A5A55]">
+                No listening logged on {todayMmDd} in prior years.
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1">
+                {onThisDayEntries.map((hit) => (
+                  <button
+                    key={`otd-${hit.date}`}
+                    type="button"
+                    onClick={() => handleSelectRange(hit.date, hit.date)}
+                    className="flex items-center justify-between gap-3 py-1.5 px-1.5 border border-transparent hover:border-[#26261F] hover:bg-[#111110] bg-transparent text-left cursor-pointer motion-hover focus-ring"
+                  >
+                    <span className="flex items-baseline gap-2 min-w-0">
+                      <span className="font-display text-[13px] text-[#EDEDE8] tabular-nums">
+                        {hit.year}
+                      </span>
+                      <span className="font-mono text-[11px] text-[#5A5A55] tabular-nums truncate">
+                        {hit.date}
+                      </span>
+                    </span>
+                    <span className="font-mono text-[11px] text-music-accent tabular-nums flex-none">
+                      {hit.count.toLocaleString("en-US")} {hit.count === 1 ? "play" : "plays"}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

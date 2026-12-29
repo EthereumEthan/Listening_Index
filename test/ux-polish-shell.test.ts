@@ -178,7 +178,9 @@ test("StreamLogView renders centered empty state, skeleton without empty text, a
   );
   assert.ok(!loadedHasMoreMarkup.includes("No plays"));
   assert.ok(!loadedHasMoreMarkup.includes("animate-content-enter"));
-  const hasMoreButtons = loadedHasMoreMarkup.match(/<button\b[^>]*>/g) ?? [];
+  const isFooterBtn = (btn: string) =>
+    /Load \d+ more plays|Scroll to top of stream log/i.test(btn);
+  const hasMoreButtons = (loadedHasMoreMarkup.match(/<button\b[^>]*>[\s\S]*?<\/button>/g) ?? []).filter(isFooterBtn);
   assert.equal(hasMoreButtons.length, 2);
   for (const btn of hasMoreButtons) {
     assert.match(btn, /\bpress\b/, "Stream log pagination/scroll button must include press");
@@ -197,7 +199,7 @@ test("StreamLogView renders centered empty state, skeleton without empty text, a
       }),
     })
   );
-  const archivedButtons = loadedArchivedMarkup.match(/<button\b[^>]*>/g) ?? [];
+  const archivedButtons = (loadedArchivedMarkup.match(/<button\b[^>]*>[\s\S]*?<\/button>/g) ?? []).filter(isFooterBtn);
   assert.equal(archivedButtons.length, 1);
   assert.match(archivedButtons[0], /\bpress\b/);
   assert.match(archivedButtons[0], /\bfocus-ring\b/);

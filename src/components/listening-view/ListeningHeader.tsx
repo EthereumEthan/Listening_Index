@@ -1,15 +1,26 @@
 "use client";
 
 import React from "react";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Search, Sparkles } from "lucide-react";
 import { useConfig } from "@/context/ConfigContext";
 import { HeaderRadioPlayer } from "./HeaderRadioPlayer";
+import { QuickThemePopover } from "./QuickThemePopover";
 
 interface ListeningHeaderProps {
   syncError?: string | null;
+  onOpenCommandPalette?: () => void;
+  onOpenWrapped?: () => void;
+  isThemePopoverOpen?: boolean;
+  onThemePopoverOpenChange?: (open: boolean) => void;
 }
 
-export const ListeningHeader: React.FC<ListeningHeaderProps> = ({ syncError }) => {
+export const ListeningHeader: React.FC<ListeningHeaderProps> = ({
+  syncError,
+  onOpenCommandPalette,
+  onOpenWrapped,
+  isThemePopoverOpen,
+  onThemePopoverOpenChange,
+}) => {
   const { config } = useConfig();
 
   return (
@@ -32,15 +43,45 @@ export const ListeningHeader: React.FC<ListeningHeaderProps> = ({ syncError }) =
         )}
       </div>
 
-      {/* Right group: theme-matched live radio mini player + owner link */}
-      <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
+      {/* Right group: live radio + compact QOL triggers + owner link */}
+      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         <HeaderRadioPlayer />
+
+        {onOpenCommandPalette && (
+          <button
+            type="button"
+            onClick={onOpenCommandPalette}
+            title="Command palette (Ctrl/Cmd + K)"
+            aria-label="Open command palette"
+            className="focus-ring inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-mono text-[#8A8A83] hover:text-[#EDEDE8] border border-transparent hover:border-[var(--border)] bg-transparent cursor-pointer motion-hover"
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span className="hidden lg:inline">⌘K</span>
+          </button>
+        )}
+
+        {onOpenWrapped && (
+          <button
+            type="button"
+            onClick={onOpenWrapped}
+            title="Wrapped recap deck & receipt export"
+            aria-label="Open wrapped recap"
+            className="focus-ring inline-flex items-center justify-center p-1.5 text-[#6A6A64] hover:text-music-accent bg-transparent border-0 cursor-pointer motion-hover"
+          >
+            <Sparkles className="w-4 h-4" />
+          </button>
+        )}
+
+        <QuickThemePopover
+          externalOpen={isThemePopoverOpen}
+          onExternalOpenChange={onThemePopoverOpenChange}
+        />
 
         <a
           href={config.siteUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="group focus-ring inline-flex items-center gap-2 font-mono text-[13px] sm:text-[16px] text-[#5A5A55] hover:text-[#EDEDE8] motion-hover py-1 cursor-pointer bg-transparent border-0 no-underline"
+          className="group focus-ring inline-flex items-center gap-2 font-mono text-[13px] sm:text-[16px] text-[#5A5A55] hover:text-[#EDEDE8] motion-hover py-1 pl-1 cursor-pointer bg-transparent border-0 no-underline"
         >
           <span className="hidden sm:inline">{config.ownerName}</span>
           <ExternalLink className="w-4 h-4 text-music-accent transition-transform mb-0.5" />
@@ -49,4 +90,3 @@ export const ListeningHeader: React.FC<ListeningHeaderProps> = ({ syncError }) =
     </header>
   );
 };
-

@@ -47,10 +47,20 @@ export const SessionHistogram: React.FC<SessionHistogramProps> = ({
 
       {/* 20 Bars Container */}
       <div
-        className="flex gap-1 items-end h-[80px] w-full"
+        className="relative flex gap-1 items-end h-[80px] w-full"
         role="region"
         aria-label="Last 20 sessions runtime histogram"
       >
+        {histData.avgRuntimeMinutes > 0 && activeBars.length > 0 && (
+          <div
+            aria-hidden="true"
+            title={`Average ${histData.avgRuntimeMinutes}m`}
+            style={{
+              bottom: `${Math.max(4, Math.min(98, Math.round((histData.avgRuntimeMinutes / maxHistRuntime) * 100)))}%`,
+            }}
+            className="pointer-events-none absolute left-0 right-0 border-t border-dashed border-[#3A3A32] z-10"
+          />
+        )}
         {/* Left empty baseline bars padding up to 20 total bars */}
         {Array.from({ length: Math.max(0, 20 - activeBars.length) }).map((_, idx) => (
           <div

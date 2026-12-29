@@ -19,6 +19,7 @@ export const dynamic = "force-dynamic";
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: "#080808",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,6 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `${activeConfig.title} | ${activeConfig.ownerName}`,
     description: "Personal Spotify listening data aggregator and index.",
+    manifest: "/manifest.webmanifest",
     icons: {
       icon: "/icon.svg",
       shortcut: "/icon.svg",

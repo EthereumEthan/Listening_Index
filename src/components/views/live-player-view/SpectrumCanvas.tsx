@@ -6,6 +6,7 @@ import {
   LiveAudioSpectrumSource,
 } from "@/lib/spectrum-source";
 import { hexToHsv, hsvToHex, normalizeHex } from "@/lib/color-utils";
+import type { SpectrumPreset } from "@/lib/qol-prefs";
 
 export function gradientStops(accent: string): [string, string, string] {
   const { h, s, v } = hexToHsv(normalizeHex(accent));
@@ -22,6 +23,8 @@ export interface SpectrumCanvasProps {
   accentColor: string;
   sourceMode: "synthetic" | "live";
   onToggleSource: () => void;
+  preset?: SpectrumPreset;
+  peakHold?: boolean;
   className?: string;
   heightClass?: string;
 }
@@ -35,6 +38,8 @@ export const SpectrumCanvas: React.FC<SpectrumCanvasProps> = ({
   accentColor,
   sourceMode,
   onToggleSource,
+  preset = "bars",
+  peakHold = true,
   className = "",
   heightClass = "h-[220px]",
 }) => {
@@ -46,6 +51,10 @@ export const SpectrumCanvas: React.FC<SpectrumCanvasProps> = ({
   const peaksRef = useRef(new Float32Array(BAND_COUNT));
   const accentRef = useRef(accentColor);
   accentRef.current = accentColor;
+  const presetRef = useRef<SpectrumPreset>(preset);
+  presetRef.current = preset;
+  const peakHoldRef = useRef<boolean>(peakHold);
+  peakHoldRef.current = peakHold;
 
   const trackRef = useRef({ trackKey, isLive });
   trackRef.current = { trackKey, isLive };
@@ -155,6 +164,16 @@ export const SpectrumCanvas: React.FC<SpectrumCanvasProps> = ({
       const peaks = peaksRef.current;
       if (source) source.read(bands, dt);
 
+      // Update peak-hold envelope smoothly regardless of active preset
+      for (let i = 0; i < BAND_COUNT; i++) {
+        const v = bands[i];
+        if (v > peaks[i]) {
+          peaks[i] = v;
+        } else {
+          peaks[i] = Math.max(0, peaks[i] - 0.55 * dt);
+        }
+      }
+
       if (accentRef.current !== lastAccent) {
         lastAccent = accentRef.current;
         stops = gradientStops(lastAccent);
@@ -165,6 +184,9 @@ export const SpectrumCanvas: React.FC<SpectrumCanvasProps> = ({
         raf = requestAnimationFrame(frame);
         return;
       }
+
+      const mode = presetRef.current;
+      const showPeaks = peakHoldRef.current;
 
       const reflectH = Math.max(8, Math.min(30, cssHeight * 0.12));
       const baseline = cssHeight - reflectH;
@@ -182,40 +204,228 @@ export const SpectrumCanvas: React.FC<SpectrumCanvasProps> = ({
       reflGrad.addColorStop(0, stops[0] + "55");
       reflGrad.addColorStop(1, "transparent");
 
-      ctx.fillStyle = grad;
-      for (let i = 0; i < BAND_COUNT; i++) {
-        const v = bands[i];
-        const h = Math.max(2, Math.pow(Math.max(0, v), 0.85) * availableH);
-        const x = i * (barW + gap);
-        ctx.fillRect(x, baseline - h, barW, h);
+      if (mode === "waveform") {
+        const stepX = BAND_COUNT > 1 ? cssWidth / (BAND_COUNT - 1) : cssWidth;
+        const midY = cssHeight * 0.52;
+        const maxAmp = Math.max(12, cssHeight * 0.42);
 
-        if (v > peaks[i]) {
-          peaks[i] = v;
-        } else {
-          peaks[i] = Math.max(0, peaks[i] - 0.55 * dt);
+        // Subtle center guide line
+        ctx.strokeStyle = "#1C1C1A";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, midY + 0.5);
+        ctx.lineTo(cssWidth, midY + 0.5);
+        ctx.stroke();
+
+        // Filled wave envelope
+        const waveGrad = ctx.createLinearGradient(0, midY - maxAmp, 0, midY + maxAmp);
+        waveGrad.addColorStop(0, stops[2] + "55");
+        waveGrad.addColorStop(0.5, stops[1] + "22");
+        waveGrad.addColorStop(1, stops[0] + "55");
+
+        const topPoints: Array<{ x: number; y: number }> = [];
+        const botPoints: Array<{ x: number; y: number }> = [];
+        for (let i = 0; i < BAND_COUNT; i++) {
+          const amp = Math.max(1.5, Math.pow(Math.max(0, bands[i]), 0.85) * maxAmp);
+          const x = i * stepX;
+          topPoints.push({ x, y: midY - amp });
+          botPoints.push({ x, y: midY + amp * 0.72 });
         }
-        const peakY = baseline - Math.max(2, Math.pow(peaks[i], 0.85) * availableH);
-        ctx.fillStyle = stops[2];
-        ctx.fillRect(x, peakY - 1, barW, 1.5);
+
+        const traceSmooth = (pts: Array<{ x: number; y: number }>, reverse = false) => {
+          if (pts.length === 0) return;
+          if (!reverse) {
+            for (let i = 1; i < pts.length; i++) {
+              const prev = pts[i - 1];
+              const curr = pts[i];
+              const mx = (prev.x + curr.x) / 2;
+              const my = (prev.y + curr.y) / 2;
+              ctx.quadraticCurveTo(prev.x, prev.y, mx, my);
+            }
+            const lastPt = pts[pts.length - 1];
+            ctx.lineTo(lastPt.x, lastPt.y);
+          } else {
+            for (let i = pts.length - 2; i >= 0; i--) {
+              const prev = pts[i + 1];
+              const curr = pts[i];
+              const mx = (prev.x + curr.x) / 2;
+              const my = (prev.y + curr.y) / 2;
+              ctx.quadraticCurveTo(prev.x, prev.y, mx, my);
+            }
+            ctx.lineTo(pts[0].x, pts[0].y);
+          }
+        };
+
+        ctx.beginPath();
+        ctx.moveTo(topPoints[0].x, topPoints[0].y);
+        traceSmooth(topPoints);
+        ctx.lineTo(botPoints[botPoints.length - 1].x, botPoints[botPoints.length - 1].y);
+        traceSmooth(botPoints, true);
+        ctx.closePath();
+        ctx.fillStyle = waveGrad;
+        ctx.fill();
+
+        // Crisp upper line
+        ctx.beginPath();
+        ctx.moveTo(topPoints[0].x, topPoints[0].y);
+        traceSmooth(topPoints);
+        ctx.strokeStyle = stops[2];
+        ctx.lineWidth = 1.75;
+        ctx.stroke();
+
+        // Soft mirrored lower line
+        ctx.beginPath();
+        ctx.moveTo(botPoints[0].x, botPoints[0].y);
+        traceSmooth(botPoints);
+        ctx.strokeStyle = stops[0] + "AA";
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        if (showPeaks) {
+          ctx.fillStyle = stops[2] + "CC";
+          for (let i = 0; i < BAND_COUNT; i++) {
+            const pAmp = Math.max(2, Math.pow(Math.max(0, peaks[i]), 0.85) * maxAmp);
+            ctx.fillRect(i * stepX - 1.5, midY - pAmp - 3, 3, 1.5);
+          }
+        }
+      } else if (mode === "dots") {
+        const dotSize = Math.max(3, Math.min(barW * 0.72, 9));
+        const dotGap = 4;
+        const stepY = dotSize + dotGap;
+        const maxRows = Math.max(2, Math.floor(availableH / stepY));
+
+        for (let i = 0; i < BAND_COUNT; i++) {
+          const x = i * (barW + gap) + (barW - dotSize) / 2;
+          const v = Math.max(0, bands[i]);
+          const litRows = Math.max(1, Math.round(Math.pow(v, 0.85) * maxRows));
+
+          for (let r = 0; r < litRows; r++) {
+            const y = baseline - (r + 1) * stepY + dotGap * 0.5;
+            const ratio = maxRows > 1 ? r / (maxRows - 1) : 1;
+            ctx.fillStyle = ratio > 0.72 ? stops[2] : ratio > 0.35 ? stops[1] : stops[0];
+            ctx.beginPath();
+            ctx.arc(x + dotSize / 2, y + dotSize / 2, dotSize / 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (showPeaks) {
+            const peakRow = Math.min(
+              maxRows - 1,
+              Math.max(0, Math.round(Math.pow(peaks[i], 0.85) * maxRows) - 1)
+            );
+            const py = baseline - (peakRow + 1) * stepY + dotGap * 0.5;
+            ctx.fillStyle = stops[2];
+            ctx.beginPath();
+            ctx.arc(x + dotSize / 2, py + dotSize / 2, dotSize * 0.45, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Faint reflection dots
+        ctx.fillStyle = stops[0] + "44";
+        for (let i = 0; i < BAND_COUNT; i++) {
+          const x = i * (barW + gap) + (barW - dotSize) / 2;
+          const reflRows = Math.max(
+            1,
+            Math.round((Math.pow(Math.max(0, bands[i]), 0.85) * reflectH) / stepY)
+          );
+          for (let r = 0; r < reflRows; r++) {
+            const y = baseline + r * stepY + 3;
+            ctx.beginPath();
+            ctx.arc(x + dotSize / 2, y + dotSize / 2, dotSize * 0.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.strokeStyle = "#1C1C1A";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, baseline + 0.5);
+        ctx.lineTo(cssWidth, baseline + 0.5);
+        ctx.stroke();
+      } else if (mode === "vu") {
+        const segH = 4;
+        const segGap = 2;
+        const stepY = segH + segGap;
+        const maxSegs = Math.max(2, Math.floor(availableH / stepY));
+
+        for (let i = 0; i < BAND_COUNT; i++) {
+          const x = i * (barW + gap);
+          const v = Math.max(0, bands[i]);
+          const litSegs = Math.max(1, Math.round(Math.pow(v, 0.85) * maxSegs));
+
+          for (let s = 0; s < maxSegs; s++) {
+            const y = baseline - (s + 1) * stepY + segGap;
+            if (s < litSegs) {
+              const ratio = maxSegs > 1 ? s / (maxSegs - 1) : 1;
+              ctx.fillStyle = ratio > 0.78 ? "#FF6B6B" : ratio > 0.55 ? stops[2] : stops[1];
+            } else {
+              ctx.fillStyle = "#141412";
+            }
+            ctx.fillRect(x, y, barW, segH);
+          }
+
+          if (showPeaks) {
+            const peakSeg = Math.min(
+              maxSegs - 1,
+              Math.max(0, Math.round(Math.pow(peaks[i], 0.85) * maxSegs) - 1)
+            );
+            const py = baseline - (peakSeg + 1) * stepY + segGap;
+            const ratio = maxSegs > 1 ? peakSeg / (maxSegs - 1) : 1;
+            ctx.fillStyle = ratio > 0.78 ? "#FF8E8E" : stops[2];
+            ctx.fillRect(x, py, barW, segH);
+          }
+        }
+
+        // Reflection
+        ctx.fillStyle = reflGrad;
+        for (let i = 0; i < BAND_COUNT; i++) {
+          const v = bands[i];
+          const h = Math.max(2, Math.pow(Math.max(0, v), 0.85) * reflectH);
+          const x = i * (barW + gap);
+          ctx.fillRect(x, baseline, barW, h);
+        }
+
+        ctx.strokeStyle = "#1C1C1A";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, baseline + 0.5);
+        ctx.lineTo(cssWidth, baseline + 0.5);
+        ctx.stroke();
+      } else {
+        // Default "bars" mode
         ctx.fillStyle = grad;
-      }
+        for (let i = 0; i < BAND_COUNT; i++) {
+          const v = bands[i];
+          const h = Math.max(2, Math.pow(Math.max(0, v), 0.85) * availableH);
+          const x = i * (barW + gap);
+          ctx.fillRect(x, baseline - h, barW, h);
 
-      // Reflection
-      ctx.fillStyle = reflGrad;
-      for (let i = 0; i < BAND_COUNT; i++) {
-        const v = bands[i];
-        const h = Math.max(2, Math.pow(Math.max(0, v), 0.85) * reflectH);
-        const x = i * (barW + gap);
-        ctx.fillRect(x, baseline, barW, h);
-      }
+          if (showPeaks) {
+            const peakY = baseline - Math.max(2, Math.pow(peaks[i], 0.85) * availableH);
+            ctx.fillStyle = stops[2];
+            ctx.fillRect(x, peakY - 1, barW, 1.5);
+            ctx.fillStyle = grad;
+          }
+        }
 
-      // Baseline separator line
-      ctx.strokeStyle = "#1C1C1A";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, baseline + 0.5);
-      ctx.lineTo(cssWidth, baseline + 0.5);
-      ctx.stroke();
+        // Reflection
+        ctx.fillStyle = reflGrad;
+        for (let i = 0; i < BAND_COUNT; i++) {
+          const v = bands[i];
+          const h = Math.max(2, Math.pow(Math.max(0, v), 0.85) * reflectH);
+          const x = i * (barW + gap);
+          ctx.fillRect(x, baseline, barW, h);
+        }
+
+        // Baseline separator line
+        ctx.strokeStyle = "#1C1C1A";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, baseline + 0.5);
+        ctx.lineTo(cssWidth, baseline + 0.5);
+        ctx.stroke();
+      }
 
       raf = requestAnimationFrame(frame);
     };

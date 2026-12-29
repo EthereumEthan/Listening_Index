@@ -60,14 +60,14 @@ function escapeXml(value: string): string {
  * Generates a clean, shareable receipt-style SVG card styled to the active theme.
  * Zero server cost, instant download — no waiting days for Spotify archives.
  */
-export function exportListeningReceiptSvg(params: {
+export function buildListeningReceiptSvg(params: {
   title: string;
   ownerName: string;
   rangeLabel: string;
   overview: OverviewData;
   themeId?: ThemeId;
   accentColor: string;
-}): void {
+}): { svg: string; width: number; height: number; filename: string } {
   const { title, ownerName, rangeLabel, overview, themeId, accentColor } = params;
   const theme = getThemeDefinition(themeId).preview;
   const tracks = overview.topTracks.slice(0, 10);
@@ -112,10 +112,68 @@ export function exportListeningReceiptSvg(params: {
   <line x1="32" y1="${footerY - 18}" x2="${width - 32}" y2="${footerY - 18}" stroke="${theme.border}" stroke-dasharray="3 3"/>
   <text x="${width / 2}" y="${footerY + 6}" text-anchor="middle" fill="${theme.muted}" font-size="10" font-family="ui-monospace, monospace">Generated instantly by Listening Index</text>
 </svg>`;
+  return { svg, width, height, filename: `listening-receipt-${overview.range}-${nowStr}` };
+}
 
+export function exportListeningReceiptSvg(params: Parameters<typeof buildListeningReceiptSvg>[0]): void {
+  const { svg, filename } = buildListeningReceiptSvg(params);
+  triggerDownload(`${filename}.svg`, svg, "image/svg+xml;charset=utf-8");
+}
+
+async function rasterizeSvgToPngBlob(svg: string, width: number, height: number, scale = 2): Promise<Blob> {
+  const svgBlob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(svgBlob);
+  try {
+    const img = new Image();
+    img.decoding = "sync";
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error("Could not render receipt SVG"));
+      img.src = url;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas unavailable");
+    ctx.scale(scale, scale);
+    ctx.drawImage(img, 0, 0, width, height);
+    return await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("PNG encode failed"))), "image/png");
+    });
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+export async function exportListeningReceiptPng(params: Parameters<typeof buildListeningReceiptSvg>[0]): Promise<void> {
+  const { svg, width, height, filename } = buildListeningReceiptSvg(params);
+  const blob = await rasterizeSvgToPngBlob(svg, width, height, 2);
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `${filename}.png`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  URL.revokeObjectURL(url);
+}
+
+export async function copyListeningReceiptPng(params: Parameters<typeof buildListeningReceiptSvg>[0]): Promise<boolean> {
+  if (typeof navigator === "undefined" || !navigator.clipboard || typeof ClipboardItem === "undefined") {
+    return false;
+  }
+  const { svg, width, height } = buildListeningReceiptSvg(params);
+  const blob = await rasterizeSvgToPngBlob(svg, width, height, 2);
+  await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+  return true;
+}
+
+export function exportFullBackupJson(data: Record<string, unknown>, filenamePrefix = "listening-index-backup"): void {
+  const stamp = new Date().toISOString().slice(0, 10);
   triggerDownload(
-    `listening-receipt-${overview.range}-${nowStr}.svg`,
-    svg,
-    "image/svg+xml;charset=utf-8"
+    `${filenamePrefix}-${stamp}.json`,
+    JSON.stringify({ exportedAt: new Date().toISOString(), ...data }, null, 2),
+    "application/json;charset=utf-8"
   );
 }

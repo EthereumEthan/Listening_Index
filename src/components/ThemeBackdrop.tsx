@@ -1935,6 +1935,7 @@ export const ThemeBackdrop: React.FC = () => {
       ref={canvasRef}
       aria-hidden="true"
       data-theme-effect={effect}
+      data-theme-backdrop="true"
       className="fixed inset-0 w-full h-full pointer-events-none select-none z-0"
     />
   );

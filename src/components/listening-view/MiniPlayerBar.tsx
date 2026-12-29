@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
-import { Play, Pause, SkipBack, SkipForward } from "lucide-react";
+import { Play, Pause, SkipBack, SkipForward, ChevronDown, ChevronUp } from "lucide-react";
 import { Artwork } from "@/components/Artwork";
+import { useQolPrefs } from "@/lib/qol-prefs";
 import { SyncStatus, type SyncStatusProps } from "./SyncStatus";
 
 export interface MiniPlayerBarProps {
@@ -32,7 +33,70 @@ export const MiniPlayerBar: React.FC<MiniPlayerBarProps> = ({
   sync,
   className = "",
 }) => {
+  const [prefs, updatePrefs] = useQolPrefs();
   const clampedProgress = Math.min(1, Math.max(0, progress));
+
+  if (prefs.miniPlayerCollapsed) {
+    return (
+      <div
+        data-bottom-inset
+        className={`fixed bottom-3 right-3 sm:right-6 z-30 h-[44px] max-w-[calc(100vw-24px)] sm:max-w-[320px] border border-[#1C1C1A] bg-[#080808] shadow-lg ${className}`}
+      >
+        {/* 2px Progress line along top edge */}
+        <div
+          className="absolute top-0 left-0 h-[2px] bg-music-accent pointer-events-none"
+          style={{ width: `${clampedProgress * 100}%` }}
+          aria-hidden="true"
+        />
+
+        <div className="h-full px-2 flex items-center gap-2">
+          <Artwork
+            src={track.imageUrl}
+            alt={track.name || "Track artwork"}
+            size={28}
+            className="shrink-0"
+          />
+
+          <button
+            type="button"
+            onClick={onOpenPlayer}
+            aria-label="Open Live Player"
+            title="Open Live Player"
+            className="min-w-0 flex-1 text-left bg-transparent border-0 p-0 cursor-pointer overflow-hidden focus-visible:outline-music-accent hover:opacity-90 transition-opacity"
+          >
+            <span className="block w-full truncate text-[12px] font-medium text-[#EDEDE8] leading-tight">
+              {track.name}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onTogglePlay}
+            disabled={controlsDisabled}
+            aria-label={isPlaying ? "Pause" : "Play"}
+            title={isPlaying ? "Pause" : "Play"}
+            className={`press focus-ring p-1.5 border motion-hover cursor-pointer select-none shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[#22221E] disabled:hover:text-[#8A8A82] ${
+              isPlaying
+                ? "border-music-accent text-music-accent hover:bg-music-accent/10"
+                : "border-[#22221E] text-[#8A8A82] hover:text-[#EDEDE8] hover:border-[#3A3A32]"
+            } bg-transparent`}
+          >
+            {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => updatePrefs({ miniPlayerCollapsed: false })}
+            aria-label="Expand mini player"
+            title="Expand mini player"
+            className="press focus-ring p-1.5 border border-[#22221E] text-[#8A8A82] hover:text-[#EDEDE8] hover:border-[#3A3A32] bg-transparent cursor-pointer select-none shrink-0 motion-hover"
+          >
+            <ChevronUp className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div data-bottom-inset className={`fixed inset-x-0 bottom-0 z-30 h-[56px] border-t border-[#1C1C1A] bg-[#080808] ${className}`}>
@@ -122,16 +186,31 @@ export const MiniPlayerBar: React.FC<MiniPlayerBarProps> = ({
           >
             <SkipForward className="w-4 h-4" />
           </button>
+
+          <button
+            type="button"
+            onClick={() => updatePrefs({ miniPlayerCollapsed: true })}
+            aria-label="Collapse mini player"
+            title="Collapse mini player"
+            className="sm:hidden press focus-ring p-1.5 border border-[#22221E] text-[#8A8A82] hover:text-[#EDEDE8] hover:border-[#3A3A32] bg-transparent cursor-pointer select-none motion-hover"
+          >
+            <ChevronDown className="w-3.5 h-3.5" />
+          </button>
         </div>
 
-        {/* Desktop: sync status on the right, where the footer had it */}
-        {sync ? (
-          <div className="hidden sm:flex items-center justify-end min-w-0">
-            <SyncStatus {...sync} />
-          </div>
-        ) : (
-          <div className="hidden sm:block" aria-hidden="true" />
-        )}
+        {/* Desktop: sync status and collapse button on the right */}
+        <div className="hidden sm:flex items-center justify-end gap-2.5 min-w-0">
+          {sync && <SyncStatus {...sync} />}
+          <button
+            type="button"
+            onClick={() => updatePrefs({ miniPlayerCollapsed: true })}
+            aria-label="Collapse mini player"
+            title="Collapse mini player"
+            className="press focus-ring p-1.5 border border-[#22221E] text-[#8A8A82] hover:text-[#EDEDE8] hover:border-[#3A3A32] bg-transparent cursor-pointer select-none shrink-0 motion-hover"
+          >
+            <ChevronDown className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
     </div>
   );

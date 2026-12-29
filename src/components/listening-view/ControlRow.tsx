@@ -1,10 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Copy, Pin, X } from "lucide-react";
 import { Mode } from "@/lib/types";
 import {
   formatRangeLabel,
+  formatRangeParam,
   normalizeLegacyRange,
+  parseRangeParam,
   type CalendarUnit,
   type RangeSelection,
 } from "@/lib/range";
@@ -13,6 +16,7 @@ import { selectionToRange, type CalendarSelection } from "@/lib/calendar";
 import type { ProfileHistoryEntry, ProfileKind } from "@/lib/search-types";
 import { CalendarLegend } from "@/components/views/CalendarView";
 import { ZoomRuler } from "@/components/listening-view/zoom-ruler/ZoomRuler";
+import { useQolPrefs } from "@/lib/qol-prefs";
 
 interface ControlRowProps {
   mode: Mode;
@@ -44,9 +48,157 @@ interface ControlRowProps {
   calendarSelection?: CalendarSelection | null;
   onRandomRange?: (unit: CalendarUnit) => void;
   randomRangeReady?: boolean;
+  onCopyDeepLink?: () => void;
 }
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+const PinnedRangeControls: React.FC<{
+  range: RangeSelection;
+  todayKey: string;
+  onSelectRange: (sel: RangeSelection) => void;
+  onCopyDeepLink?: () => void;
+}> = ({ range, todayKey, onSelectRange, onCopyDeepLink }) => {
+  const [prefs, updatePrefs] = useQolPrefs();
+  const [pinsOpen, setPinsOpen] = useState(false);
+  const pinsRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!pinsOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (pinsRef.current && !pinsRef.current.contains(e.target as Node)) {
+        setPinsOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPinsOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [pinsOpen]);
+
+  const isAllRange = range.kind === "preset" && range.key === "all";
+  const currentParam = formatRangeParam(range);
+  const currentLabel = isAllRange
+    ? "All time"
+    : formatRangeLabel(normalizeLegacyRange(range, todayKey));
+  const isPinned = prefs.pinnedRanges.some((p) => p.param === currentParam);
+  const isLatestPreset = range.kind === "preset" && range.key === "1w";
+
+  const togglePinCurrent = () => {
+    updatePrefs((prev) => {
+      if (prev.pinnedRanges.some((p) => p.param === currentParam)) {
+        return {
+          ...prev,
+          pinnedRanges: prev.pinnedRanges.filter((p) => p.param !== currentParam),
+        };
+      }
+      return {
+        ...prev,
+        pinnedRanges: [
+          { id: currentParam, label: currentLabel, param: currentParam },
+          ...prev.pinnedRanges,
+        ].slice(0, 12),
+      };
+    });
+  };
+
+  return (
+    <span className="inline-flex items-center gap-1.5 ml-2 align-middle">
+      <button
+        type="button"
+        onClick={togglePinCurrent}
+        title={isPinned ? "Unpin this date range" : "Pin this date range"}
+        aria-label={isPinned ? "Unpin date range" : "Pin date range"}
+        className={`focus-ring inline-flex items-center p-0.5 bg-transparent border-0 cursor-pointer motion-hover ${
+          isPinned ? "text-music-accent" : "text-[#5A5A55] hover:text-[#EDEDE8]"
+        }`}
+      >
+        <Pin className="w-3.5 h-3.5" />
+      </button>
+
+      {prefs.pinnedRanges.length > 0 && (
+        <div ref={pinsRef} className="relative inline-flex">
+          <button
+            type="button"
+            onClick={() => setPinsOpen((v) => !v)}
+            aria-expanded={pinsOpen}
+            className="focus-ring px-1.5 py-0.5 text-[10px] border border-[var(--border)] bg-transparent text-[#8A8A83] hover:text-[#EDEDE8] cursor-pointer"
+            title="Saved pinned date ranges"
+          >
+            Pins ({prefs.pinnedRanges.length})
+          </button>
+          {pinsOpen && (
+            <div
+              role="menu"
+              className="absolute left-0 top-full mt-1 z-40 min-w-[180px] border border-[var(--border)] bg-[var(--surface)] shadow-xl p-1"
+            >
+              {prefs.pinnedRanges.map((pin) => (
+                <div
+                  key={pin.id}
+                  className="flex items-center justify-between gap-1 px-2 py-1 hover:bg-[var(--surface-hover)]"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const parsed = parseRangeParam(pin.param);
+                      if (parsed) onSelectRange(parsed);
+                      setPinsOpen(false);
+                    }}
+                    className="text-left text-[11px] text-[#EDEDE8] bg-transparent border-0 cursor-pointer truncate flex-1 p-0"
+                  >
+                    {pin.label}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updatePrefs((prev) => ({
+                        ...prev,
+                        pinnedRanges: prev.pinnedRanges.filter((p) => p.id !== pin.id),
+                      }))
+                    }
+                    aria-label={`Remove pinned range ${pin.label}`}
+                    className="text-[#6A6A64] hover:text-[#EDEDE8] bg-transparent border-0 cursor-pointer p-0.5"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {!isLatestPreset && (
+        <button
+          type="button"
+          onClick={() => onSelectRange({ kind: "preset", key: "1w" })}
+          title="Jump to latest 1 week"
+          className="focus-ring inline-flex items-center gap-0.5 text-[10px] text-[#6A6A64] hover:text-music-accent bg-transparent border-0 cursor-pointer p-0 motion-hover"
+        >
+          <span className="hidden sm:inline">Latest</span>
+          <ArrowUpRight className="w-3.5 h-3.5" />
+        </button>
+      )}
+
+      {onCopyDeepLink && (
+        <button
+          type="button"
+          onClick={onCopyDeepLink}
+          title="Copy shareable link to this view"
+          aria-label="Copy link"
+          className="focus-ring inline-flex items-center p-0.5 text-[#5A5A55] hover:text-[#EDEDE8] bg-transparent border-0 cursor-pointer motion-hover"
+        >
+          <Copy className="w-3.5 h-3.5" />
+        </button>
+      )}
+    </span>
+  );
+};
 
 export const ControlRow: React.FC<ControlRowProps> = ({
   mode,
@@ -78,6 +230,7 @@ export const ControlRow: React.FC<ControlRowProps> = ({
   calendarSelection,
   onRandomRange,
   randomRangeReady = false,
+  onCopyDeepLink,
 }) => {
   const getScopeLabel = (): React.ReactNode => {
     switch (mode) {
@@ -253,16 +406,24 @@ export const ControlRow: React.FC<ControlRowProps> = ({
   if (mode === 0) {
     const isAllRange = range.kind === "preset" && range.key === "all";
     const overviewLabel = (
-      <span className="font-mono text-[12px] whitespace-nowrap text-[#5A5A55]">
-        {isAllRange
-          ? `Since ${compactDate(logStartDate)}`
-          : formatRangeLabel(normalizeLegacyRange(range, todayKey))}
-        {syncError && (
-          <span className="ml-2 text-[#FF6B6B]">
-            {syncError}
-          </span>
-        )}
-      </span>
+      <>
+        <span className="font-mono text-[12px] whitespace-nowrap text-[#5A5A55]">
+          {isAllRange
+            ? `Since ${compactDate(logStartDate)}`
+            : formatRangeLabel(normalizeLegacyRange(range, todayKey))}
+          {syncError && (
+            <span className="ml-2 text-[#FF6B6B]">
+              {syncError}
+            </span>
+          )}
+        </span>
+        <PinnedRangeControls
+          range={range}
+          todayKey={todayKey}
+          onSelectRange={onSelectRange}
+          onCopyDeepLink={onCopyDeepLink}
+        />
+      </>
     );
 
     return (

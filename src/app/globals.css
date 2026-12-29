@@ -1962,4 +1962,102 @@ html[data-theme^="lofi-"] .header-radio-pill {
   box-shadow: var(--lofi-card-shadow);
 }
 
+/* ── QOL Suite visual overrides (#83, #85, #86, #99, #46) ─────────────────── */
+:root {
+  --qol-backdrop-opacity: 1;
+  --qol-grain-opacity: 1;
+  --qol-glass-blur: 14px;
+}
 
+/* Backdrop & grain intensity scaling (#83) */
+canvas[data-theme-backdrop="true"],
+.theme-backdrop-layer {
+  opacity: var(--qol-backdrop-opacity, 1);
+}
+
+html[data-theme]:not([data-theme="terminal"]) #music-page-root::before {
+  opacity: calc(var(--qol-grain-opacity, 1) * 0.14);
+}
+
+/* Glass blur variable hook on lo-fi cards and radio pill */
+html[data-theme^="lofi-"] .header-radio-pill {
+  -webkit-backdrop-filter: blur(var(--qol-glass-blur, 14px)) saturate(138%);
+  backdrop-filter: blur(var(--qol-glass-blur, 14px)) saturate(138%);
+}
+
+/* OLED true-black mode (#85) */
+html[data-oled="on"] {
+  --background: #000000 !important;
+  --surface: #050505 !important;
+  --surface-alt: #080808 !important;
+  --surface-inset: #040404 !important;
+  --overlay-bg: rgba(0, 0, 0, 0.92) !important;
+  color-scheme: dark;
+}
+
+html[data-oled="on"] body,
+html[data-oled="on"] #music-page-root,
+html[data-oled="on"] footer {
+  background-color: #000000 !important;
+}
+
+/* Font pairing overrides (#86) — never alters default :root/@theme fonts */
+html[data-font-pairing="serif-luxury"] {
+  --font-display: "Fraunces", "Newsreader", Georgia, "PingFang SC", "Noto Sans SC", serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+}
+
+html[data-font-pairing="clean-grotesk"] {
+  --font-display: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+}
+
+html[data-font-pairing="terminal"] {
+  --font-display: var(--font-ibm-plex-mono), "IBM Plex Mono", "PingFang SC", "Noto Sans SC", monospace;
+  --font-sans: var(--font-spline-sans-mono), "Spline Sans Mono", "PingFang SC", "Noto Sans SC", monospace;
+  --font-mono: var(--font-spline-sans-mono), "Spline Sans Mono", "PingFang SC", "Noto Sans SC", monospace;
+}
+
+/* Public privacy mode (#99) */
+html[data-privacy="on"] [data-private="true"],
+html[data-privacy="on"] .qol-private-value {
+  filter: blur(5px);
+  user-select: none;
+  transition: filter 160ms ease;
+}
+
+html[data-privacy="on"] [data-private="true"]:hover,
+html[data-privacy="on"] .qol-private-value:hover {
+  filter: blur(0);
+}
+
+/* Colorblind-safe heatmap palettes (#46) */
+html[data-heatmap-palette="viridis"] {
+  --heatmap-l1: #440154;
+  --heatmap-l2: #31688e;
+  --heatmap-l3: #35b779;
+  --heatmap-l4: #fde725;
+}
+
+html[data-heatmap-palette="cividis"] {
+  --heatmap-l1: #00224e;
+  --heatmap-l2: #4b5d74;
+  --heatmap-l3: #998e6a;
+  --heatmap-l4: #fee838;
+}
+
+/* QOL toast entrance */
+@keyframes qol-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.qol-toast {
+  animation: qol-toast-in 180ms var(--ease-out-strong) both;
+}

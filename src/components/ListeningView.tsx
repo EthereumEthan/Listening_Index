@@ -53,6 +53,17 @@ const AdminSpotifyModal = dynamic(
   { ssr: false }
 );
 import { AdminLoginModal } from "@/components/modals/admin-login-modal/AdminLoginModal";
+import { CommandPalette } from "@/components/modals/CommandPalette";
+import { ShortcutsModal } from "@/components/modals/ShortcutsModal";
+import { WrappedModal } from "@/components/modals/WrappedModal";
+import { ChangelogModal } from "@/components/modals/ChangelogModal";
+import { AmbientSoundscapeEngine } from "@/components/AmbientSoundscapeEngine";
+import { useQolPrefs, applyVisualPrefsToDom } from "@/lib/qol-prefs";
+import { exportStreamLogCsv, exportListeningReceiptPng } from "@/lib/export-utils";
+import { loadOfflineSnapshot, saveOfflineSnapshot } from "@/lib/offline-cache";
+import { THEMES, normalizeThemeId, type ThemeId } from "@/lib/themes";
+import { applyThemeToDom } from "@/lib/config-utils";
+import { applyAccentColorToDom, normalizeHex } from "@/lib/color-utils";
 import { ConfigProvider, useConfig, SiteConfigState } from "@/context/ConfigContext";
 import { PlayerProvider, usePlayer } from "@/context/PlayerContext";
 import type { Mode, RangeKey } from "@/lib/types";
@@ -163,8 +174,42 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
   initialSearchPage,
 }) => {
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
+  const [isWrappedOpen, setIsWrappedOpen] = useState(false);
+  const [isChangelogOpen, setIsChangelogOpen] = useState(false);
+  const [isThemePopoverOpen, setIsThemePopoverOpen] = useState(false);
+  const [qolToast, setQolToast] = useState<string | null>(null);
+  const [offlineSnapshotSavedAt, setOfflineSnapshotSavedAt] = useState<string | null>(null);
+  const qolToastTimerRef = useRef<number | null>(null);
+  const [qolPrefs, updateQolPrefs] = useQolPrefs();
+
+  const showQolToast = useCallback((message: string) => {
+    setQolToast(message);
+    if (qolToastTimerRef.current !== null) {
+      window.clearTimeout(qolToastTimerRef.current);
+    }
+    qolToastTimerRef.current = window.setTimeout(() => {
+      setQolToast(null);
+      qolToastTimerRef.current = null;
+    }, 2400);
+  }, []);
+
+  useEffect(() => {
+    applyVisualPrefsToDom(qolPrefs);
+  }, [qolPrefs]);
+
+  useEffect(() => {
+    return () => {
+      if (qolToastTimerRef.current !== null) {
+        window.clearTimeout(qolToastTimerRef.current);
+      }
+    };
+  }, []);
 
   const {
+    config,
+    updateConfig,
     visitorTimezone,
     openModal,
     isAuthenticated,
@@ -612,19 +657,78 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
     clearPendingLivePlayer,
   ]);
 
-  // Global keyboard shortcuts: '/' focuses Search, 'Escape' steps back from a profile
+  // Auto-theme schedule (#81) & system color-scheme follow (#82)
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (qolPrefs.themeSchedule === "manual") return;
+
+    const applyScheduled = () => {
+      const targetTheme: ThemeId =
+        qolPrefs.themeSchedule === "system"
+          ? window.matchMedia("(prefers-color-scheme: light)").matches
+            ? qolPrefs.dayTheme
+            : qolPrefs.nightTheme
+          : (() => {
+              const hr = new Date().getHours();
+              return hr >= 7 && hr < 19 ? qolPrefs.dayTheme : qolPrefs.nightTheme;
+            })();
+      const def = THEMES[targetTheme];
+      if (!def) return;
+      applyThemeToDom(targetTheme);
+      applyAccentColorToDom(def.defaultAccent);
+    };
+
+    applyScheduled();
+    if (qolPrefs.themeSchedule === "system") {
+      const mq = window.matchMedia("(prefers-color-scheme: light)");
+      mq.addEventListener("change", applyScheduled);
+      return () => mq.removeEventListener("change", applyScheduled);
+    }
+    const id = window.setInterval(applyScheduled, 60_000);
+    return () => window.clearInterval(id);
+  }, [qolPrefs.themeSchedule, qolPrefs.dayTheme, qolPrefs.nightTheme]);
+
+  const handleCopyDeepLink = useCallback(() => {
+    if (typeof window === "undefined") return;
+    const url = window.location.href;
+    if (navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(url).then(
+        () => showQolToast("Link copied to clipboard"),
+        () => showQolToast("Unable to copy link")
+      );
+    } else {
+      showQolToast("Clipboard unavailable");
+    }
+  }, [showQolToast]);
+
+  const handleSelectThemeId = useCallback(
+    (id: ThemeId) => {
+      const def = THEMES[id];
+      applyThemeToDom(id);
+      applyAccentColorToDom(def.defaultAccent);
+      updateConfig({ theme: id, accentColor: normalizeHex(def.defaultAccent) });
+      updateQolPrefs({ themeSchedule: "manual" });
+      showQolToast(`Theme: ${def.name}`);
+    },
+    [updateConfig, updateQolPrefs, showQolToast]
+  );
+
+  // Global keyboard shortcuts (#1–5, /, Esc, [, ], J/K/G, T, ?)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const RANGE_ORDER: RangeKey[] = ["1d", "1w", "1m", "6m", "1y", "all"];
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.defaultPrevented ||
-        event.isComposing ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.altKey
-      ) {
+      if (event.defaultPrevented || event.isComposing) return;
+
+      // Ctrl/Cmd + K opens Command Palette regardless of focus (unless already inside another input? allow it!)
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setIsCommandPaletteOpen((open) => !open);
         return;
       }
+
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
 
       const active = document.activeElement;
       const isEditable =
@@ -638,6 +742,10 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
       const isModalOpen =
         isUploadModalOpen ||
         isAdminSpotifyModalOpen ||
+        isCommandPaletteOpen ||
+        isShortcutsOpen ||
+        isWrappedOpen ||
+        isChangelogOpen ||
         Boolean(document.querySelector('[role="dialog"]'));
       if (isModalOpen) return;
 
@@ -657,6 +765,56 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
         shouldPushHistoryRef.current = true;
         handleProfileBack();
         window.scrollTo(0, 0);
+      } else if (event.key === "?") {
+        event.preventDefault();
+        setIsShortcutsOpen(true);
+      } else if (event.key.toLowerCase() === "t" && !event.shiftKey) {
+        event.preventDefault();
+        setIsThemePopoverOpen((o) => !o);
+      } else if (event.key === "j") {
+        window.scrollBy({ top: 180, behavior: "smooth" });
+      } else if (event.key === "k") {
+        window.scrollBy({ top: -180, behavior: "smooth" });
+      } else if (event.key === "G" && event.shiftKey) {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+      } else if (event.key === "g" && !event.shiftKey) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (event.key === "[" || event.key === "]") {
+        const cur = activeRangeRef.current;
+        if (cur.kind === "preset") {
+          const idx = RANGE_ORDER.indexOf(cur.key);
+          if (idx >= 0) {
+            const nextIdx =
+              event.key === "]"
+                ? Math.min(RANGE_ORDER.length - 1, idx + 1)
+                : Math.max(0, idx - 1);
+            if (nextIdx !== idx) {
+              event.preventDefault();
+              const nextRange: RangeSelection = { kind: "preset", key: RANGE_ORDER[nextIdx] };
+              shouldPushHistoryRef.current = true;
+              selectRange(nextRange);
+              showQolToast(`Range: ${RANGE_ORDER[nextIdx]}`);
+            }
+          }
+        }
+      } else if (/^[1-7]$/.test(event.key)) {
+        const map: Record<string, Mode> = {
+          "1": 0,
+          "2": 1,
+          "3": 2,
+          "4": 5,
+          "5": 4,
+          "6": 6,
+          "7": 3,
+        };
+        const target = sanitizeActiveMode(map[event.key], isAuthenticated);
+        event.preventDefault();
+        clearPendingLivePlayer();
+        if (target === 5 && calendarSelection === null) {
+          setCalendarSelection(selectionFromRange(activeRangeRef.current));
+        }
+        setActiveMode(target);
+        if (target === 3) void checkTokenStatus();
       }
     };
 
@@ -667,9 +825,19 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
     profileTarget,
     isUploadModalOpen,
     isAdminSpotifyModalOpen,
+    isCommandPaletteOpen,
+    isShortcutsOpen,
+    isWrappedOpen,
+    isChangelogOpen,
+    isAuthenticated,
+    calendarSelection,
+    activeRangeRef,
+    selectRange,
+    checkTokenStatus,
     handleReturnToSearch,
     handleProfileBack,
     clearPendingLivePlayer,
+    showQolToast,
   ]);
 
   const handleSelectMode = useCallback(
@@ -974,6 +1142,44 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
     setMiniPlayerTrack(currentMiniTrack);
   }
 
+  // Offline snapshot cache (#98)
+  useEffect(() => {
+    if (!displayedOverview) return;
+    const key = `overview_${displayedRangeKey}`;
+    void saveOfflineSnapshot(key, displayedOverview).then(() => {
+      setOfflineSnapshotSavedAt(new Date().toISOString());
+    });
+  }, [displayedOverview, displayedRangeKey]);
+
+  useEffect(() => {
+    if (displayedOverview) return;
+    let cancelled = false;
+    void loadOfflineSnapshot<OverviewData>(`overview_${displayedRangeKey}`).then((snap) => {
+      if (!cancelled && snap?.savedAt) {
+        setOfflineSnapshotSavedAt(snap.savedAt);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [displayedOverview, displayedRangeKey]);
+
+  const handlePinCurrentRange = useCallback(() => {
+    const param = formatRangeParam(activeRangeRef.current);
+    const label =
+      activeRangeRef.current.kind === "preset" && activeRangeRef.current.key === "all"
+        ? "All time"
+        : formatRangeLabel(normalizeLegacyRange(activeRangeRef.current, todayKey));
+    updateQolPrefs((prev) => {
+      if (prev.pinnedRanges.some((p) => p.param === param)) return prev;
+      return {
+        ...prev,
+        pinnedRanges: [{ id: param, label, param }, ...prev.pinnedRanges].slice(0, 12),
+      };
+    });
+    showQolToast(`Pinned range: ${label}`);
+  }, [activeRangeRef, todayKey, updateQolPrefs, showQolToast]);
+
   return (
     <div
       id="music-page-root"
@@ -983,6 +1189,7 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
       }`}
     >
       <ThemeBackdrop />
+      <AmbientSoundscapeEngine levels={qolPrefs.soundscape} />
       <CipherHoverEffect containerId="music-page-root" />
       <SurfaceLightingEffect containerId="music-page-root" />
       {/* Black veil holding the screen as long as needed until real data is ready */}
@@ -998,7 +1205,13 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
       >
         <div className="flex-1">
           {/* 1. Header Row */}
-          <ListeningHeader syncError={syncError} />
+          <ListeningHeader
+            syncError={syncError}
+            onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+            onOpenWrapped={() => setIsWrappedOpen(true)}
+            isThemePopoverOpen={isThemePopoverOpen}
+            onThemePopoverOpenChange={setIsThemePopoverOpen}
+          />
 
           {/* 2. Mode Tabs (Underline active styling) */}
           <ModeTabs
@@ -1033,6 +1246,7 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
               calendarSelection={calendarSelection}
               onRandomRange={handleRandomRange}
               randomRangeReady={Boolean(calendarDays?.length)}
+              onCopyDeepLink={handleCopyDeepLink}
               onProfileBack={() => {
                 shouldPushHistoryRef.current = true;
                 handleProfileBack();
@@ -1255,6 +1469,9 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
             isSyncing={isSyncing}
             isAuthenticated={isAuthenticated}
             onTriggerSync={handleSyncWithCacheClear}
+            onOpenChangelog={() => setIsChangelogOpen(true)}
+            onOpenShortcuts={() => setIsShortcutsOpen(true)}
+            offlineSnapshotSavedAt={offlineSnapshotSavedAt}
           />
         )}
       </main>
@@ -1296,6 +1513,81 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
 
       {/* 10. Admin Spotify Token & Refresh Generator Modal */}
       <AdminSpotifyModal />
+
+      {/* 11. QOL Command Palette (Ctrl/Cmd + K) */}
+      <CommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        overview={currentOverview}
+        isAuthenticated={isAuthenticated}
+        onSelectMode={(m) => handleSelectMode(m)}
+        onSelectTheme={handleSelectThemeId}
+        onOpenProfile={(target) => {
+          shouldPushHistoryRef.current = true;
+          setActiveMode(4);
+          handleOpenProfile(target);
+          window.scrollTo(0, 0);
+        }}
+        onExportCsv={() => {
+          exportStreamLogCsv(streamLogData.entries);
+          showQolToast("Exported stream log CSV");
+        }}
+        onExportPng={() => {
+          void exportListeningReceiptPng({
+            title: config.title,
+            ownerName: config.ownerName,
+            rangeLabel: overviewRangeLabel,
+            overview: currentOverview,
+            themeId: normalizeThemeId(config.theme),
+            accentColor: config.accentColor,
+          });
+          showQolToast("Exported receipt PNG");
+        }}
+        onCopyDeepLink={handleCopyDeepLink}
+        onOpenShortcuts={() => setIsShortcutsOpen(true)}
+        onOpenWrapped={() => setIsWrappedOpen(true)}
+        onOpenChangelog={() => setIsChangelogOpen(true)}
+        onPinCurrentRange={handlePinCurrentRange}
+      />
+
+      {/* 12. QOL Keyboard Shortcuts Modal (?) */}
+      <ShortcutsModal
+        isOpen={isShortcutsOpen}
+        onClose={() => setIsShortcutsOpen(false)}
+      />
+
+      {/* 13. QOL Wrapped Recap Deck */}
+      <WrappedModal
+        isOpen={isWrappedOpen}
+        onClose={() => setIsWrappedOpen(false)}
+        title={config.title}
+        ownerName={config.ownerName}
+        rangeLabel={overviewRangeLabel}
+        overview={currentOverview}
+        themeId={normalizeThemeId(config.theme)}
+        accentColor={config.accentColor}
+      />
+
+      {/* 14. QOL What's New Changelog Modal */}
+      <ChangelogModal
+        isOpen={isChangelogOpen}
+        onClose={() => setIsChangelogOpen(false)}
+        onNavigateMode={(m) => {
+          setIsChangelogOpen(false);
+          handleSelectMode(m);
+        }}
+      />
+
+      {/* 15. Subtle QOL toast banner */}
+      {qolToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="qol-toast fixed bottom-16 left-1/2 z-50 border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 font-mono text-[11px] text-[var(--foreground)] shadow-xl pointer-events-none"
+        >
+          {qolToast}
+        </div>
+      )}
     </div>
   );
 };

@@ -1,17 +1,65 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { Activity, ExternalLink, Flame, Maximize2, Sparkles } from "lucide-react";
 import type { ProfileData, ProfileKind, ProfileTarget } from "@/lib/search-types";
-import { formatHHmmTz, formatDayGroupTz } from "@/lib/db/queries/helpers";
+import { formatHHmmTz, formatDayGroupTz, formatLogStartDate } from "@/lib/db/queries/helpers";
 import { formatDurationMs } from "@/lib/format-utils";
 import { artistShare, buildShareSegments, formatShare, segmentIdForTrack } from "@/lib/profile-stats";
 import { formatRangeLabel, parseRangeParam } from "@/lib/range";
+import { computeBucketAverage, computeObsessionScore, findPeakBucket } from "@/lib/qol-utils";
 import { ProfileBox, PROFILE_ROW_HEIGHT_CLASS, type ProfileRowSize } from "./ProfileBox";
 import { ProfileChart } from "./ProfileChart";
 import { ProfileHeader } from "./ProfileHeader";
 import { ProportionShareBar, SegmentedShareBar } from "./ShareBar";
-import { Artwork } from "../../Artwork";
+import { Artwork, ArtworkLightbox } from "../../Artwork";
 import { ActivityChart, type ActivityBucketSelectHandler } from "../ActivityChart";
+
+function CompletionRing({
+  completed,
+  total,
+  label,
+}: {
+  completed: number;
+  total: number;
+  label: string;
+}) {
+  const safeTotal = Math.max(total, 1);
+  const ratio = Math.max(0, Math.min(1, completed / safeTotal));
+  const pct = Math.round(ratio * 100);
+  const radius = 14;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference * (1 - ratio);
+
+  return (
+    <div
+      className="inline-flex items-center gap-2 border border-[#22221D] bg-[#111110]/70 px-2.5 py-1.5"
+      title={`${completed.toLocaleString()} of ${total.toLocaleString()} tracks heard (${pct}%)`}
+    >
+      <svg width={34} height={34} viewBox="0 0 36 36" className="flex-none -rotate-90" aria-hidden="true">
+        <circle cx={18} cy={18} r={radius} fill="none" stroke="#22221D" strokeWidth={3} />
+        <circle
+          cx={18}
+          cy={18}
+          r={radius}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={3}
+          strokeDasharray={circumference}
+          strokeDashoffset={dashOffset}
+          strokeLinecap="butt"
+          className="text-music-accent transition-all duration-300"
+        />
+      </svg>
+      <div className="flex flex-col leading-tight">
+        <span className="font-mono text-[10px] text-[#5A5A55]">{label}</span>
+        <span className="font-mono text-[12px] text-[#EDEDE8] tabular-nums">
+          {completed.toLocaleString()}/{total.toLocaleString()} · {pct}%
+        </span>
+      </div>
+    </div>
+  );
+}
 
 export interface ProfileViewProps {
   data: ProfileData | null;
@@ -57,11 +105,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onSelectBucket,
 }) => {
   const [activeSegmentId, setActiveSegmentId] = useState<string | null>(null);
+  const [showLoyaltyCurve, setShowLoyaltyCurve] = useState(false);
+  const [coverLightboxOpen, setCoverLightboxOpen] = useState(false);
   const profileIdentity = data ? JSON.stringify([data.kind, data.key, data.range]) : null;
   const [previousProfileIdentity, setPreviousProfileIdentity] = useState(profileIdentity);
   if (profileIdentity !== previousProfileIdentity) {
     setPreviousProfileIdentity(profileIdentity);
     setActiveSegmentId(null);
+    setCoverLightboxOpen(false);
   }
 
   const isAlbum = data?.kind === "album";
@@ -69,6 +120,52 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const rankedTracks = isArtist || isAlbum ? data.topTracks : undefined;
   const plays = data?.plays ?? 0;
   const segments = useMemo(() => buildShareSegments(rankedTracks ?? [], plays), [rankedTracks, plays]);
+
+  const cadenceForMetrics = useMemo(() => {
+    if (!data) return [];
+    return data.monthlyCadence && data.monthlyCadence.length > 0
+      ? data.monthlyCadence
+      : data.activityCadence;
+  }, [data]);
+
+  const peakBucketInfo = useMemo(() => findPeakBucket(cadenceForMetrics), [cadenceForMetrics]);
+  const avgBucketPlays = useMemo(() => computeBucketAverage(cadenceForMetrics), [cadenceForMetrics]);
+  const obsessionScore = useMemo(() => {
+    if (!peakBucketInfo || avgBucketPlays <= 0) return null;
+    return computeObsessionScore(peakBucketInfo.bucket.count, avgBucketPlays);
+  }, [peakBucketInfo, avgBucketPlays]);
+
+  const loyaltySummary = useMemo(() => {
+    if (!cadenceForMetrics.length) return null;
+    const counts = cadenceForMetrics.map((b) => b.count);
+    const activeBuckets = counts.filter((c) => c > 0);
+    if (!activeBuckets.length) return null;
+    const total = counts.length;
+    const activePct = Math.round((activeBuckets.length / total) * 100);
+    const meanActive = activeBuckets.reduce((sum, c) => sum + c, 0) / activeBuckets.length;
+    const variance =
+      counts.reduce((sum, c) => sum + Math.pow(c - avgBucketPlays, 2), 0) / total;
+    const stdDev = Math.sqrt(variance);
+    const cv = avgBucketPlays > 0 ? stdDev / avgBucketPlays : 0;
+    const consistencyScore = Math.max(0, Math.min(100, Math.round(100 - cv * 40)));
+    const label =
+      consistencyScore >= 70 ? "Steady rotation" : consistencyScore >= 40 ? "Seasonal" : "Bursty spike";
+    const maxCount = Math.max(...counts, 1);
+    return {
+      total,
+      activeCount: activeBuckets.length,
+      activePct,
+      meanActive: Math.round(meanActive * 10) / 10,
+      consistencyScore,
+      label,
+      bars: counts.map((c, idx) => ({
+        idx,
+        pct: Math.round((c / maxCount) * 100),
+        count: c,
+        date: cadenceForMetrics[idx]?.date ?? "",
+      })),
+    };
+  }, [cadenceForMetrics, avgBucketPlays]);
 
   const recentPlaysWithPresentation = useMemo(() => {
     if (!data?.recentPlays) return [];
@@ -237,6 +334,73 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const chartRangeKey = parsedRange?.kind === "preset" ? parsedRange.key : null;
   const chartRangeLabel = parsedRange ? formatRangeLabel(parsedRange) : undefined;
 
+  const firstListenLabel = data.firstPlayedAt
+    ? (() => {
+        const d = new Date(data.firstPlayedAt);
+        return Number.isNaN(d.getTime()) ? null : formatLogStartDate(d, visitorTimezone);
+      })()
+    : null;
+
+  const peakLabel = data.stats?.peakDay
+    ? `${data.stats.peakDay.date} · ${data.stats.peakDay.plays.toLocaleString()} plays`
+    : peakBucketInfo
+      ? `${peakBucketInfo.bucket.date || "Peak"} · ${peakBucketInfo.bucket.count.toLocaleString()} plays`
+      : null;
+
+  const tracksHeardLifetime = data.stats?.tracksHeardLifetime ?? 0;
+  const tracksHeardInRange = data.stats?.tracksHeardInRange ?? 0;
+  const showCompletionRing = (isAlbum || isArtist) && tracksHeardLifetime > 0;
+
+  const searchTerms =
+    data.kind === "artist"
+      ? data.name
+      : [data.artistName, data.name].filter(Boolean).join(" ");
+  const encodedQuery = encodeURIComponent(searchTerms || data.name);
+  const spotifyExternalUrl = /^[a-zA-Z0-9]{22}$/.test(data.key)
+    ? `https://open.spotify.com/${data.kind}/${data.key}`
+    : `https://open.spotify.com/search/${encodedQuery}`;
+  const youtubeMusicUrl = `https://music.youtube.com/search?q=${encodedQuery}`;
+  const geniusUrl = `https://genius.com/search?q=${encodedQuery}`;
+
+  const relatedStripItems: Array<{
+    key: string;
+    kind: ProfileKind;
+    label: string;
+    meta: string;
+    imageUrl?: string | null;
+  }> = isTrack
+    ? relatedTracks.slice(0, 5).map((t) => ({
+        key: t.id,
+        kind: "track",
+        label: t.name,
+        meta: `${t.coPlays.toLocaleString()}×`,
+        imageUrl: t.albumImageUrl,
+      }))
+    : isArtist
+      ? (data.moreAlbums && data.moreAlbums.length > 0 ? data.moreAlbums : data.topAlbums)
+          .filter((a) => Boolean(a.key))
+          .slice(0, 5)
+          .map((a) => ({
+            key: a.key!,
+            kind: "album",
+            label: a.name,
+            meta: `${a.plays.toLocaleString()} plays`,
+            imageUrl: a.imageUrl,
+          }))
+      : data.topTracks.slice(0, 5).map((t) => ({
+          key: t.id,
+          kind: "track",
+          label: t.name,
+          meta: `${t.plays.toLocaleString()} plays`,
+          imageUrl: t.albumImageUrl,
+        }));
+
+  const relatedStripHeading = isTrack
+    ? "Co-played with"
+    : isArtist
+      ? "Related albums"
+      : "Standout tracks";
+
   const renderTopTrack = (
     track: ProfileData["topTracks"][number],
     idx: number,
@@ -316,6 +480,181 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         onOpenProfile={onOpenProfile}
         rankFormat={rankFormat}
         onToggleRankFormat={onToggleRankFormat}
+      />
+
+      {/* QOL #55–#60 & #88: Profile insights, milestones, loyalty curve, related strip, external links & artwork lightbox */}
+      <div className="min-w-0 md:col-span-full flex flex-col gap-2.5 border-t border-[#191917] pt-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* #55 Album / discography completion progress ring */}
+          {showCompletionRing && (
+            <CompletionRing
+              completed={tracksHeardInRange}
+              total={tracksHeardLifetime}
+              label={isAlbum ? "Album coverage" : "Catalog heard"}
+            />
+          )}
+
+          {/* #59 Obsession score badge */}
+          {obsessionScore && (
+            <span
+              title={`Peak bucket is ${obsessionScore.ratio}× the average bucket`}
+              className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[11.5px] tabular-nums ${
+                obsessionScore.label === "Binge" || obsessionScore.label === "Spike"
+                  ? "border-music-accent/45 bg-music-accent/10 text-music-accent"
+                  : "border-[#22221D] bg-[#111110]/70 text-[#EDEDE8]"
+              }`}
+            >
+              <Flame className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>
+                {obsessionScore.label} · {obsessionScore.ratio}×
+              </span>
+            </span>
+          )}
+
+          {/* #56 First-listen / peak-period milestone marker callout badges */}
+          {firstListenLabel && (
+            <span className="inline-flex items-center gap-1.5 border border-[#22221D] bg-[#111110]/70 px-2.5 py-1 font-mono text-[11.5px] text-[#A0A099]">
+              <Sparkles className="w-3.5 h-3.5 text-music-accent/80" aria-hidden="true" />
+              <span className="text-[#5A5A55]">First listen</span>
+              <span className="text-[#EDEDE8] tabular-nums">{firstListenLabel}</span>
+            </span>
+          )}
+          {peakLabel && (
+            <span className="inline-flex items-center gap-1.5 border border-[#22221D] bg-[#111110]/70 px-2.5 py-1 font-mono text-[11.5px] text-[#A0A099]">
+              <span className="text-[#5A5A55]">Peak</span>
+              <span className="text-[#EDEDE8] tabular-nums">{peakLabel}</span>
+            </span>
+          )}
+
+          {/* #58 Loyalty curve toggle */}
+          {loyaltySummary && (
+            <button
+              type="button"
+              aria-expanded={showLoyaltyCurve}
+              onClick={() => setShowLoyaltyCurve((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[11.5px] cursor-pointer motion-hover focus-ring ${
+                showLoyaltyCurve
+                  ? "border-music-accent/45 bg-music-accent/10 text-music-accent"
+                  : "border-[#22221D] bg-[#111110]/70 text-[#8A8A83] hover:text-[#EDEDE8] hover:border-[#34342E]"
+              }`}
+            >
+              <Activity className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Loyalty curve</span>
+              <span className="text-[10.5px] tabular-nums opacity-80">
+                {loyaltySummary.consistencyScore}%
+              </span>
+            </button>
+          )}
+
+          {/* #88 Artwork lightbox trigger */}
+          {data.imageUrl && (
+            <button
+              type="button"
+              onClick={() => setCoverLightboxOpen(true)}
+              aria-label={`View full cover art for ${data.name}`}
+              className="inline-flex items-center gap-1.5 border border-[#22221D] bg-[#111110]/70 hover:border-music-accent/40 hover:text-music-accent px-2.5 py-1 font-mono text-[11.5px] text-[#8A8A83] cursor-pointer motion-hover focus-ring"
+            >
+              <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>View cover</span>
+            </button>
+          )}
+
+          {/* #60 External quick links row */}
+          <div className="flex flex-wrap items-center gap-1.5 sm:ml-auto">
+            <a
+              href={spotifyExternalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 border border-[#22221D] hover:border-music-accent/40 px-2 py-1 font-mono text-[11px] text-[#8A8A83] hover:text-music-accent motion-hover focus-ring"
+            >
+              <span>Spotify</span>
+              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+            <a
+              href={youtubeMusicUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 border border-[#22221D] hover:border-music-accent/40 px-2 py-1 font-mono text-[11px] text-[#8A8A83] hover:text-music-accent motion-hover focus-ring"
+            >
+              <span>YouTube Music</span>
+              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+            <a
+              href={geniusUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 border border-[#22221D] hover:border-music-accent/40 px-2 py-1 font-mono text-[11px] text-[#8A8A83] hover:text-music-accent motion-hover focus-ring"
+            >
+              <span>Genius</span>
+              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+
+        {/* #58 Loyalty curve expanded consistency summary */}
+        {showLoyaltyCurve && loyaltySummary && (
+          <div className="border border-[#22221D] bg-[#0E0E0C]/90 px-3 py-2.5 flex flex-col gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11.5px]">
+              <span className="text-[#EDEDE8]">
+                {loyaltySummary.label}{" "}
+                <span className="text-[#6A6A64]">
+                  · consistency score {loyaltySummary.consistencyScore}/100
+                </span>
+              </span>
+              <span className="text-[#8A8A83] tabular-nums">
+                {loyaltySummary.activeCount}/{loyaltySummary.total} active periods ({loyaltySummary.activePct}%) · avg {loyaltySummary.meanActive} plays when active
+              </span>
+            </div>
+            <div
+              role="img"
+              aria-label={`Loyalty curve showing ${loyaltySummary.activePct}% active periods`}
+              className="flex items-end gap-[2px] h-10 w-full pt-1"
+            >
+              {loyaltySummary.bars.map((bar) => (
+                <div
+                  key={bar.idx}
+                  title={bar.date ? `${bar.date}: ${bar.count} plays` : `${bar.count} plays`}
+                  className={`flex-1 min-w-[2px] transition-all duration-200 ${
+                    bar.count > 0 ? "bg-music-accent/75 hover:bg-music-accent" : "bg-[#1C1C18]"
+                  }`}
+                  style={{ height: `${bar.count > 0 ? Math.max(12, bar.pct) : 8}%` }}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* #57 Co-played / related strip */}
+        {relatedStripItems.length > 0 && (
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            <span className="flex-none font-mono text-[11px] text-[#5A5A55]">
+              {relatedStripHeading}
+            </span>
+            {relatedStripItems.map((item) => (
+              <button
+                key={`${item.kind}:${item.key}`}
+                type="button"
+                onClick={() => onOpenProfile({ kind: item.kind, key: item.key })}
+                className="flex-none inline-flex items-center gap-1.5 border border-[#22221D] bg-[#111110]/70 hover:border-music-accent/45 hover:text-music-accent px-2 py-1 cursor-pointer motion-hover focus-ring max-w-[220px]"
+              >
+                {item.imageUrl && <Artwork src={item.imageUrl} alt="" size={18} />}
+                <span className="font-sans text-[12px] text-[#EDEDE8] truncate">{item.label}</span>
+                <span className="font-mono text-[10.5px] text-[#6A6A64] tabular-nums flex-none">
+                  {item.meta}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* #88 Fullscreen cover lightbox */}
+      <ArtworkLightbox
+        isOpen={coverLightboxOpen}
+        onClose={() => setCoverLightboxOpen(false)}
+        src={data.imageUrl}
+        alt={data.name}
+        subtitle={[data.artistName, data.albumName].filter(Boolean).join(" · ") || undefined}
       />
 
       {/* Chart */}
