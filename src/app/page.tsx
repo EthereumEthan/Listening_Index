@@ -108,6 +108,7 @@ export default async function Page({ searchParams }: PageProps) {
 
   return (
     <ListeningView
+      privateLocal={!isConfigured && !isForceMock && process.env.NODE_ENV === "development" && process.env.PRIVATE_SPOTIFY_LOCAL === "true"}
       initialOverview={initialData.overview}
       initialStreamLog={initialData.streamLog}
       initialSession={initialData.session}

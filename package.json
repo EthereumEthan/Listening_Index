@@ -9,6 +9,7 @@
     "build": "tsx scripts/migrate.ts && next build",
     "start": "next start",
     "sync": "tsx scripts/sync-spotify.ts",
+    "spotify:check": "tsx scripts/check-spotify.ts",
     "db:migrate": "tsx scripts/migrate.ts",
     "benchmark": "tsx scripts/benchmark.ts"
   },

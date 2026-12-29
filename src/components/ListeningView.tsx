@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import dynamic from "next/dynamic";
+import { PrivateSpotify } from "./PrivateSpotify";
 import { ListeningHeader } from "@/components/listening-view/ListeningHeader";
 import { ModeTabs } from "@/components/listening-view/ModeTabs";
 import { ControlRow } from "@/components/listening-view/ControlRow";
@@ -142,6 +143,7 @@ import {
 const INTRO_FONT_WAIT_MS = 500;
 
 interface ListeningViewProps {
+  privateLocal?: boolean;
   initialOverview?: OverviewData | Record<RangeKey, OverviewData> | null;
   initialStreamLog?: StreamLogData | null;
   initialSession?: SessionData | null;
@@ -160,6 +162,7 @@ interface ListeningViewProps {
 }
 
 const ListeningViewInner: React.FC<ListeningViewProps> = ({
+  privateLocal,
   initialOverview,
   initialStreamLog,
   initialSession,
@@ -1225,6 +1228,7 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
             isSyncing={isSyncing}
           />
 
+          {privateLocal && isAuthenticated && activeMode === 0 && <PrivateSpotify />}
           {(activeMode !== 4 || profileTarget) && (
             <ControlRow
               mode={activeMode}

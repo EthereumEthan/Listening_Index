@@ -8,6 +8,22 @@ A personal Spotify dashboard that tracks and stores your streaming history.
 
 ---
 
+## Private Spotify on this computer
+
+Run `npm run dev` and visit `http://127.0.0.1:8888`. Sign in with the admin lock. On Overview choose **Private Spotify → Open & sync**. This opt-in panel runs in development with no PostgreSQL connection and no forced demo mode. It requires `PRIVATE_SPOTIFY_LOCAL=true`, an admin password, a 32-byte random key encoded as base64 in `TOKEN_ENCRYPTION_KEY`, and the local Spotify credentials described below. Keep the server bound to loopback.
+
+- While open, the panel checks playback every 30 seconds and fetches the latest 50 plays every five minutes. Hiding the tab closes the panel. Plays missed while it was closed may fall outside Spotify's recent window.
+- Unzip your Extended Streaming History and select one or more audio JSON files, up to 64 MiB each. The browser skips incognito records and applies the play threshold before uploading only track ID, title, artist and UTC time to the local server. Identical track IDs and timestamps within the same UTC second count once. The Web API doesn't identify incognito plays in recent history.
+- The panel shows ten recent plays and five top artists. It keeps up to 250,000 plays in `.listening-private/history.bin` with AES-256-GCM encryption. Other dashboard views continue to use sample data. Nothing from the private store feeds public charts, Atlas or PostgreSQL.
+- Keep the key safe. Losing it makes the file unreadable. The key and Spotify credentials are in the local environment file, so protect the whole computer and exclude that file from shared backups. Encryption alone cannot protect against someone who can read both files. This store is for one owner. Before switching accounts, stop the app and move the history file to a separate secure location.
+- To disable the panel, remove `PRIVATE_SPOTIFY_LOCAL` and restart. To erase the saved plays, stop the app and remove the history file and any backups. This does not remove the original export or revoke Spotify access.
+
+## Checking an existing Spotify connection
+
+If you already have a local refresh token, run `npm run spotify:check` from the project root. It reads `SPOTIFY_CLIENT_ID` and `SPOTIFY_REFRESH_TOKEN` from `.env.local`. Include `SPOTIFY_CLIENT_SECRET` only for a confidential client. The command contacts Spotify and saves a replacement refresh token to that file if Spotify rotates it. It prints status codes and a play count without printing tokens or track names. A 204 playback response means there is no playback data to display.
+
+This diagnostic does not import plays. For the shared dashboard, configure PostgreSQL with `DATABASE_URL` or `POSTGRES_URL`, run `npm run db:migrate`, then connect the owner account in the Spotify Connection Manager. The shared dashboard reads its credential from PostgreSQL and ignores the local refresh token. Use the Extended Streaming History importer for older plays beyond the latest 50.
+
 ## Demo and screenshots
 
 See the [upstream live demo](https://listening-index.vercel.app/) or [run it locally](#local-development) with sample data. To preview this fork's themes and Atlas live on your own Vercel deployment, import `EthereumEthan/Listening_Index` into Vercel and set `FORCE_MOCK_DATA=true` if you want sample data without connecting Spotify/Postgres.

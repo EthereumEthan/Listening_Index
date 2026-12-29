@@ -10,3 +10,8 @@ docs
 public/screenshots
 coverage
 *.log
+
+.listening-private
+Streaming_History_*.json
+endsong_*.json
+*.zip

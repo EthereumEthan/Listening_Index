@@ -62,3 +62,6 @@ worktrees/
 # next.js agent rules (regenerated on every build)
 AGENTS.md
 CLAUDE.md
+
+# Encrypted owner-only listening history
+/.listening-private/
