@@ -79,8 +79,6 @@ export function getClearSessionCookieHeader(): string {
  * preventing cross-origin invocation of sensitive endpoints.
  */
 export function isSameOriginRequest(request: NextRequest): boolean {
-  if (process.env.NODE_ENV === "development") return true;
-
   const secFetchSite = request.headers.get("sec-fetch-site");
   if (secFetchSite === "same-origin") return true;
 
