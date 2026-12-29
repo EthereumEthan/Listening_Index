@@ -167,11 +167,11 @@ test("ZoomRuler renders Random beside the stepper, named for the current unit", 
       onRandom: (unit: string) => picked.push(unit),
     }),
   );
-  const btn = week.match(/<button[^>]*aria-label="Random week"[^>]*>Random<\/button>/)?.[0];
+  const btn = week.match(/<button[^>]*aria-label="Random week"[^>]*>(?:(?!<\/button>).)*>Random<\/span><\/button>/)?.[0];
   assert.ok(btn, "Random button is labelled with the unit");
   assert.match(btn, /title="Random week"/);
   assert.doesNotMatch(btn, /\sdisabled(?=[>\s=])/);
-  assert.ok(week.indexOf("Random</button>") < week.indexOf('aria-label="Zoom out"'), "Random sits before the stepper");
+  assert.ok(week.indexOf('aria-label="Random week"') < week.indexOf('aria-label="Zoom out"'), "Random sits before the stepper");
 
   const month = renderToStaticMarkup(
     React.createElement(ZoomRuler, {
@@ -185,7 +185,7 @@ test("ZoomRuler renders Random beside the stepper, named for the current unit", 
   const all = renderToStaticMarkup(
     React.createElement(ZoomRuler, { ...BASE_PROPS, range: presetRange("all"), onRandom: () => {} }),
   );
-  const allBtn = all.match(/<button[^>]*>Random<\/button>/)?.[0] ?? "";
+  const allBtn = all.match(/<button[^>]*aria-label="Random"[^>]*>/)?.[0] ?? "";
   assert.match(allBtn, /\sdisabled(?=[>\s=])/, "All has no unit to pick from");
 
   const notReady = renderToStaticMarkup(
@@ -196,7 +196,7 @@ test("ZoomRuler renders Random beside the stepper, named for the current unit", 
       randomDisabled: true,
     }),
   );
-  assert.match(notReady.match(/<button[^>]*>Random<\/button>/)?.[0] ?? "", /\sdisabled(?=[>\s=])/);
+  assert.match(notReady.match(/<button[^>]*aria-label="Random week"[^>]*>/)?.[0] ?? "", /\sdisabled(?=[>\s=])/);
 
   const without = renderToStaticMarkup(
     React.createElement(ZoomRuler, { ...BASE_PROPS, range: unitWindow("2026-11-22", "week") }),

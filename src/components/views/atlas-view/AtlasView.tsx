@@ -232,7 +232,7 @@ export const AtlasView: React.FC<AtlasViewProps> = ({
                     onClick={() => setRange(r)}
                     className={`px-2 py-0.5 border-0 cursor-pointer motion-hover focus-ring ${
                       range === r
-                        ? "bg-[var(--surface-inset)] text-music-accent"
+                        ? "bg-[var(--surface-inset)] text-[var(--foreground)]"
                         : "bg-transparent text-[var(--text-subtle)] hover:text-[var(--foreground)]"
                     }`}
                   >

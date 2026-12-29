@@ -2,7 +2,9 @@
 
 import React from "react";
 import { Check, CloudRain, Snowflake, Sparkles, Leaf, Flower2, TrainFront, Trees, Waves } from "lucide-react";
+import { ThemeSwatch } from "@/components/ThemeSwatch";
 import {
+  DUO_THEMES,
   LOFI_THEMES,
   STUDIO_THEMES,
   type ThemeDefinition,
@@ -196,6 +198,76 @@ function MiniAtmosphereArt({ effect, accent }: { effect: ThemeEffect; accent: st
   );
 }
 
+/** The three two-tone scenes in miniature: grid and glow, sky and clouds, beams. */
+function MiniSceneArt({ id }: { id: ThemeId }) {
+  if (id === "cherry") {
+    return (
+      <svg viewBox="0 0 120 56" preserveAspectRatio="xMidYMid slice" className="w-full h-full" aria-hidden="true">
+        <defs>
+          <radialGradient id="miniCherry" cx="0.56" cy="0.86" r="0.5">
+            <stop offset="0" stopColor="#FF0A7F" />
+            <stop offset="0.5" stopColor="#C4005F" stopOpacity="0.7" />
+            <stop offset="1" stopColor="#47031C" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="120" height="56" fill="#3C0313" />
+        <rect width="120" height="56" fill="url(#miniCherry)" />
+        <g stroke="#FFEFEF" strokeOpacity="0.42" strokeWidth="0.5">
+          <path d="M6 0V56M44 0V56M88 0V56M106 0V56M0 12H120M0 30H120M0 48H120" />
+        </g>
+        <g fill="#FFFFFF">
+          {[6, 44, 88, 106].flatMap((x) => [12, 30, 48].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r="0.9" />))}
+        </g>
+        <rect x="12" y="35" width="20" height="8" rx="1.6" fill="#FECD00" />
+        <rect x="56" y="17" width="21" height="21" rx="1" fill="#16040B" transform="rotate(-7 66 27)" />
+      </svg>
+    );
+  }
+  if (id === "sky") {
+    return (
+      <svg viewBox="0 0 120 56" preserveAspectRatio="xMidYMid slice" className="w-full h-full" aria-hidden="true">
+        <defs>
+          <linearGradient id="miniSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#0A66A9" />
+            <stop offset="0.6" stopColor="#0E7BC1" />
+            <stop offset="1" stopColor="#6FB9E5" />
+          </linearGradient>
+        </defs>
+        <rect width="120" height="56" fill="url(#miniSky)" />
+        <g fill="#FFFFFF">
+          <path d="M8 15h5v13H8zM16 15h9v13h-9zM28 15h4v13h-4zM35 15h9v13h-9zM47 15h8v13h-8zM58 15h4v13h-4zM65 15h9v13h-9z" />
+          <path d="M0 56V48q6-5 13-2q4-8 13-5q8-7 17 0q9-4 15 3q8-6 16-1q5-9 16-5q8-6 16 1q8-3 14 4V56Z" />
+        </g>
+        <rect x="8" y="32" width="11" height="1.4" fill="#F23B42" />
+        <rect x="80" y="17" width="19" height="19" rx="1" fill="#0B1620" transform="rotate(8 89 26)" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 120 56" preserveAspectRatio="xMidYMid slice" className="w-full h-full" aria-hidden="true">
+      <defs>
+        <linearGradient id="miniBeam" x1="0" y1="0" x2="1" y2="0.7">
+          <stop offset="0" stopColor="#8F70FF" stopOpacity="0" />
+          <stop offset="0.45" stopColor="#F64763" />
+          <stop offset="1" stopColor="#A58BFF" stopOpacity="0.2" />
+        </linearGradient>
+        <radialGradient id="miniGlow">
+          <stop offset="0" stopColor="#F64763" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#F64763" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="120" height="56" fill="#2A1057" />
+      <path d="M0 12Q34 12 62 27T108 48V0H0Z" fill="#896EDE" opacity="0.34" />
+      <path d="M52 0Q76 22 104 40" fill="none" stroke="#B49DFF" strokeWidth="1.3" />
+      <path d="M0 12Q34 12 62 27T108 48" fill="none" stroke="url(#miniBeam)" strokeWidth="2.6" />
+      <circle cx="54" cy="42" r="15" fill="url(#miniGlow)" />
+      <rect x="84" y="8" width="29" height="25" rx="3.4" fill="#7E62CC" fillOpacity="0.72" />
+      <path d="M88 28v3M92 29v2M96 28v3M100 29v2M104 28v3M108 29v2" stroke="#F7F2FF" strokeWidth="0.7" />
+      <rect x="95" y="17" width="8" height="4" rx="2" fill="#F64763" />
+    </svg>
+  );
+}
+
 const ThemeCard: React.FC<{
   item: ThemeDefinition;
   isSelected: boolean;
@@ -203,6 +275,7 @@ const ThemeCard: React.FC<{
 }> = ({ item, isSelected, onSelect }) => {
   const { preview } = item;
   const Icon = item.effect ? EFFECT_ICON[item.effect] : null;
+  const isDuo = item.group === "duo";
 
   return (
     <button
@@ -225,14 +298,14 @@ const ThemeCard: React.FC<{
           borderRadius: preview.radius,
         }}
       >
-        {item.effect && (
+        {(item.effect || isDuo) && (
           <div className="absolute inset-0 pointer-events-none">
-            <MiniAtmosphereArt effect={item.effect} accent={preview.accent} />
+            {item.effect ? <MiniAtmosphereArt effect={item.effect} accent={preview.accent} /> : <MiniSceneArt id={item.id} />}
           </div>
         )}
 
         <div className="relative z-10 flex items-center justify-between gap-1">
-          <div className="flex items-center gap-1">
+          <div className={isDuo ? "invisible" : "flex items-center gap-1"}>
             <span
               className="w-1.5 h-1.5 rounded-full inline-block"
               style={{ backgroundColor: preview.accent }}
@@ -243,11 +316,12 @@ const ThemeCard: React.FC<{
             />
           </div>
           {isSelected ? (
-            <Check
-              className="w-3.5 h-3.5 shrink-0"
-              style={{ color: preview.accent }}
-              aria-hidden="true"
-            />
+            <span
+              className={`inline-flex shrink-0 ${isDuo ? "rounded-full bg-black/60 p-0.5" : ""}`}
+              style={{ color: isDuo ? "#FFFFFF" : preview.accent }}
+            >
+              <Check className="w-3.5 h-3.5" aria-hidden="true" />
+            </span>
           ) : (
             Icon && (
               <span
@@ -265,7 +339,7 @@ const ThemeCard: React.FC<{
           )}
         </div>
 
-        <div
+        {!isDuo && <div
           className="relative z-10 w-full h-[18px] border px-1.5 flex items-end gap-1 pb-0.5"
           style={{
             backgroundColor: item.effect
@@ -294,7 +368,7 @@ const ThemeCard: React.FC<{
               }}
             />
           ))}
-        </div>
+        </div>}
       </div>
 
       <div className="flex items-center justify-between gap-1">
@@ -305,14 +379,7 @@ const ThemeCard: React.FC<{
         >
           {item.name}
         </span>
-        <span
-          className="w-2.5 h-2.5 rounded-full border shrink-0"
-          style={{
-            backgroundColor: preview.accent,
-            borderColor: preview.border,
-          }}
-          aria-hidden="true"
-        />
+        <ThemeSwatch theme={item} />
       </div>
       <p className="font-mono text-[10px] text-[#6A6A64] leading-tight mt-0.5 line-clamp-1">
         {item.description}
@@ -326,10 +393,28 @@ export const ThemePicker: React.FC<ThemePickerProps> = ({ theme, onSelectTheme }
 
   return (
     <div className="space-y-4" role="radiogroup" aria-label="Interface theme">
+      {/* Two mood colours, one accent */}
+      <div className="space-y-2">
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="font-mono text-[11px] font-medium text-[#EDEDE8]">Two-tone</span>
+          <span className="font-mono text-[10px] text-[#6A6A64]">Two colors set the mood, one accent leads</span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-sm:[&>:last-child]:col-span-2">
+          {DUO_THEMES.map((item) => (
+            <ThemeCard
+              key={item.id}
+              item={item}
+              isSelected={theme === item.id}
+              onSelect={handleSelect}
+            />
+          ))}
+        </div>
+      </div>
+
       {/* Transformative animated lo-fi themes */}
       <div className="space-y-2">
         <div className="flex items-baseline justify-between gap-2">
-          <span className="font-mono text-[11px] font-medium text-music-accent">
+          <span className="font-mono text-[11px] font-medium text-[#EDEDE8]">
             Lo-fi atmospheres
           </span>
           <span className="font-mono text-[10px] text-[#6A6A64]">
@@ -351,7 +436,7 @@ export const ThemePicker: React.FC<ThemePickerProps> = ({ theme, onSelectTheme }
       {/* Original studio / crypto console themes */}
       <div className="space-y-2">
         <div className="flex items-baseline justify-between gap-2">
-          <span className="font-mono text-[11px] font-medium text-[#8A8A82]">
+          <span className="font-mono text-[11px] font-medium text-[#EDEDE8]">
             Studio &amp; console
           </span>
           <span className="font-mono text-[10px] text-[#6A6A64]">

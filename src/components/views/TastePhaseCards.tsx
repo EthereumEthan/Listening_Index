@@ -314,7 +314,7 @@ export const TastePhaseCards: React.FC<TastePhaseCardsProps> = ({
                           </span>
                           <span className="block h-[6px] bg-[#1C1C1A]">
                             <span
-                              className="block h-[6px] bg-music-accent"
+                              className="block h-[6px] bg-[var(--data-ink)]"
                               style={{ width: `${barPct}%` }}
                             />
                           </span>
@@ -394,7 +394,7 @@ export const TastePhaseCards: React.FC<TastePhaseCardsProps> = ({
                       title={`Jump to ${formatTasteDateSpan(item.phase.start, item.phase.end)}`}
                       className={`px-1.5 py-0.5 border cursor-pointer motion-hover focus-ring ${
                         isSel
-                          ? "border-music-accent/70 bg-[#181614] text-music-accent"
+                          ? "border-[#5A5A55] bg-[#181614] text-[#EDEDE8]"
                           : "border-[#1C1C1A] bg-[#0B0B0A] text-[#6A6A64] hover:text-[#EDEDE8]"
                       }`}
                     >

@@ -1,0 +1,1130 @@
+/* =========================================================================
+   The stage: header, tabs and headline, with one backdrop behind all three
+
+   .stage-scene   full-width backdrop, only for the two-tone themes
+   .hero          the headline, arranged per theme from the same markup
+   ========================================================================= */
+
+.stage {
+  position: relative;
+}
+
+.stage-scene {
+  display: none;
+  position: absolute;
+  z-index: -1;
+  top: -24px;
+  bottom: -150px;
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scene {
+  display: none;
+  position: absolute;
+  inset: 0;
+}
+
+html[data-theme="cherry"] :is(.stage-scene, .scene-cherry),
+html[data-theme="sky"] :is(.stage-scene, .scene-sky),
+html[data-theme="violet"] :is(.stage-scene, .scene-violet) {
+  display: block;
+}
+
+html:is([data-theme="cherry"], [data-theme="violet"]) .stage-scene {
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 210px), transparent calc(100% - 34px));
+  mask-image: linear-gradient(180deg, #000 calc(100% - 210px), transparent calc(100% - 34px));
+}
+
+.hero-frame {
+  position: relative;
+}
+
+.cherry-grid {
+  display: none;
+}
+
+/* ── Headline: shared pieces ─────────────────────────────────────────────── */
+
+.hero {
+  /* The name's measurements, for the moment before there is a name */
+  --hero-word: 9;
+  --hero-one: 4;
+  --hero-two: 4;
+  container-type: inline-size;
+  position: relative;
+}
+
+.hero-inner {
+  --hero-em: 0.56;   /* letter width of the theme's display face, in em */
+  --hero-max: 92px;  /* largest the name is ever set */
+  --record: 236px;
+  --hero-gap: clamp(20px, 5cqi, 64px);
+  /* Width the name can use: what the sleeve, its disc and the gap leave over */
+  --hero-room: calc(100cqi - var(--hero-gap) - 1.3 * var(--record));
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto auto auto 1fr;
+  grid-template-areas:
+    ". subject"
+    "title subject"
+    "note subject"
+    "actions subject"
+    ". subject";
+  column-gap: var(--hero-gap);
+  padding: 38px 0 24px;
+}
+
+.hero-title {
+  grid-area: title;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.hero-lead {
+  display: block;
+  margin-bottom: 0.42em;
+  font-size: clamp(17px, 2.1cqi, 23px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--text-muted);
+}
+
+.hero-name {
+  display: block;
+  font-size: min(var(--hero-max), calc(var(--hero-room) / (var(--hero-word) * var(--hero-em))));
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.hero[data-long] .hero-inner {
+  --hero-max: 64px;
+}
+
+.hero-stop {
+  color: var(--music-accent);
+}
+
+.hero-note {
+  grid-area: note;
+  max-width: 46ch;
+  margin: 18px 0 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.hero-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  margin-top: 22px;
+}
+
+.hero-cta,
+.hero-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.hero-cta {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: var(--theme-radius);
+  background: var(--music-accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  transition:
+    transform 160ms var(--ease-out-strong),
+    background-color 160ms ease;
+}
+
+.hero-link {
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  max-width: 100%;
+  text-underline-offset: 4px;
+  text-decoration: underline transparent;
+  transition:
+    color 160ms ease,
+    text-decoration-color 160ms ease;
+}
+
+.hero-cta svg,
+.hero-link svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  transition: transform 200ms var(--ease-out-strong);
+}
+
+.hero-link svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Room above and below for the underline, which would be cut off otherwise */
+.hero-link-text {
+  min-width: 0;
+  padding-block: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-cta:active {
+  transform: scale(0.97);
+}
+
+.hero-cta:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-cta:hover {
+    background: color-mix(in oklch, var(--music-accent) 88%, white);
+  }
+  .hero-cta:hover svg {
+    transform: translateX(3px);
+  }
+  .hero-link:hover {
+    color: var(--foreground);
+    text-decoration-color: currentColor;
+  }
+  .hero-link:hover svg {
+    transform: translate(2px, -2px);
+  }
+}
+
+.hero-facts,
+.hero-cards {
+  display: none;
+}
+
+.hero-bone {
+  display: inline-block;
+  height: 0.82em;
+  max-width: 100%;
+  border-radius: var(--theme-radius);
+  background: var(--surface-skeleton);
+}
+
+/* ── The record: a sleeve with its disc showing ──────────────────────────── */
+
+.hero-subject {
+  grid-area: subject;
+  align-self: center;
+}
+
+.record {
+  position: relative;
+  width: var(--record);
+  height: var(--record);
+  margin-right: calc(var(--record) * 0.3);
+}
+
+.record-sleeve {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--record-tint, var(--surface-inset));
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 22px 44px -10px rgba(0, 0, 0, 0.55);
+}
+
+.record-sleeve img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Holds the sleeve's place while the period loads */
+.record-bone {
+  border-radius: 3px;
+  background: var(--surface-skeleton);
+}
+
+/* The fold of the card catching light */
+.record-sleeve::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0, rgba(255, 255, 255, 0.03) 1.4%, rgba(0, 0, 0, 0.16) 2.2%, transparent 5%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+}
+
+.record-disc {
+  position: absolute;
+  inset: 2.5%;
+  border-radius: 50%;
+  transform: translateX(31%);
+  background:
+    radial-gradient(circle, #060606 0 1.6%, transparent 1.9%),
+    radial-gradient(circle, var(--record-tint, #444) 0 16.5%, rgba(0, 0, 0, 0.55) 16.9% 17.4%, transparent 17.8%),
+    repeating-radial-gradient(circle, rgba(255, 255, 255, 0.055) 0 0.6px, transparent 0.6px 3px),
+    conic-gradient(from 32deg, #0B0B0B, #343434 7%, #111 17%, #0A0A0A 44%, #2B2B2B 56%, #0E0E0E 66%, #0A0A0A);
+  box-shadow: 0 16px 34px -8px rgba(0, 0, 0, 0.6);
+  transition: transform 620ms var(--ease-out-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-subject:hover .record-disc {
+    transform: translateX(43%) rotate(68deg);
+  }
+}
+
+html:is([data-theme="paper"], [data-theme="atelier"], [data-theme^="lofi-"]) .hero-inner {
+  --hero-em: 0.5;
+  --hero-max: 104px;
+}
+
+html:is([data-theme="paper"], [data-theme="atelier"], [data-theme^="lofi-"]) .hero-title {
+  font-weight: 400;
+}
+
+html:is([data-theme="paper"], [data-theme="atelier"], [data-theme^="lofi-"]) .hero-name {
+  letter-spacing: -0.035em;
+}
+
+@container (max-width: 640px) {
+  .hero-inner {
+    --hero-room: 99cqi;
+    --hero-max: 76px;
+    --record: 124px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "title title"
+      "note subject"
+      "actions subject";
+    column-gap: 18px;
+    padding: 26px 0 14px;
+  }
+  .hero[data-long] .hero-inner {
+    --hero-max: 50px;
+  }
+  .hero-note {
+    margin-top: 16px;
+    font-size: 13.5px;
+  }
+  .hero-actions {
+    align-self: start;
+    margin-top: 16px;
+    gap: 2px 20px;
+  }
+  .hero-subject {
+    align-self: start;
+    margin-top: 18px;
+  }
+  .record {
+    margin-right: 30px;
+  }
+}
+
+/* ── Midnight cherry ─────────────────────────────────────────────────────── */
+
+.cherry-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 31% 58% at 50% 74%, #FF0A7F 0%, rgba(255, 8, 124, 0.9) 24%, rgba(236, 0, 110, 0.62) 46%, rgba(172, 0, 78, 0.3) 70%, transparent 100%),
+    radial-gradient(ellipse 78% 70% at 50% 82%, rgba(150, 0, 70, 0.55), transparent 100%),
+    linear-gradient(180deg, #38020F 0%, #47031C 60%, #4A0320 100%);
+}
+
+html[data-theme="cherry"] .cherry-grid {
+  --x1: -26px;
+  --x2: 380px;
+  --x3: 70%;
+  --x4: 85%;
+  --y1: 0px;
+  --y2: 32%;
+  --y3: 66%;
+  --y4: 100%;
+  --line: rgba(255, 239, 239, 0.4);
+  display: block;
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.grid-col {
+  position: absolute;
+  top: -110px;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--line) 108px);
+}
+
+.grid-row {
+  position: absolute;
+  left: 50%;
+  width: 100vw;
+  height: 1px;
+  translate: -50% 0;
+  background: var(--line);
+}
+
+.grid-dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: #FFF;
+  box-shadow: 0 0 7px 1px rgba(255, 239, 239, 0.75);
+}
+
+.grid-dot[data-at="3-3"] {
+  box-shadow:
+    0 0 9px 2px rgba(255, 239, 239, 0.9),
+    0 0 46px 26px rgba(255, 10, 127, 0.62);
+}
+
+html[data-theme="cherry"] .stage:has(.hero-frame) nav[aria-label="Listening index view modes"] {
+  border-bottom-color: transparent;
+}
+
+/* The lines pass behind the player, not through its text */
+html[data-theme="cherry"] .header-radio-pill {
+  background: #4E0A22;
+}
+
+html[data-theme="cherry"] .hero-inner {
+  --hero-em: 0.53;
+  --hero-max: 66px;
+  --record: 306px;
+  /* Up to the left corner of the tilted sleeve, which hangs in the middle */
+  --hero-room: calc(50.5cqi - 0.56 * var(--record) - 14px);
+}
+
+html[data-theme="cherry"] .hero[data-long] .hero-inner {
+  --hero-max: 48px;
+}
+
+html[data-theme="cherry"] .hero-title {
+  position: relative;
+  z-index: 2;
+}
+
+html[data-theme="cherry"] .hero-lead,
+html[data-theme="cherry"] .hero-name {
+  margin: 0;
+  font-size: min(var(--hero-max), calc(var(--hero-room) / (max(var(--hero-word), 10) * var(--hero-em))));
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: inherit;
+}
+
+html[data-theme="cherry"] .hero-lead {
+  max-width: 11ch;
+}
+
+html[data-theme="cherry"] .hero-name {
+  max-width: var(--hero-room);
+}
+
+html[data-theme="cherry"] .hero-stop {
+  color: inherit;
+}
+
+html[data-theme="cherry"] .hero-cta {
+  height: 52px;
+  padding: 0 20px 0 22px;
+  gap: 16px;
+  border-radius: 8px;
+  font-size: 16px;
+  letter-spacing: -0.015em;
+}
+
+html[data-theme="cherry"] .hero-link {
+  color: var(--foreground);
+}
+
+/* The sleeve: amber light from the left, hot pink from the floor */
+html[data-theme="cherry"] .record {
+  transform: rotate(-7deg);
+}
+
+html[data-theme="cherry"] .record:not(.record-bone)::before {
+  content: "";
+  position: absolute;
+  inset: -4px 30% -2px -5px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #FECD00, rgba(254, 205, 0, 0.5) 22%, transparent 70%);
+  filter: blur(11px);
+  opacity: 0.9;
+}
+
+html[data-theme="cherry"] .record-disc {
+  box-shadow: 0 0 40px rgba(255, 10, 127, 0.55);
+}
+
+html[data-theme="cherry"] .record-sleeve {
+  box-shadow:
+    -30px 44px 60px -10px rgba(38, 0, 14, 0.72),
+    0 0 0 0.5px rgba(254, 205, 0, 0.35);
+}
+
+html[data-theme="cherry"] .record-sleeve::after {
+  background:
+    linear-gradient(90deg, #FFE36B 0, rgba(254, 205, 0, 0.62) 1.1%, rgba(254, 205, 0, 0.24) 6%, transparent 30%),
+    linear-gradient(100deg, transparent 62%, rgba(255, 10, 127, 0.3) 100%),
+    linear-gradient(0deg, rgba(255, 10, 127, 0.46), transparent 34%);
+  mix-blend-mode: screen;
+  box-shadow: none;
+}
+
+@container (min-width: 641px) {
+  html[data-theme="cherry"] .hero-inner {
+    grid-template-columns: 39% 1fr;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "title ."
+      "actions ."
+      "note .";
+    column-gap: 0;
+    min-height: 452px;
+    padding: 34px 0 26px;
+  }
+  html[data-theme="cherry"] .hero-note {
+    align-self: end;
+    max-width: 23ch;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--foreground);
+  }
+  html[data-theme="cherry"] .hero-subject {
+    position: absolute;
+    top: 50%;
+    left: 50.5%;
+    translate: -50% -50%;
+  }
+  html[data-theme="cherry"] .record {
+    margin-right: 0;
+  }
+  html[data-theme="cherry"] .hero-facts {
+    display: block;
+    margin: 0;
+  }
+  html[data-theme="cherry"] .hero-facts > div {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+  html[data-theme="cherry"] .hero-facts dt {
+    order: 2;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+  html[data-theme="cherry"] .hero-facts dd {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    color: var(--foreground);
+  }
+  html[data-theme="cherry"] .hero-facts > div:nth-child(1) { inset: 0 0 68% calc(85% + 20px); }
+  html[data-theme="cherry"] .hero-facts > div:nth-child(2) {
+    inset: 32% calc(15% + 18px) 34% 71%;
+    text-align: right;
+  }
+  html[data-theme="cherry"] .hero-facts > div:nth-child(3) { inset: 66% 0 0 calc(85% + 20px); }
+}
+
+@container (max-width: 900px) and (min-width: 641px) {
+  html[data-theme="cherry"] .hero-inner {
+    --record: 218px;
+    --hero-max: 48px;
+    min-height: 372px;
+  }
+}
+
+@container (max-width: 640px) {
+  html[data-theme="cherry"] .hero-inner {
+    --hero-room: 99cqi;
+    --hero-max: 62px;
+    --record: 164px;
+    grid-template-columns: minmax(0, 1fr) 138px;
+    padding: 24px 0 26px;
+  }
+  html[data-theme="cherry"] .hero-note {
+    align-self: end;
+    padding-right: 6px;
+    color: var(--foreground);
+  }
+  html[data-theme="cherry"] .hero-cta {
+    height: 48px;
+    padding: 0 16px 0 18px;
+    gap: 12px;
+    font-size: 15px;
+  }
+  html[data-theme="cherry"] .hero-subject {
+    margin: 22px 0 0 -30px;
+  }
+}
+
+@media (max-width: 720px) {
+  html[data-theme="cherry"] .cherry-grid {
+    --x1: 0px;
+    --x2: 33.3%;
+    --x3: 66.6%;
+    --x4: 100%;
+    --y2: 40%;
+    --y3: 70%;
+    --line: rgba(255, 239, 239, 0.26);
+  }
+  html[data-theme="cherry"] .grid-col {
+    top: 0;
+    background: var(--line);
+  }
+  .cherry-glow {
+    background:
+      radial-gradient(ellipse 78% 44% at 72% 68%, #FF0A7F 0%, rgba(255, 8, 124, 0.86) 22%, rgba(236, 0, 110, 0.55) 46%, rgba(172, 0, 78, 0.24) 72%, transparent 100%),
+      linear-gradient(180deg, #38020F 0%, #47031C 60%, #4A0320 100%);
+  }
+}
+
+/* ── Open sky ────────────────────────────────────────────────────────────── */
+
+/* White on blue above the clouds; the page below keeps its dark inks */
+html[data-theme="sky"] .stage {
+  --foreground: #FFFFFF;
+  --surface: #0C5F9C;
+  --surface-alt: #0A5891;
+  --surface-hover: #1470B2;
+  --surface-inset: #0A548A;
+  --surface-skeleton: rgba(255, 255, 255, 0.2);
+  --background: #0A4F83;
+  --border: rgba(255, 255, 255, 0.34);
+  --border-subtle: rgba(255, 255, 255, 0.2);
+  --border-strong: rgba(255, 255, 255, 0.5);
+  --border-hover: rgba(255, 255, 255, 0.8);
+  --text-secondary: #FFFFFF;
+  --text-muted: #F4FAFE;
+  --text-subtle: #EEF7FD;
+  --text-faint: #EEF7FD;
+  --text-dim: #C4E0F4;
+  --text-ghost: #7DBBE4;
+  --accent-ink: #FFFFFF;
+  color: var(--foreground);
+}
+
+/* Scarlet is as dark as the sky, so small marks on it use a lighter one */
+html[data-theme="sky"] header h1 .text-music-accent {
+  color: #FF6A70;
+}
+
+html[data-theme="sky"]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) .mode-tab-indicator {
+  height: 3px;
+  background: #FF6A70;
+}
+
+html[data-theme="sky"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="true"] {
+  -webkit-text-stroke: 0.4px currentColor;
+}
+
+/* The bank is solid enough by the date row for dark ink to sit on it */
+.scene-sky {
+  --bank: 440px;
+  --lift: 62px;
+  background: linear-gradient(180deg, #0B6DB2 0%, #0E7BC1 56%, #1A85CA 72%, #74BDE7 calc(100% - 150px), #F7FAFD calc(100% - 66px));
+}
+
+.cloud {
+  position: absolute;
+  background-repeat: repeat-x;
+  will-change: transform;
+}
+
+.cloud-far {
+  inset: auto -80px 118px;
+  height: 640px;
+  background-image: url("./scenes/cloud-puffs.webp");
+  background-position: calc(50% + 40px) 100%;
+  background-size: auto 100%;
+  animation: cloud-sway 58s ease-in-out infinite alternate;
+}
+
+.cloud-near {
+  inset: auto -80px var(--lift);
+  height: var(--bank);
+  background-image: url("./scenes/cloud-bank.webp");
+  background-position: 50% 100%;
+  background-size: auto 100%;
+  animation: cloud-sway 84s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes cloud-sway {
+  from { transform: translate3d(-46px, 0, 0); }
+  to { transform: translate3d(46px, 0, 0); }
+}
+
+/* Tabs without a headline: a low line of cloud just under the tab line, so it
+   never covers the white labels above it */
+html[data-theme="sky"] .stage:not(:has(.hero-frame)) .stage-scene {
+  bottom: -92px;
+}
+
+.stage:not(:has(.hero-frame)) .scene-sky {
+  --bank: 140px;
+  --lift: -18px;
+  background: linear-gradient(180deg, #0B6DB2 0%, #0C74B8 calc(100% - 104px), #F7FAFD calc(100% - 52px));
+}
+
+/* The row under the tabs sits in that cloud, so its small print is darker */
+html[data-theme="sky"] .stage:not(:has(.hero-frame)) ~ .control-row
+  :is(.text-\[\#5A5A55\], .text-\[\#6A6A64\], .text-\[\#8A8A82\]) {
+  color: var(--text-secondary);
+}
+
+.stage:not(:has(.hero-frame)) .cloud-near {
+  background-image: url("./scenes/cloud-low.webp");
+}
+
+.stage:not(:has(.hero-frame)) .cloud-far {
+  display: none;
+}
+
+/* A quieter floor light where there is no record to light */
+.stage:not(:has(.hero-frame)) .cherry-glow {
+  opacity: 0.7;
+}
+
+html[data-theme="sky"] .hero-inner {
+  --hero-max: 240px;
+  --record: 318px;
+  display: block;
+  min-height: 545px; /* keeps the clouds below the name, whatever it is */
+  padding: 24px 0 96px;
+}
+
+html[data-theme="sky"] .hero-title {
+  position: relative;
+  z-index: 1;
+  font-weight: 600;
+}
+
+html[data-theme="sky"] .hero-lead {
+  margin: 0 0 12px;
+  font-size: clamp(17px, 2cqi, 23px);
+  color: #FFFFFF;
+}
+
+html[data-theme="sky"] .hero-name {
+  font-family: var(--font-anton), Impact, "Arial Narrow", "PingFang SC", "Noto Sans SC", sans-serif;
+  font-size: min(var(--hero-max), calc(100cqi / var(--hero-one)));
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  text-wrap: nowrap;
+}
+
+html[data-theme="sky"] .hero-stop {
+  color: inherit;
+}
+
+html[data-theme="sky"] .hero[data-long] .hero-inner {
+  --hero-max: 150px;
+}
+
+html[data-theme="sky"] .hero[data-long] .hero-name {
+  font-size: min(var(--hero-max), calc(100cqi / var(--hero-two)));
+}
+
+html[data-theme="sky"] .hero[data-long] .hero-line {
+  display: block;
+}
+
+html[data-theme="sky"] .hero-note,
+html[data-theme="sky"] .hero-actions {
+  position: relative;
+  z-index: 4;
+}
+
+html[data-theme="sky"] .hero-note {
+  max-width: 24ch;
+  margin-top: 26px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  color: #FFFFFF;
+}
+
+html[data-theme="sky"] .hero-note::before {
+  content: "";
+  display: block;
+  width: 68px;
+  height: 3px;
+  margin-bottom: 16px;
+  background: #F23B42;
+}
+
+html[data-theme="sky"] .hero-actions {
+  gap: 10px;
+  margin-top: 20px;
+}
+
+html[data-theme="sky"] .hero-cta,
+html[data-theme="sky"] .hero-link {
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+html[data-theme="sky"] .hero-link {
+  background: #FFFFFF;
+  color: #0A5891;
+  box-shadow: 0 1px 2px rgba(4, 48, 84, 0.16), 0 8px 18px -8px rgba(4, 48, 84, 0.4);
+}
+
+html[data-theme="sky"] .hero-subject {
+  position: absolute;
+  z-index: 2;
+  right: 23%;
+  bottom: 2px;
+}
+
+html[data-theme="sky"] .record {
+  margin-right: 0;
+  transform: rotate(8deg);
+  animation: record-float 7s ease-in-out infinite alternate;
+}
+
+html[data-theme="sky"] .record-sleeve {
+  box-shadow:
+    0 2px 4px rgba(4, 42, 74, 0.25),
+    0 34px 50px -14px rgba(4, 48, 84, 0.55);
+}
+
+@keyframes record-float {
+  from { translate: 0 6px; }
+  to { translate: 0 -8px; }
+}
+
+@container (max-width: 900px) and (min-width: 641px) {
+  html[data-theme="sky"] .hero-inner {
+    --record: 226px;
+    min-height: 475px;
+  }
+  html[data-theme="sky"] .hero-subject {
+    right: 11%;
+  }
+}
+
+@container (max-width: 640px) {
+  html[data-theme="sky"] .hero-inner {
+    --hero-max: 116px;
+    --record: 158px;
+    min-height: 412px;
+    padding: 22px 0 70px;
+  }
+  html[data-theme="sky"] .hero-name {
+    font-size: min(var(--hero-max), calc(100cqi / var(--hero-two)));
+  }
+  html[data-theme="sky"] .hero-line {
+    display: block;
+  }
+  html[data-theme="sky"] .hero-lead {
+    margin-bottom: 9px;
+  }
+  html[data-theme="sky"] .hero-note {
+    max-width: 13ch;
+    margin-top: 20px;
+    font-size: 17px;
+  }
+  html[data-theme="sky"] .hero-note::before {
+    width: 48px;
+    margin-bottom: 12px;
+  }
+  html[data-theme="sky"] .hero-actions {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 16px;
+  }
+  html[data-theme="sky"] .hero-cta,
+  html[data-theme="sky"] .hero-link {
+    height: 44px;
+    padding: 0 15px;
+    font-size: 14px;
+  }
+  html[data-theme="sky"] .hero-subject {
+    right: 22px;
+    bottom: 22px;
+  }
+}
+
+@media (max-width: 720px) {
+  .scene-sky {
+    --bank: 300px;
+    --lift: 72px;
+  }
+  .cloud-far {
+    height: 470px;
+    bottom: 96px;
+    background-position: 84% 100%;
+  }
+  .cloud-near {
+    background-position: 74% 100%;
+  }
+}
+
+/* ── Violet beam ─────────────────────────────────────────────────────────── */
+
+.scene-violet {
+  background:
+    radial-gradient(circle at 47% 70%, rgba(246, 71, 99, 0.85), transparent 15%),
+    linear-gradient(152deg, transparent 38%, rgba(246, 71, 99, 0.6) 44%, transparent 45%),
+    linear-gradient(125deg, #6A4BC8 0%, #361968 40%, #1B083C 100%);
+}
+
+.violet-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.violet-canvas[data-ready] {
+  opacity: 1;
+}
+
+html[data-theme="violet"] .hero-inner {
+  --hero-em: 0.5;
+  --hero-max: 66px;
+  grid-template-columns: minmax(0, 1fr) 316px;
+  grid-template-rows: 1fr auto auto;
+  grid-template-areas:
+    "title cards"
+    "note cards"
+    "actions cards";
+  column-gap: 32px;
+  min-height: 420px;
+  padding: 24px 0 30px;
+}
+
+html[data-theme="violet"] .hero-title {
+  align-self: end;
+  font-weight: 400;
+}
+
+html[data-theme="violet"] .hero-lead,
+html[data-theme="violet"] .hero-name {
+  margin: 0;
+  font-size: min(var(--hero-max), 5.6cqi);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  color: inherit;
+}
+
+html[data-theme="violet"] .hero-stop {
+  color: inherit;
+}
+
+html[data-theme="violet"] .hero-note {
+  font-size: 15px;
+}
+
+html[data-theme="violet"] .hero-cta {
+  border-radius: 999px;
+  padding: 0 20px;
+}
+
+html[data-theme="violet"] .hero-link {
+  color: var(--foreground);
+}
+
+html[data-theme="violet"] .hero-subject {
+  display: none;
+}
+
+html[data-theme="violet"] .hero-cards {
+  grid-area: cards;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid rgba(226, 214, 255, 0.18);
+  border-radius: 22px;
+  background: rgba(72, 44, 144, 0.62);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  backdrop-filter: blur(18px) saturate(130%);
+  box-shadow:
+    inset 0 1px 0 rgba(236, 226, 255, 0.2),
+    0 24px 60px rgba(14, 3, 36, 0.36);
+}
+
+.song-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  width: 100%;
+  padding: 14px 16px 34px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 13px;
+  background: linear-gradient(180deg, rgba(116, 90, 198, 0.72), rgba(98, 72, 180, 0.66));
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.song-card-head,
+.song-card-body {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.song-card-title {
+  overflow: hidden;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.song-card-place {
+  flex: none;
+  font-size: 12.5px;
+  color: #E9E0FF;
+}
+
+.song-card-body {
+  align-items: flex-end;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.song-card-body > span:last-child {
+  min-width: 0;
+  text-align: right;
+}
+
+.song-card-key {
+  display: block;
+  margin-bottom: 1px;
+  font-size: 12px;
+  letter-spacing: 0;
+  color: #E9E0FF;
+}
+
+.song-card-artist {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.song-card-length {
+  flex: none;
+  align-self: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--music-accent);
+  color: var(--on-accent);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.song-card-ruler {
+  position: absolute;
+  inset: auto 0 0;
+  height: 22px;
+  background:
+    repeating-linear-gradient(90deg, rgba(247, 242, 255, 0.72) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(90deg, rgba(247, 242, 255, 0.42) 0 1px, transparent 1px 4px) 0 100% / 100% 58% no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--share) * 100%), rgba(0, 0, 0, 0.28) calc(var(--share) * 100%));
+  mask-image: linear-gradient(90deg, #000 calc(var(--share) * 100%), rgba(0, 0, 0, 0.28) calc(var(--share) * 100%));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .song-card:hover {
+    background-color: rgba(214, 200, 255, 0.14);
+  }
+}
+
+@container (max-width: 640px) {
+  html[data-theme="violet"] .hero-inner {
+    --hero-max: 44px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    grid-template-areas:
+      "cards"
+      "title"
+      "note"
+      "actions";
+    min-height: 0;
+    padding: 20px 0 26px;
+  }
+  html[data-theme="violet"] .hero-title {
+    margin-top: 26px;
+  }
+  html[data-theme="violet"] .hero-lead,
+  html[data-theme="violet"] .hero-name {
+    font-size: min(var(--hero-max), 10cqi);
+  }
+  html[data-theme="violet"] .hero-note {
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  html[data-theme="violet"] .song-card:nth-child(2) {
+    display: none;
+  }
+}
+
+/* ── Stillness on request ────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud,
+  html[data-theme="sky"] .record {
+    animation: none;
+  }
+  .record-disc,
+  .hero-cta,
+  .hero-cta svg,
+  .hero-link svg {
+    transition: none;
+  }
+}

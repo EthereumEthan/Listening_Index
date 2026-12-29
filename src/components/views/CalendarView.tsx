@@ -985,7 +985,7 @@ const YearBlock = React.memo<YearBlockProps>(
                 <span className="w-full h-[3px] bg-[#191917] block">
                   {barPct > 0 && (
                     <span
-                      className="block h-full bg-music-accent/70 group-hover/marg:bg-music-accent"
+                      className="block h-full bg-[var(--data-ink)] opacity-70 group-hover/marg:opacity-100"
                       style={{ width: `${barPct}%` }}
                     />
                   )}
@@ -1704,7 +1704,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                       onClick={() => updatePrefs({ calendarMetric: opt.id })}
                       className={`px-2 py-0.5 border-0 cursor-pointer motion-hover focus-ring ${
                         active
-                          ? "bg-[#181614] text-music-accent"
+                          ? "bg-[#26261F] text-[#EDEDE8]"
                           : "bg-transparent text-[#6A6A64] hover:text-[#EDEDE8]"
                       }`}
                     >
@@ -1735,7 +1735,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                         onClick={() => updatePrefs({ heatmapPalette: opt.id })}
                         className={`inline-flex items-center gap-1.5 px-2 py-0.5 border-0 cursor-pointer motion-hover focus-ring ${
                           active
-                            ? "bg-[#181614] text-music-accent"
+                            ? "bg-[#26261F] text-[#EDEDE8]"
                             : "bg-transparent text-[#6A6A64] hover:text-[#EDEDE8]"
                         }`}
                       >
@@ -1765,14 +1765,14 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 onClick={() => updatePrefs({ streakFreeze: !prefs.streakFreeze })}
                 className={`inline-flex items-center gap-1.5 px-2 py-0.5 border cursor-pointer motion-hover focus-ring ${
                   prefs.streakFreeze
-                    ? "border-music-accent/60 bg-[#181614] text-music-accent"
+                    ? "border-[#5A5A55] bg-[#181614] text-[#EDEDE8]"
                     : "border-[#1C1C1A] bg-[#080808] text-[#6A6A64] hover:text-[#EDEDE8]"
                 }`}
               >
                 <span
                   aria-hidden="true"
                   className={`inline-block w-1.5 h-1.5 rounded-full ${
-                    prefs.streakFreeze ? "bg-music-accent" : "bg-[#4A4A46]"
+                    prefs.streakFreeze ? "bg-[#EDEDE8]" : "bg-[#4A4A46]"
                   }`}
                 />
                 <span>Grace day (1/mo)</span>
@@ -1840,7 +1840,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                         </span>
                         <span className="block w-full h-[3px] bg-[#191917]">
                           <span
-                            className="block h-full bg-music-accent"
+                            className="block h-full bg-[var(--data-ink)]"
                             style={{ width: `${pct}%` }}
                           />
                         </span>

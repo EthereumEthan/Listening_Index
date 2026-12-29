@@ -418,6 +418,25 @@ export function formatRangeLabel(sel: RangeSelection): string {
 }
 
 /**
+ * The same label for narrow screens. This year's dates drop the year, and so
+ * does the running period while it straddles New Year.
+ */
+export function formatRangeLabelShort(sel: RangeSelection, todayKey: string): string {
+  const full = formatRangeLabel(sel);
+  if (sel.kind === "preset") return full;
+
+  const [fy, fm, fd] = sel.from.split("-").map(Number);
+  const [ty, tm, td] = sel.to.split("-").map(Number);
+  if (fy !== ty) {
+    if (daysBetween(sel.from, sel.to) >= 365) return full;
+    const span = `${SHORT_MONTHS[fm - 1]} ${fd} – ${SHORT_MONTHS[tm - 1]} ${td}`;
+    return sel.from <= todayKey && todayKey <= sel.to ? span : `${span}, ${ty}`;
+  }
+  // "2025" and "Nov 2025" are short already, and mean nothing without the year
+  return fy === Number(todayKey.slice(0, 4)) ? full.replace(/, \d{4}$/, "") : full;
+}
+
+/**
  * Converts a localized overview `logStartDate` ("DD MMM YYYY" or "YYYY-MM-DD")
  * into a calendar date key without shifting across timezones.
  */

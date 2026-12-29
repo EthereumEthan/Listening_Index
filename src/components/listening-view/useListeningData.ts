@@ -52,6 +52,8 @@ export function useListeningData({
   const [activeRange, setActiveRange] = useState<RangeSelection>(initialRange);
   const [displayedRange, setDisplayedRange] = useState<RangeSelection>(initialRange);
   const [isRangeLoading, setIsRangeLoading] = useState<boolean>(false);
+  // The range whose last request failed, so the page can say so instead of showing zeros
+  const [failedRangeKey, setFailedRangeKey] = useState<string | null>(null);
 
   // In-memory cache keyed by formatRangeParam so switching ranges has no flash
   const [overviewCache, setOverviewCacheState] = useState<Record<string, OverviewData>>(() => {
@@ -100,6 +102,7 @@ export function useListeningData({
   const displayedOverview: OverviewData | null =
     cachedDisplayedOverview ??
     (retainedOverview?.rangeKey === displayedRangeKey ? retainedOverview.data : null);
+  const overviewFailed = !displayedOverview && failedRangeKey === displayedRangeKey;
 
   useEffect(() => {
     if (cachedDisplayedOverview) {
@@ -238,6 +241,7 @@ export function useListeningData({
     ) {
       setDisplayedRange(rangeToFetch);
       setIsRangeLoading(false);
+      setFailedRangeKey(rangeParam);
     }
     return null;
   }, [setOverviewCache]);
@@ -454,6 +458,7 @@ export function useListeningData({
     displayedRange,
     setDisplayedRange,
     displayedOverview,
+    overviewFailed,
     isRangeLoading,
     selectRange,
     activeRangeRef,

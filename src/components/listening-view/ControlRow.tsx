@@ -5,6 +5,7 @@ import { ArrowUpRight, Copy, Pin, X } from "lucide-react";
 import { Mode } from "@/lib/types";
 import {
   formatRangeLabel,
+  formatRangeLabelShort,
   formatRangeParam,
   normalizeLegacyRange,
   parseRangeParam,
@@ -108,7 +109,7 @@ const PinnedRangeControls: React.FC<{
   };
 
   return (
-    <span className="inline-flex items-center gap-1.5 ml-2 align-middle">
+    <span className="inline-flex items-center gap-1.5 ml-2 shrink-0">
       <button
         type="button"
         onClick={togglePinCurrent}
@@ -178,9 +179,10 @@ const PinnedRangeControls: React.FC<{
           type="button"
           onClick={() => onSelectRange({ kind: "preset", key: "1w" })}
           title="Jump to latest 1 week"
-          className="focus-ring inline-flex items-center gap-0.5 text-[10px] text-[#6A6A64] hover:text-music-accent bg-transparent border-0 cursor-pointer p-0 motion-hover"
+          aria-label="Jump to latest week"
+          className="focus-ring hidden sm:inline-flex items-center gap-0.5 text-[10px] text-[#6A6A64] hover:text-music-accent bg-transparent border-0 cursor-pointer p-0 motion-hover"
         >
-          <span className="hidden sm:inline">Latest</span>
+          <span className="hidden lg:inline">Latest</span>
           <ArrowUpRight className="w-3.5 h-3.5" />
         </button>
       )}
@@ -405,29 +407,35 @@ export const ControlRow: React.FC<ControlRowProps> = ({
 
   if (mode === 0) {
     const isAllRange = range.kind === "preset" && range.key === "all";
+    const shown = normalizeLegacyRange(range, todayKey);
+    const fullLabel = isAllRange ? `Since ${compactDate(logStartDate)}` : formatRangeLabel(shown);
+    const shortLabel = isAllRange ? fullLabel : formatRangeLabelShort(shown, todayKey);
     const overviewLabel = (
-      <>
-        <span className="font-mono text-[12px] whitespace-nowrap text-[#5A5A55]">
-          {isAllRange
-            ? `Since ${compactDate(logStartDate)}`
-            : formatRangeLabel(normalizeLegacyRange(range, todayKey))}
-          {syncError && (
-            <span className="ml-2 text-[#FF6B6B]">
-              {syncError}
-            </span>
-          )}
+      <div className="flex items-center min-w-0">
+        <span
+          title={fullLabel}
+          className="font-mono text-[11px] sm:text-[12px] whitespace-nowrap truncate min-w-0 text-[#5A5A55]"
+        >
+          <span className="md:hidden">{shortLabel}</span>
+          <span className="hidden md:inline">{fullLabel}</span>
         </span>
+        {/* Takes only the room that is left: the header shows the same error in full */}
+        {syncError && (
+          <span className="font-mono text-[12px] ml-2 w-0 flex-1 truncate text-[#FF6B6B]">
+            {syncError}
+          </span>
+        )}
         <PinnedRangeControls
           range={range}
           todayKey={todayKey}
           onSelectRange={onSelectRange}
           onCopyDeepLink={onCopyDeepLink}
         />
-      </>
+      </div>
     );
 
     return (
-      <div className="my-3.5 sm:my-4 md:my-5 select-none">
+      <div className="control-row my-3.5 sm:my-4 md:my-5 select-none">
         <ZoomRuler
           range={range}
           onSelectRange={onSelectRange}
@@ -532,7 +540,7 @@ export const ControlRow: React.FC<ControlRowProps> = ({
 
   return (
     <div
-      className={`my-3.5 sm:my-4 md:my-5 select-none ${
+      className={`control-row my-3.5 sm:my-4 md:my-5 select-none ${
         showsRanges
           ? "flex flex-col gap-2 sm:flex-row sm:justify-between sm:items-center sm:h-[28px]"
           : "flex justify-between items-center h-[28px]"

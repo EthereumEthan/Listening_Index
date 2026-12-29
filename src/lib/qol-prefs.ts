@@ -74,6 +74,7 @@ export interface QolPrefs {
   chartStackMode: ChartStackMode;
   comparePreviousPeriod: boolean;
   overviewListLimit: 10 | 25 | 50;
+  showHeadline: boolean;
 }
 
 export const QOL_PREFS_STORAGE_KEY = "listening_index_qol_prefs_v1";
@@ -112,6 +113,7 @@ export const DEFAULT_QOL_PREFS: QolPrefs = {
   chartStackMode: "total",
   comparePreviousPeriod: false,
   overviewListLimit: 10,
+  showHeadline: true,
 };
 
 export function loadQolPrefs(): QolPrefs {

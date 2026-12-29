@@ -1,4 +1,4 @@
-import type { TrackSummary, MockListeningData, ActivityBucket, OverviewData } from "@/lib/types";
+import type { TrackSummary, MockListeningData, ActivityBucket, OverviewData, RangeKey } from "@/lib/types";
 import { CATALOG } from "./catalog";
 import {
   formatRangeParam,
@@ -15,81 +15,81 @@ import { buildActivityCadence, cadenceBucketKey } from "@/lib/cadence-buckets";
 // ---------------------------------------------------------------------------
 
 const TOP_TRACKS_1D: TrackSummary[] = [
-  { ...CATALOG.radiohead_weird_fishes, rank: "01", drift: "·", plays: 38 },
-  { ...CATALOG.frank_ocean_pink_white, rank: "02", drift: "+1", plays: 34 },
-  { ...CATALOG.kendrick_alright, rank: "03", drift: "-1", plays: 31 },
-  { ...CATALOG.phoebe_kyoto, rank: "04", drift: "+2", plays: 28 },
-  { ...CATALOG.fleetwood_dreams, rank: "05", drift: "-2", plays: 24 },
-  { ...CATALOG.daft_punk_get_lucky, rank: "06", drift: "NEW", plays: 22 },
-  { ...CATALOG.pink_floyd_time, rank: "07", drift: "·", plays: 19 },
-  { ...CATALOG.beatles_come_together, rank: "08", drift: "+1", plays: 17 },
-  { ...CATALOG.taylor_swift_cardigan, rank: "09", drift: "-1", plays: 15 },
-  { ...CATALOG.billie_eilish_bad_guy, rank: "10", drift: "NEW", plays: 13 },
+  { ...CATALOG.radiohead_weird_fishes, rank: "01", drift: "·", plays: 5 },
+  { ...CATALOG.frank_ocean_pink_white, rank: "02", drift: "+1", plays: 4 },
+  { ...CATALOG.kendrick_alright, rank: "03", drift: "-1", plays: 4 },
+  { ...CATALOG.phoebe_kyoto, rank: "04", drift: "+2", plays: 3 },
+  { ...CATALOG.fleetwood_dreams, rank: "05", drift: "-2", plays: 3 },
+  { ...CATALOG.daft_punk_get_lucky, rank: "06", drift: "NEW", plays: 2 },
+  { ...CATALOG.pink_floyd_time, rank: "07", drift: "·", plays: 2 },
+  { ...CATALOG.beatles_come_together, rank: "08", drift: "+1", plays: 2 },
+  { ...CATALOG.taylor_swift_cardigan, rank: "09", drift: "-1", plays: 1 },
+  { ...CATALOG.billie_eilish_bad_guy, rank: "10", drift: "NEW", plays: 1 },
 ];
 
 const TOP_TRACKS_1W: TrackSummary[] = [
-  { ...CATALOG.radiohead_weird_fishes, rank: "01", drift: "·", plays: 64 },
-  { ...CATALOG.kendrick_alright, rank: "02", drift: "+1", plays: 58 },
-  { ...CATALOG.frank_ocean_pink_white, rank: "03", drift: "-1", plays: 52 },
-  { ...CATALOG.pink_floyd_time, rank: "04", drift: "+2", plays: 46 },
-  { ...CATALOG.fleetwood_dreams, rank: "05", drift: "·", plays: 43 },
-  { ...CATALOG.phoebe_kyoto, rank: "06", drift: "-2", plays: 39 },
-  { ...CATALOG.daft_punk_get_lucky, rank: "07", drift: "+1", plays: 35 },
-  { ...CATALOG.beatles_come_together, rank: "08", drift: "-1", plays: 32 },
-  { ...CATALOG.arctic_monkeys_do_i_wanna_know, rank: "09", drift: "NEW", plays: 28 },
-  { ...CATALOG.beach_house_space_song, rank: "10", drift: "NEW", plays: 25 },
+  { ...CATALOG.radiohead_weird_fishes, rank: "01", drift: "·", plays: 18 },
+  { ...CATALOG.kendrick_alright, rank: "02", drift: "+1", plays: 15 },
+  { ...CATALOG.frank_ocean_pink_white, rank: "03", drift: "-1", plays: 14 },
+  { ...CATALOG.pink_floyd_time, rank: "04", drift: "+2", plays: 12 },
+  { ...CATALOG.fleetwood_dreams, rank: "05", drift: "·", plays: 11 },
+  { ...CATALOG.phoebe_kyoto, rank: "06", drift: "-2", plays: 10 },
+  { ...CATALOG.daft_punk_get_lucky, rank: "07", drift: "+1", plays: 9 },
+  { ...CATALOG.beatles_come_together, rank: "08", drift: "-1", plays: 8 },
+  { ...CATALOG.arctic_monkeys_do_i_wanna_know, rank: "09", drift: "NEW", plays: 7 },
+  { ...CATALOG.beach_house_space_song, rank: "10", drift: "NEW", plays: 6 },
 ];
 
 const TOP_TRACKS_1M: TrackSummary[] = [
-  { ...CATALOG.frank_ocean_pink_white, rank: "01", drift: "+2", plays: 184 },
-  { ...CATALOG.radiohead_weird_fishes, rank: "02", drift: "-1", plays: 172 },
-  { ...CATALOG.kendrick_alright, rank: "03", drift: "-1", plays: 156 },
-  { ...CATALOG.pink_floyd_time, rank: "04", drift: "·", plays: 142 },
-  { ...CATALOG.phoebe_kyoto, rank: "05", drift: "+1", plays: 128 },
-  { ...CATALOG.tame_impala_less_i_know, rank: "06", drift: "+2", plays: 114 },
-  { ...CATALOG.fleetwood_dreams, rank: "07", drift: "-2", plays: 106 },
-  { ...CATALOG.daft_punk_get_lucky, rank: "08", drift: "·", plays: 98 },
-  { ...CATALOG.beatles_come_together, rank: "09", drift: "-1", plays: 89 },
-  { ...CATALOG.nirvana_teen_spirit, rank: "10", drift: "NEW", plays: 82 },
+  { ...CATALOG.frank_ocean_pink_white, rank: "01", drift: "+2", plays: 64 },
+  { ...CATALOG.radiohead_weird_fishes, rank: "02", drift: "-1", plays: 61 },
+  { ...CATALOG.kendrick_alright, rank: "03", drift: "-1", plays: 55 },
+  { ...CATALOG.pink_floyd_time, rank: "04", drift: "·", plays: 50 },
+  { ...CATALOG.phoebe_kyoto, rank: "05", drift: "+1", plays: 45 },
+  { ...CATALOG.tame_impala_less_i_know, rank: "06", drift: "+2", plays: 41 },
+  { ...CATALOG.fleetwood_dreams, rank: "07", drift: "-2", plays: 38 },
+  { ...CATALOG.daft_punk_get_lucky, rank: "08", drift: "·", plays: 35 },
+  { ...CATALOG.beatles_come_together, rank: "09", drift: "-1", plays: 32 },
+  { ...CATALOG.nirvana_teen_spirit, rank: "10", drift: "NEW", plays: 29 },
 ];
 
 const TOP_TRACKS_6M: TrackSummary[] = [
-  { ...CATALOG.radiohead_weird_fishes, rank: "01", drift: "·", plays: 890 },
-  { ...CATALOG.frank_ocean_pink_white, rank: "02", drift: "+1", plays: 840 },
-  { ...CATALOG.kendrick_alright, rank: "03", drift: "-1", plays: 760 },
-  { ...CATALOG.pink_floyd_time, rank: "04", drift: "+1", plays: 690 },
-  { ...CATALOG.tame_impala_less_i_know, rank: "05", drift: "+2", plays: 620 },
-  { ...CATALOG.beatles_come_together, rank: "06", drift: "-2", plays: 580 },
-  { ...CATALOG.fleetwood_dreams, rank: "07", drift: "-1", plays: 540 },
-  { ...CATALOG.daft_punk_get_lucky, rank: "08", drift: "·", plays: 490 },
-  { ...CATALOG.nirvana_teen_spirit, rank: "09", drift: "+1", plays: 450 },
-  { ...CATALOG.david_bowie_heroes, rank: "10", drift: "NEW", plays: 410 },
+  { ...CATALOG.radiohead_weird_fishes, rank: "01", drift: "·", plays: 402 },
+  { ...CATALOG.frank_ocean_pink_white, rank: "02", drift: "+1", plays: 380 },
+  { ...CATALOG.kendrick_alright, rank: "03", drift: "-1", plays: 344 },
+  { ...CATALOG.pink_floyd_time, rank: "04", drift: "+1", plays: 312 },
+  { ...CATALOG.tame_impala_less_i_know, rank: "05", drift: "+2", plays: 281 },
+  { ...CATALOG.beatles_come_together, rank: "06", drift: "-2", plays: 262 },
+  { ...CATALOG.fleetwood_dreams, rank: "07", drift: "-1", plays: 244 },
+  { ...CATALOG.daft_punk_get_lucky, rank: "08", drift: "·", plays: 222 },
+  { ...CATALOG.nirvana_teen_spirit, rank: "09", drift: "+1", plays: 204 },
+  { ...CATALOG.david_bowie_heroes, rank: "10", drift: "NEW", plays: 186 },
 ];
 
 const TOP_TRACKS_1Y: TrackSummary[] = [
-  { ...CATALOG.radiohead_weird_fishes, rank: "01", drift: "·", plays: 1940 },
-  { ...CATALOG.frank_ocean_pink_white, rank: "02", drift: "·", plays: 1820 },
-  { ...CATALOG.pink_floyd_time, rank: "03", drift: "+1", plays: 1650 },
-  { ...CATALOG.kendrick_alright, rank: "04", drift: "-1", plays: 1580 },
-  { ...CATALOG.beatles_come_together, rank: "05", drift: "+2", plays: 1420 },
-  { ...CATALOG.tame_impala_less_i_know, rank: "06", drift: "-1", plays: 1310 },
-  { ...CATALOG.fleetwood_dreams, rank: "07", drift: "-1", plays: 1220 },
-  { ...CATALOG.daft_punk_get_lucky, rank: "08", drift: "·", plays: 1140 },
-  { ...CATALOG.nirvana_teen_spirit, rank: "09", drift: "+1", plays: 980 },
-  { ...CATALOG.michael_jackson_billie_jean, rank: "10", drift: "NEW", plays: 890 },
+  { ...CATALOG.radiohead_weird_fishes, rank: "01", drift: "·", plays: 1120 },
+  { ...CATALOG.frank_ocean_pink_white, rank: "02", drift: "·", plays: 1050 },
+  { ...CATALOG.pink_floyd_time, rank: "03", drift: "+1", plays: 952 },
+  { ...CATALOG.kendrick_alright, rank: "04", drift: "-1", plays: 912 },
+  { ...CATALOG.beatles_come_together, rank: "05", drift: "+2", plays: 820 },
+  { ...CATALOG.tame_impala_less_i_know, rank: "06", drift: "-1", plays: 756 },
+  { ...CATALOG.fleetwood_dreams, rank: "07", drift: "-1", plays: 704 },
+  { ...CATALOG.daft_punk_get_lucky, rank: "08", drift: "·", plays: 658 },
+  { ...CATALOG.nirvana_teen_spirit, rank: "09", drift: "+1", plays: 566 },
+  { ...CATALOG.michael_jackson_billie_jean, rank: "10", drift: "NEW", plays: 514 },
 ];
 
 const TOP_TRACKS_ALL: TrackSummary[] = [
-  { ...CATALOG.radiohead_weird_fishes, rank: "01", drift: "·", plays: 4120 },
-  { ...CATALOG.frank_ocean_pink_white, rank: "02", drift: "·", plays: 3890 },
-  { ...CATALOG.pink_floyd_time, rank: "03", drift: "·", plays: 3410 },
-  { ...CATALOG.kendrick_alright, rank: "04", drift: "+1", plays: 3120 },
-  { ...CATALOG.beatles_come_together, rank: "05", drift: "-1", plays: 2940 },
-  { ...CATALOG.fleetwood_dreams, rank: "06", drift: "+1", plays: 2680 },
-  { ...CATALOG.tame_impala_less_i_know, rank: "07", drift: "-1", plays: 2450 },
-  { ...CATALOG.daft_punk_get_lucky, rank: "08", drift: "·", plays: 2210 },
-  { ...CATALOG.led_zeppelin_stairway, rank: "09", drift: "+2", plays: 1980 },
-  { ...CATALOG.queen_bohemian_rhapsody, rank: "10", drift: "NEW", plays: 1840 },
+  { ...CATALOG.radiohead_weird_fishes, rank: "01", drift: "·", plays: 2180 },
+  { ...CATALOG.frank_ocean_pink_white, rank: "02", drift: "·", plays: 2060 },
+  { ...CATALOG.pink_floyd_time, rank: "03", drift: "·", plays: 1805 },
+  { ...CATALOG.kendrick_alright, rank: "04", drift: "+1", plays: 1650 },
+  { ...CATALOG.beatles_come_together, rank: "05", drift: "-1", plays: 1556 },
+  { ...CATALOG.fleetwood_dreams, rank: "06", drift: "+1", plays: 1418 },
+  { ...CATALOG.tame_impala_less_i_know, rank: "07", drift: "-1", plays: 1297 },
+  { ...CATALOG.daft_punk_get_lucky, rank: "08", drift: "·", plays: 1170 },
+  { ...CATALOG.led_zeppelin_stairway, rank: "09", drift: "+2", plays: 1048 },
+  { ...CATALOG.queen_bohemian_rhapsody, rank: "10", drift: "NEW", plays: 974 },
 ];
 
 // ---------------------------------------------------------------------------
@@ -295,12 +295,12 @@ export const MOCK_DATA: MockListeningData = {
       granularity: "month",
       logStartDate: "09 SEP 2025",
       rawMetrics: {
-        totalMs: 6912000000,
+        totalMs: 4861800000,
         trackCount: 4250,
         artistCount: 740,
         elapsedDays: 365,
       },
-      metrics: ["115,200", "4,250", "740", "3.7h"],
+      metrics: ["81,030", "4,250", "740", "3.7h"],
       topTracks: TOP_TRACKS_1Y,
       topArtists: [
         { rank: "01", name: "Radiohead", id: "4Z8W4fKeB5YxbusRsdQVPb", count: 3520 },
@@ -4346,6 +4346,21 @@ function hashBucketKey(key: string): number {
   return Math.abs(hash % 40);
 }
 
+/** The longest period, in days, each sample set can stand in for. */
+const SAMPLE_REACH: ReadonlyArray<readonly [RangeKey, number]> = [
+  ["1d", 2],
+  ["1w", 10],
+  ["1m", 62],
+  ["6m", 240],
+  ["1y", 500],
+];
+
+/** The sample set of about the right length, so one week never shows years of plays. */
+function sampleKeyFor(window: { from: string; to: string }): RangeKey {
+  const days = (Date.parse(window.to) - Date.parse(window.from)) / 86_400_000;
+  return SAMPLE_REACH.find(([, reach]) => days <= reach)?.[0] ?? "all";
+}
+
 export function getMockOverview(
   sel: RangeSelection,
   tz: string,
@@ -4392,13 +4407,14 @@ export function getMockOverview(
   });
 
   const allStatic = MOCK_DATA.overview.all;
+  const sample = MOCK_DATA.overview[sampleKeyFor(window)];
   return {
     logStartDate: allStatic.logStartDate,
-    rawMetrics: { ...allStatic.rawMetrics },
-    metrics: [...allStatic.metrics],
-    topTracks: [...allStatic.topTracks],
-    topArtists: [...allStatic.topArtists],
-    topAlbums: [...allStatic.topAlbums],
+    rawMetrics: { ...sample.rawMetrics },
+    metrics: [...sample.metrics],
+    topTracks: [...sample.topTracks],
+    topArtists: [...sample.topArtists],
+    topAlbums: [...sample.topAlbums],
     lastSyncedAt: allStatic.lastSyncedAt,
     range: formatRangeParam(sel),
     granularity,

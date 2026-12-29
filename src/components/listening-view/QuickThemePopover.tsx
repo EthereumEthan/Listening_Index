@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Palette } from "lucide-react";
 import { THEMES, THEME_IDS, normalizeThemeId, type ThemeId } from "@/lib/themes";
+import { ThemeSwatch } from "@/components/ThemeSwatch";
 import { useConfig } from "@/context/ConfigContext";
 import { applyAccentColorToDom, normalizeHex } from "@/lib/color-utils";
 import { applyThemeToDom } from "@/lib/config-utils";
@@ -82,11 +83,7 @@ export const QuickThemePopover: React.FC<QuickThemePopoverProps> = ({
                 }`}
               >
                 <span className="truncate">{def.name}</span>
-                <span
-                  aria-hidden="true"
-                  className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/15"
-                  style={{ backgroundColor: def.defaultAccent }}
-                />
+                <ThemeSwatch theme={def} />
               </button>
             );
           })}

@@ -404,7 +404,7 @@ export const SessionView: React.FC<SessionViewProps> = ({
                   onClick={() => updatePrefs({ sessionGapMinutes: gap })}
                   className={`px-2 py-0.5 cursor-pointer motion-hover focus-ring tabular-nums border-0 ${
                     active
-                      ? "bg-[#181614] text-music-accent"
+                      ? "bg-[#26261F] text-[#EDEDE8]"
                       : "bg-transparent text-[#6A6A64] hover:text-[#EDEDE8]"
                   }`}
                 >
@@ -541,7 +541,7 @@ export const SessionView: React.FC<SessionViewProps> = ({
                   aria-label={isBookmarked ? "Remove session bookmark" : "Bookmark session"}
                   className={`inline-flex items-center gap-1 px-1.5 py-0.5 border font-mono text-[11px] cursor-pointer motion-hover focus-ring ${
                     isBookmarked
-                      ? "border-music-accent/60 bg-[#181614] text-music-accent"
+                      ? "border-[#5A5A55] bg-[#181614] text-[#EDEDE8]"
                       : "border-[#1C1C1A] bg-transparent text-[#6A6A64] hover:text-[#EDEDE8]"
                   }`}
                 >
@@ -770,7 +770,7 @@ export const SessionView: React.FC<SessionViewProps> = ({
         </div>
 
         {/* Right Column: Analysis + Previous Sessions + Histogram */}
-        <div className="flex flex-col gap-4 md:gap-0 md:justify-between h-full min-w-0">
+        <div className="flex flex-col gap-4 md:gap-3 md:justify-between h-full min-w-0">
           {/* Analysis Panel (#40 avg session length sparkline) */}
           <SessionAnalysisPanel
             analysis={analysis}
@@ -801,7 +801,7 @@ export const SessionView: React.FC<SessionViewProps> = ({
                       onClick={() => setTimeFilter(chip.id)}
                       className={`px-1.5 py-0.5 border font-mono text-[10px] cursor-pointer motion-hover focus-ring ${
                         active
-                          ? "border-music-accent/60 bg-[#181614] text-music-accent"
+                          ? "border-[#5A5A55] bg-[#181614] text-[#EDEDE8]"
                           : "border-[#1C1C1A] bg-[#0B0B0A] text-[#6A6A64] hover:text-[#EDEDE8]"
                       }`}
                     >
@@ -820,7 +820,7 @@ export const SessionView: React.FC<SessionViewProps> = ({
                       onClick={() => setMinLengthFilter(chip.id)}
                       className={`px-1.5 py-0.5 border font-mono text-[10px] cursor-pointer motion-hover focus-ring ${
                         active
-                          ? "border-music-accent/60 bg-[#181614] text-music-accent"
+                          ? "border-[#5A5A55] bg-[#181614] text-[#EDEDE8]"
                           : "border-[#1C1C1A] bg-[#0B0B0A] text-[#6A6A64] hover:text-[#EDEDE8]"
                       }`}
                     >
@@ -833,7 +833,7 @@ export const SessionView: React.FC<SessionViewProps> = ({
                   onClick={() => setSavedOnly((prev) => !prev)}
                   className={`px-1.5 py-0.5 border font-mono text-[10px] cursor-pointer motion-hover focus-ring ${
                     savedOnly
-                      ? "border-music-accent/60 bg-[#181614] text-music-accent"
+                      ? "border-[#5A5A55] bg-[#181614] text-[#EDEDE8]"
                       : "border-[#1C1C1A] bg-[#0B0B0A] text-[#6A6A64] hover:text-[#EDEDE8]"
                   }`}
                 >

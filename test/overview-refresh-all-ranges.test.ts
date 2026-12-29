@@ -399,6 +399,30 @@ test('pending uncached range preserves displayed window across sync prune and ig
     ({ data, sync } = render('America/Chicago'));
     assert.equal(data.isRangeLoading, false, 'post-timezone fetch must clear isRangeLoading');
     assert.equal(data.overviewCache[fmt(win1)]?.metrics[0], 'fresh-chi-win1');
+
+    // 8. A failed request is reported for its own range only, and a successful retry clears it
+    const win2: RangeSelection = { kind: 'window', from: '2025-10-01', to: '2025-10-31' };
+    data.selectRange(win2);
+    ({ data, sync } = render('America/Chicago'));
+    assert.equal(data.overviewFailed, false, 'a pending request has not failed');
+    pendingFetches[pendingFetches.length - 1].resolve(new Response('busy', { status: 503 }));
+    await flush();
+    ({ data, sync } = render('America/Chicago'));
+    assert.equal(fmt(data.displayedRange), fmt(win2));
+    assert.equal(data.isRangeLoading, false);
+    assert.equal(data.overviewFailed, true, 'a failed load must not look like a period without plays');
+
+    data.selectRange(win1);
+    ({ data, sync } = render('America/Chicago'));
+    assert.equal(data.overviewFailed, false, 'a range that did load must not carry the failure');
+
+    data.selectRange(win2);
+    ({ data, sync } = render('America/Chicago'));
+    pendingFetches[pendingFetches.length - 1].resolve(Response.json(makeOverview(fmt(win2), 'retried')));
+    await flush();
+    ({ data, sync } = render('America/Chicago'));
+    assert.equal(data.overviewFailed, false, 'a successful retry must clear the failure');
+    assert.equal(data.displayedOverview?.metrics[0], 'retried');
   } finally {
     for (const c of effectCleanups) {
       if (typeof c === 'function') c();

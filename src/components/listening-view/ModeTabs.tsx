@@ -133,7 +133,7 @@ export const ModeTabs: React.FC<ModeTabsProps> = ({
       aria-label="Listening index view modes"
       className="mode-tabs-nav flex flex-wrap items-center justify-between gap-y-2 sm:flex-nowrap mt-4 md:mt-5 border-b border-[#1C1C1A] select-none"
     >
-      <div ref={railRef} className="mode-tabs-rail relative flex gap-3.5 sm:gap-6 mr-3 sm:mr-4">
+      <div ref={railRef} className="mode-tabs-rail relative flex gap-3.5 max-[379px]:gap-2.5 sm:gap-6 mr-3 sm:mr-4">
         <span
           aria-hidden="true"
           className="mode-tab-indicator"

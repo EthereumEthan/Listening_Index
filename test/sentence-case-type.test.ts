@@ -21,12 +21,21 @@ function sourceFiles(dir: string): string[] {
 
 const uiFiles = [...sourceFiles("src/components"), ...sourceFiles("src/app"), ...sourceFiles("src/lib")];
 
-test("layout loads IBM Plex Mono and Spline Sans Mono only", () => {
-  const layout = read("src/app/layout.tsx");
-  assert.match(layout, /IBM_Plex_Mono/);
-  assert.match(layout, /weight:\s*\[[^\]]*"500"/);
-  assert.match(layout, /Spline_Sans_Mono/);
-  assert.doesNotMatch(layout, /Martian_Mono|Space_Grotesk|JetBrains_Mono/);
+test("only the default theme's fonts, IBM Plex Mono and Spline Sans Mono, load up front", () => {
+  const fonts = read("src/app/fonts.ts");
+  const loaders = [...fonts.matchAll(/= (\w+)\(\{([^}]*)\}\)/g)].map(([, name, options]) => ({ name, options }));
+  assert.ok(loaders.length >= 2);
+  assert.deepEqual(
+    loaders.filter((font) => !/preload: false/.test(font.options)).map((font) => font.name),
+    ["IBM_Plex_Mono", "Spline_Sans_Mono"],
+  );
+  assert.match(loaders[0].options, /weight:\s*\[[^\]]*"500"/);
+  assert.doesNotMatch(fonts, /Martian_Mono|Space_Grotesk|JetBrains_Mono/);
+});
+
+test("fonts are served from this site, never fetched from Google by the visitor", () => {
+  const offenders = uiFiles.filter((file) => /fonts\.(googleapis|gstatic)\.com/.test(read(file)));
+  assert.deepEqual(offenders, []);
 });
 
 test("display text does not use font-stretch (IBM Plex Mono has no width axis)", () => {
@@ -42,10 +51,15 @@ test("theme maps display to IBM Plex Mono and sans/mono to Spline with a CJK fal
   assert.match(css, /--font-mono:\s*var\(--font-spline-sans-mono\)[^;]*PingFang SC/);
 });
 
+// Open sky sets the artist's name like a scoreboard. It is the one exception:
+// labels stay in sentence case everywhere.
+const SCOREBOARD = /html\[data-theme="sky"\] \.hero-name \{[^}]*\}/;
+
 test("no source file uses uppercase, wide tracking or bracketed labels", () => {
   const offenders: string[] = [];
   for (const file of uiFiles) {
-    read(file).split("\n").forEach((line, i) => {
+    const source = read(file).replace(SCOREBOARD, (rule) => rule.replace("text-transform: uppercase;", ""));
+    source.split("\n").forEach((line, i) => {
       if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
       const where = `${file}:${i + 1}`;
       if (/\buppercase\b/.test(line)) offenders.push(`${where} uppercase`);

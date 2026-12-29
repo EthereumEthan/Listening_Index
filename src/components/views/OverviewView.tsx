@@ -85,7 +85,7 @@ function useSafeOverviewState() {
 }
 
 function deltaBadgeClass(direction: PeriodDelta["direction"]): string {
-  if (direction === "up") return "border-music-accent/50 text-music-accent bg-[#111110]";
+  if (direction === "up") return "border-[#26261F] text-[#EDEDE8] bg-[#111110]";
   if (direction === "down") return "border-[#2A2622] text-[#A89A8E] bg-[#0E0D0C]";
   return "border-[#1C1C1A] text-[#6A6A64] bg-[#0A0A09]";
 }
@@ -281,7 +281,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 onClick={() => updatePrefs({ comparePreviousPeriod: !comparePrevious })}
                 className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[var(--theme-radius)] border font-mono text-[10.5px] cursor-pointer motion-hover select-none ${
                   comparePrevious
-                    ? "border-music-accent/60 text-music-accent bg-[#111110]"
+                    ? "border-[#5A5A55] text-[#EDEDE8] bg-[#111110]"
                     : "border-[#1C1C1A] text-[#6A6A64] hover:text-[#EDEDE8] bg-[#0A0A09]"
                 }`}
                 title="Compare recent half of the active range against the earlier half"
@@ -289,7 +289,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <span
                   aria-hidden="true"
                   className={`w-2.5 border-t border-dashed ${
-                    comparePrevious ? "border-music-accent" : "border-[#5A5A55]"
+                    comparePrevious ? "border-current" : "border-[#5A5A55]"
                   }`}
                 />
                 Compare prev
@@ -338,7 +338,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 aria-label={`Unique tracks ${uniqueSharePct}%, repeat plays ${repeatSharePct}%`}
               >
                 <div
-                  className="h-full bg-music-accent"
+                  className="h-full bg-[#EDEDE8]"
                   style={{ flexGrow: Math.max(1, uniqueSharePct) }}
                 />
                 <div
@@ -376,7 +376,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       onClick={() => updatePrefs({ overviewListLimit: limit })}
                       className={`px-1.5 py-0.5 font-mono text-[10px] leading-tight rounded-[var(--theme-radius)] cursor-pointer motion-hover tabular-nums ${
                         active
-                          ? "bg-[#1C1C1A] text-music-accent"
+                          ? "bg-[#1C1C1A] text-[#EDEDE8]"
                           : "text-[#6A6A64] hover:text-[#EDEDE8]"
                       }`}
                     >
@@ -404,7 +404,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     aria-pressed={active}
                     onClick={() => toggleTrackSort(key)}
                     className={`cursor-pointer motion-hover hover:text-[#EDEDE8] ${
-                      active ? "text-music-accent" : "text-[#5A5A55]"
+                      active ? "text-[#EDEDE8]" : "text-[#5A5A55]"
                     }`}
                   >
                     {label}
@@ -543,7 +543,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </div>
 
         {/* Right Column: Artist Index, Album Index, Activity Tracker (1fr) */}
-        <div className="flex flex-col gap-4 md:gap-0 md:justify-between h-full min-w-0">
+        <div className="flex flex-col gap-4 md:gap-3 md:justify-between h-full min-w-0">
           {/* Artist index (top 5) */}
           <div data-cipher-section>
             <div className="flex justify-between items-baseline mb-2 select-none">
@@ -555,7 +555,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   type="button"
                   aria-pressed={artistSort === "title"}
                   onClick={() => toggleArtistSort("title")}
-                  className={`cursor-pointer motion-hover hover:text-[#EDEDE8] ${artistSort === "title" ? "text-music-accent" : "text-[#5A5A55]"}`}
+                  className={`cursor-pointer motion-hover hover:text-[#EDEDE8] ${artistSort === "title" ? "text-[#EDEDE8]" : "text-[#5A5A55]"}`}
                 >
                   Name{artistSort === "title" ? (artistSortDir === "desc" ? " ↓" : " ↑") : ""}
                 </button>
@@ -563,7 +563,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   type="button"
                   aria-pressed={artistSort === "plays"}
                   onClick={() => toggleArtistSort("plays")}
-                  className={`cursor-pointer motion-hover hover:text-[#EDEDE8] ${artistSort === "plays" ? "text-music-accent" : "text-[#5A5A55]"}`}
+                  className={`cursor-pointer motion-hover hover:text-[#EDEDE8] ${artistSort === "plays" ? "text-[#EDEDE8]" : "text-[#5A5A55]"}`}
                 >
                   Plays{artistSort === "plays" ? (artistSortDir === "desc" ? " ↓" : " ↑") : ""}
                 </button>
@@ -643,7 +643,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   type="button"
                   aria-pressed={albumSort === "title"}
                   onClick={() => toggleAlbumSort("title")}
-                  className={`cursor-pointer motion-hover hover:text-[#EDEDE8] ${albumSort === "title" ? "text-music-accent" : "text-[#5A5A55]"}`}
+                  className={`cursor-pointer motion-hover hover:text-[#EDEDE8] ${albumSort === "title" ? "text-[#EDEDE8]" : "text-[#5A5A55]"}`}
                 >
                   Title{albumSort === "title" ? (albumSortDir === "desc" ? " ↓" : " ↑") : ""}
                 </button>
@@ -651,7 +651,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   type="button"
                   aria-pressed={albumSort === "plays"}
                   onClick={() => toggleAlbumSort("plays")}
-                  className={`cursor-pointer motion-hover hover:text-[#EDEDE8] ${albumSort === "plays" ? "text-music-accent" : "text-[#5A5A55]"}`}
+                  className={`cursor-pointer motion-hover hover:text-[#EDEDE8] ${albumSort === "plays" ? "text-[#EDEDE8]" : "text-[#5A5A55]"}`}
                 >
                   Plays{albumSort === "plays" ? (albumSortDir === "desc" ? " ↓" : " ↑") : ""}
                 </button>

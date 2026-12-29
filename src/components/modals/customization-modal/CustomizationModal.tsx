@@ -363,6 +363,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = () => {
           cafe: clampRange(sc.cafe, 0, 100, prefs.soundscape.cafe),
         };
       }
+      if (typeof rawPrefs.showHeadline === "boolean") patch.showHeadline = rawPrefs.showHeadline;
       if (typeof rawPrefs.oledMode === "boolean") patch.oledMode = rawPrefs.oledMode;
       if (
         rawPrefs.fontPairing === "mono-editorial" ||
@@ -913,6 +914,38 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = () => {
                   <span className="font-mono text-[11px] text-[#8A8A82]">
                     Display &amp; privacy
                   </span>
+                </div>
+
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <span className="block font-mono text-[11px] text-[#EDEDE8]">
+                      Big headline
+                    </span>
+                    <span className="block font-mono text-[10px] text-[#6A6A64]">
+                      Opens Overview with your period in one large line
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={prefs.showHeadline}
+                    aria-label="Toggle big headline"
+                    onClick={() => updatePrefs({ showHeadline: !prefs.showHeadline })}
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center border cursor-pointer motion-hover focus-ring ${
+                      prefs.showHeadline
+                        ? "bg-music-accent/25 border-music-accent"
+                        : "bg-[#141413] border-[#26261F]"
+                    }`}
+                    style={{ borderRadius: "9999px" }}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 rounded-full transition-transform duration-150 ${
+                        prefs.showHeadline
+                          ? "translate-x-[18px] bg-music-accent"
+                          : "translate-x-[3px] bg-[#6A6A64]"
+                      }`}
+                    />
+                  </button>
                 </div>
 
                 <div className="flex items-center justify-between gap-3">

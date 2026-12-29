@@ -206,7 +206,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
         >
           {/* Thin precision indicator needle matching hardware tuner aesthetic */}
           <div
-            className="absolute -top-1 -bottom-1 w-[2px] -translate-x-1/2 bg-[#EDEDE8] shadow-[0_0_0_1px_#080808,0_1px_3px_rgba(0,0,0,0.9)] pointer-events-none"
+            className="absolute -top-1 -bottom-1 w-[2px] -translate-x-1/2 bg-white shadow-[0_0_0_1px_#080808,0_1px_3px_rgba(0,0,0,0.9)] pointer-events-none"
             style={{
               left: `${(hsv.h / 360) * 100}%`,
             }}

@@ -845,7 +845,7 @@ export const HeaderRadioPlayer: React.FC = () => {
     : "";
 
   return (
-    <div ref={containerRef} className="relative flex items-center shrink-0">
+    <div ref={containerRef} className="sm:relative flex items-center shrink-0">
       <audio
         ref={audioRef}
         preload="none"
@@ -924,7 +924,7 @@ export const HeaderRadioPlayer: React.FC = () => {
           ) : (
             <Radio
               className={`w-3.5 h-3.5 shrink-0 ${
-                audioStatus === "error" ? "text-[#FF6B6B]" : "text-music-accent"
+                audioStatus === "error" ? "text-[#FF6B6B]" : "text-[var(--text-muted)]"
               }`}
             />
           )}
@@ -959,7 +959,7 @@ export const HeaderRadioPlayer: React.FC = () => {
         <div
           role="region"
           aria-label="Theme-matched live radio"
-          className="header-radio-popover absolute right-0 sm:left-1/2 sm:-translate-x-1/2 sm:right-auto top-[calc(100%+8px)] z-50 w-[290px] sm:w-[332px] border border-[var(--border-strong)] bg-[var(--surface)] shadow-xl overflow-hidden"
+          className="header-radio-popover absolute inset-x-0 top-full sm:left-1/2 sm:-translate-x-1/2 sm:right-auto sm:top-[calc(100%+8px)] z-50 sm:w-[332px] border border-[var(--border-strong)] bg-[var(--surface)] shadow-xl overflow-hidden"
           style={{
             borderRadius: "var(--theme-radius)",
             backdropFilter: "blur(14px) saturate(140%)",

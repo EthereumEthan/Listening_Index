@@ -19,6 +19,24 @@ export const THEME_RADIO_PRESETS: Record<ThemeId, ThemeRadioPreset> = {
     primaryTag: "synthwave",
     fallbackTags: ["electronic", "ambient"],
   },
+  cherry: {
+    label: "Cherry after dark",
+    subtitle: "Late-night hip-hop & neo-soul",
+    primaryTag: "hiphop",
+    fallbackTags: ["rnb", "soul"],
+  },
+  sky: {
+    label: "Open sky",
+    subtitle: "Bright indie & feel-good pop",
+    primaryTag: "indie",
+    fallbackTags: ["pop", "alternative"],
+  },
+  violet: {
+    label: "Violet beam",
+    subtitle: "Slow electronics & soft chill",
+    primaryTag: "chillout",
+    fallbackTags: ["electronic", "ambient"],
+  },
   paper: {
     label: "Liner-note jazz",
     subtitle: "Warm acoustic jazz & cafe tones",

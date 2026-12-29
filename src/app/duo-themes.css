@@ -1,0 +1,361 @@
+/* =========================================================================
+   Two-tone themes: Midnight cherry, Open sky, Violet beam
+
+   Two colours build the atmosphere, one accent asks for a closer look. The
+   accent is kept for the main button, the open tab, the current mark on the
+   ruler and the peak of a chart. Everything else stays in the mood colours.
+
+   Text tokens down to --text-faint clear 4.5:1 on the page and its surfaces;
+   test/theme-colors.test.ts checks them.
+   ========================================================================= */
+
+html[data-theme="cherry"] {
+  --background: #36020F;
+  --foreground: #FFEFEF;
+  --surface: #440518;
+  --surface-alt: #4C071D;
+  --surface-hover: #4A061B;
+  --surface-inset: #540921;
+  --surface-skeleton: #651230;
+  --border: rgba(255, 239, 239, 0.18);
+  --border-subtle: rgba(255, 239, 239, 0.11);
+  --border-strong: rgba(255, 239, 239, 0.3);
+  --border-hover: rgba(255, 239, 239, 0.54);
+  --text-secondary: #F2CBD1;
+  --text-muted: #E9BDC6;
+  --text-subtle: #E2B0BB;
+  --text-faint: #DDA7B3;
+  --text-dim: #C2849A;
+  --text-ghost: #6E2A40;
+  --overlay-bg: rgba(34, 1, 9, 0.88);
+  --theme-radius: 6px;
+  --font-display: var(--font-figtree), -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-sans: var(--font-figtree), -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-mono: var(--font-figtree), -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --ruler-major: #F2CBD1;
+  --ruler-medium: #B9788A;
+  --ruler-minor: #7C3B50;
+  --ruler-baseline: rgba(255, 239, 239, 0.3);
+  --ruler-label: #DDA5B0;
+  --data-ink: #FFC4CF;
+  --cal-empty: #470A1E;
+  --cal-in-range: #7A2A44;
+  --slider-track: #6E2A40;
+  --taste-tone-a: #5E1530;
+  --taste-tone-b: #8E3E57;
+  --motion-hover: 120ms;
+  --motion-medium: 260ms;
+  color-scheme: dark;
+}
+
+html[data-theme="sky"] {
+  --background: #F7FAFD;
+  --foreground: #06263F;
+  --surface: #FFFFFF;
+  --surface-alt: #F1F7FB;
+  --surface-hover: #EDF5FB;
+  --surface-inset: #E8F2F9;
+  --surface-skeleton: #D8E8F4;
+  --border: #CBDFED;
+  --border-subtle: #DCE9F3;
+  --border-strong: #A9CAE0;
+  --border-hover: #5F9EC8;
+  --text-secondary: #1F4B6C;
+  --text-muted: #2F5F7D;
+  --text-subtle: #3B6884;
+  --text-faint: #436F8B;
+  --text-dim: #47718D;
+  --text-ghost: #B4D1E4;
+  --overlay-bg: rgba(233, 243, 250, 0.86);
+  --theme-radius: 6px;
+  --font-display: var(--font-figtree), -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-sans: var(--font-figtree), -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-mono: var(--font-figtree), -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --ruler-major: #1F4B6C;
+  --ruler-medium: #6E95B0;
+  --ruler-minor: #A9CAE0;
+  --ruler-baseline: #A9CAE0;
+  --ruler-label: #2F5F7D;
+  --data-ink: #0E7BC1;
+  --cal-empty: #E6F0F7;
+  --cal-in-range: #A6CDE8;
+  --slider-track: #BFD8E9;
+  --taste-tone-a: #CFE3F1;
+  --taste-tone-b: #8FBFDF;
+  --motion-hover: 120ms;
+  --motion-medium: 240ms;
+  color-scheme: light;
+}
+
+html[data-theme="violet"] {
+  --background: #200B45;
+  --foreground: #F7F2FF;
+  --surface: #2A1256;
+  --surface-alt: #30165F;
+  --surface-hover: #2F165D;
+  --surface-inset: #361A69;
+  --surface-skeleton: #452783;
+  --border: rgba(196, 178, 255, 0.2);
+  --border-subtle: rgba(196, 178, 255, 0.12);
+  --border-strong: rgba(196, 178, 255, 0.34);
+  --border-hover: rgba(214, 200, 255, 0.6);
+  --text-secondary: #DCD1FA;
+  --text-muted: #CBBCF4;
+  --text-subtle: #C0B0F0;
+  --text-faint: #B4A2EA;
+  --text-dim: #9C89DC;
+  --text-ghost: #4F3590;
+  --overlay-bg: rgba(20, 6, 46, 0.86);
+  --theme-radius: 12px;
+  --font-display: var(--font-inter-tight), -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-sans: var(--font-inter-tight), -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-mono: var(--font-inter-tight), -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --ruler-major: #DCD1FA;
+  --ruler-medium: #8471C8;
+  --ruler-minor: #56409A;
+  --ruler-baseline: rgba(196, 178, 255, 0.32);
+  --ruler-label: #BFAEEF;
+  --data-ink: #A990FF;
+  /* Rose is about as dark as the glass, so rose text is a tint of it */
+  --accent-ink: color-mix(in srgb, var(--music-accent) 74%, white);
+  --cal-empty: #2E1759;
+  --cal-in-range: #5B40A6;
+  --slider-track: #56409A;
+  --taste-tone-a: #3D2275;
+  --taste-tone-b: #6A50B8;
+  --motion-hover: 120ms;
+  --motion-medium: 260ms;
+  color-scheme: dark;
+}
+
+/* ── Shared character ────────────────────────────────────────────────────── */
+
+html:is([data-theme="cherry"], [data-theme="sky"], [data-theme="violet"]) body {
+  font-family: var(--font-sans);
+}
+
+/* The new faces run smaller than the console mono they replace */
+html:is([data-theme="cherry"], [data-theme="sky"], [data-theme="violet"]) .font-mono {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+html:is([data-theme="cherry"], [data-theme="sky"], [data-theme="violet"]) header h1 {
+  font-size: clamp(21px, 1.9vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+html:is([data-theme="cherry"], [data-theme="sky"], [data-theme="violet"]) nav[aria-label="Listening index view modes"] [role="tab"] {
+  font-size: 14px;
+}
+
+html:is([data-theme="cherry"], [data-theme="sky"], [data-theme="violet"]):not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] :is([role="tab"][aria-selected="false"], .mode-action-btn) {
+  color: var(--text-muted);
+}
+
+html:is([data-theme="cherry"], [data-theme="sky"], [data-theme="violet"]):not([data-theme="terminal"]):not([data-theme^="lofi-"]) section[aria-label="Metric ribbon summary"] .metric-card-label {
+  color: var(--text-muted);
+}
+
+html:is([data-theme="cherry"], [data-theme="sky"], [data-theme="violet"]) .mode-tab-indicator {
+  height: 2px;
+}
+
+html:is([data-theme="cherry"], [data-theme="sky"], [data-theme="violet"]) .header-radio-pill {
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  border-radius: 8px;
+}
+
+/* The beam passes right behind it */
+html[data-theme="violet"] .header-radio-pill {
+  background: rgba(50, 26, 104, 0.72);
+}
+
+@media (max-width: 639px) {
+  html:is([data-theme="cherry"], [data-theme="sky"], [data-theme="violet"]):not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] [role="tab"] {
+    font-size: 12px;
+  }
+}
+
+/* ── Midnight cherry: the hairline grid runs on through the numbers ──────── */
+
+html[data-theme="cherry"] #music-page-root {
+  background-image: linear-gradient(180deg, transparent 900px, rgba(20, 0, 6, 0.42) 2100px);
+}
+
+html[data-theme="cherry"] section[aria-label="Metric ribbon summary"] {
+  border-color: var(--border-strong) !important;
+}
+
+html[data-theme="cherry"] section[aria-label="Metric ribbon summary"] > div {
+  position: relative;
+}
+
+html[data-theme="cherry"] section[aria-label="Metric ribbon summary"] > div + div {
+  border-left-color: var(--border-strong) !important;
+}
+
+html[data-theme="cherry"] section[aria-label="Metric ribbon summary"] > div + div::before,
+html[data-theme="cherry"] section[aria-label="Metric ribbon summary"] > div + div::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--foreground);
+  box-shadow: 0 0 8px rgba(255, 239, 239, 0.7);
+}
+
+html[data-theme="cherry"] section[aria-label="Metric ribbon summary"] > div + div::before { top: -3px; }
+html[data-theme="cherry"] section[aria-label="Metric ribbon summary"] > div + div::after { bottom: -3px; }
+
+html[data-theme="cherry"] section[aria-label="Metric ribbon summary"] .font-display {
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+
+/* ── Open sky: scoreboard numerals in sky blue ───────────────────────────── */
+
+html[data-theme="sky"] section[aria-label="Metric ribbon summary"] .font-display {
+  font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+  font-size: 36px;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  color: #0B6BB0;
+}
+
+/* No film grain: this one is all clean daylight */
+html[data-theme="sky"]:not([data-theme="terminal"]) #music-page-root::before {
+  display: none;
+}
+
+html[data-theme="sky"] [role="dialog"] > div {
+  box-shadow: 0 28px 70px rgba(8, 62, 104, 0.22);
+}
+
+/* ── Violet beam: frosted cards ──────────────────────────────────────────── */
+
+html[data-theme="violet"] [data-cipher-section] {
+  padding: 16px 18px;
+  border: 1px solid rgba(206, 190, 255, 0.16);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(160, 136, 242, 0.17), rgba(128, 102, 214, 0.09));
+  box-shadow:
+    inset 0 1px 0 rgba(226, 214, 255, 0.16),
+    0 18px 44px rgba(14, 3, 36, 0.3);
+}
+
+html[data-theme="violet"] section[aria-label="Metric ribbon summary"] {
+  border: 1px solid rgba(206, 190, 255, 0.16) !important;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(160, 136, 242, 0.2), rgba(128, 102, 214, 0.1)) !important;
+  box-shadow: inset 0 1px 0 rgba(226, 214, 255, 0.18);
+  overflow: hidden;
+}
+
+html[data-theme="violet"] section[aria-label="Metric ribbon summary"] > div,
+html[data-theme="violet"] section[aria-label="Metric ribbon summary"] > div:first-child {
+  position: relative;
+  padding: 16px 20px 26px;
+}
+
+/* Tick rulers along the foot of each number, like the time cards */
+html[data-theme="violet"] section[aria-label="Metric ribbon summary"] > div::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 13px;
+  opacity: 0.5;
+  background:
+    repeating-linear-gradient(90deg, rgba(226, 214, 255, 0.7) 0 1px, transparent 1px 40px) 0 0 / 100% 100%,
+    repeating-linear-gradient(90deg, rgba(206, 190, 255, 0.42) 0 1px, transparent 1px 5px) 0 100% / 100% 55% no-repeat;
+}
+
+html[data-theme="violet"] section[aria-label="Metric ribbon summary"] .font-display {
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+
+html[data-theme="violet"] [role="listitem"] {
+  border-radius: 10px;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+html[data-theme="violet"] [data-profile-kind] img {
+  border-radius: 7px;
+}
+
+/* Navigation in a frosted pill, so the light behind never fights the labels */
+html[data-theme="violet"]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] {
+  border-bottom: 0;
+}
+
+html[data-theme="violet"]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] :is(.mode-tabs-rail, .mode-tabs-actions) {
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid rgba(226, 214, 255, 0.14);
+  border-radius: 14px;
+  background: rgba(58, 32, 116, 0.76);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  backdrop-filter: blur(16px) saturate(130%);
+}
+
+html[data-theme="violet"]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] [role="tab"] {
+  z-index: 1;
+  padding: 8px 14px;
+  color: #E4DAFD;
+}
+
+html[data-theme="violet"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="true"] > span::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--music-accent);
+  vertical-align: 0.1em;
+}
+
+html[data-theme="violet"]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) .mode-tab-indicator {
+  top: 4px;
+  bottom: 4px;
+  height: auto;
+  border-radius: 10px;
+  background: rgba(214, 200, 255, 0.2);
+}
+
+html[data-theme="violet"]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) section[aria-label="Metric ribbon summary"] {
+  border: 1px solid rgba(206, 190, 255, 0.16) !important;
+}
+
+html[data-theme="violet"]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) section[aria-label="Metric ribbon summary"] > div:nth-child(n) {
+  padding: 16px 20px 28px;
+}
+
+@media (max-width: 639px) {
+  html[data-theme="violet"]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] [role="tab"] {
+    padding: 7px 6px;
+  }
+  html[data-theme="violet"] nav[aria-label="Listening index view modes"] [role="tab"][aria-selected="true"] > span::before {
+    width: 5px;
+    height: 5px;
+    margin-right: 4px;
+  }
+  html[data-theme="violet"]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] .mode-tabs-rail {
+    gap: 0;
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 379px) {
+  html[data-theme="violet"]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] [role="tab"] {
+    padding: 7px 4px;
+  }
+}

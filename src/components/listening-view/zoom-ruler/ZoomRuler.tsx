@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { Shuffle } from "lucide-react";
 import {
   addCalendarDays,
   daysBetween,
@@ -1109,7 +1110,7 @@ export function ZoomRuler({
     >
       <div className="flex items-center justify-between gap-3 w-full h-[24px] sm:contents">
         {hasLabel && (
-          <div className="flex-1 min-w-0 truncate sm:order-1 sm:mr-2.5">
+          <div className="flex-1 min-w-0 sm:min-w-max sm:order-1 sm:mr-2.5">
             {label}
           </div>
         )}
@@ -1131,7 +1132,8 @@ export function ZoomRuler({
                     isDisabled ? "cursor-wait" : "cursor-pointer"
                   }`}
                 >
-                  Random
+                  <Shuffle className="w-3.5 h-3.5 sm:hidden" aria-hidden="true" />
+                  <span className="hidden sm:inline">Random</span>
                 </button>
                 <span aria-hidden="true" className="w-px h-3 bg-[#26261F] mx-1" />
               </>
@@ -1209,7 +1211,7 @@ export function ZoomRuler({
       <div
         ref={rulerContainerRef}
         aria-label="Zoomable timeline ruler"
-        className={`w-full h-[28px] sm:order-3 sm:flex-initial sm:w-[440px] sm:min-w-[200px] sm:mx-1 relative overflow-hidden touch-none select-none box-border focus-ring ${
+        className={`w-full h-[28px] sm:order-3 sm:flex-initial sm:w-[440px] sm:min-w-[140px] sm:mx-1 relative overflow-hidden touch-none select-none box-border focus-ring ${
           isDisabled
             ? "cursor-wait"
             : ui.isAllLocked

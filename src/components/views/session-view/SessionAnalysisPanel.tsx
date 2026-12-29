@@ -202,13 +202,13 @@ export const SessionAnalysisPanel: React.FC<SessionAnalysisPanelProps> = ({
             />
             <path
               d={sparkline.areaPath}
-              fill="var(--music-accent)"
+              fill="var(--data-ink)"
               fillOpacity={0.14}
             />
             <polyline
               points={sparkline.linePath}
               fill="none"
-              stroke="var(--music-accent)"
+              stroke="var(--data-ink)"
               strokeWidth={1.5}
               strokeLinejoin="round"
               strokeLinecap="round"

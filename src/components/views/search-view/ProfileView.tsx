@@ -37,7 +37,7 @@ function CompletionRing({
       title={`${completed.toLocaleString()} of ${total.toLocaleString()} tracks heard (${pct}%)`}
     >
       <svg width={34} height={34} viewBox="0 0 36 36" className="flex-none -rotate-90" aria-hidden="true">
-        <circle cx={18} cy={18} r={radius} fill="none" stroke="#22221D" strokeWidth={3} />
+        <circle data-ring-track cx={18} cy={18} r={radius} fill="none" stroke="#22221D" strokeWidth={3} />
         <circle
           cx={18}
           cy={18}

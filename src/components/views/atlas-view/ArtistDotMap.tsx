@@ -115,7 +115,7 @@ export const ArtistDotMap: React.FC<ArtistDotMapProps> = ({
             <span className="inline-flex items-center gap-1.5">
               <span
                 className="w-2 h-2 rounded-full inline-block opacity-45"
-                style={{ backgroundColor: "var(--music-accent)" }}
+                style={{ backgroundColor: "var(--data-ink)" }}
               />
               Active
             </span>
@@ -156,7 +156,7 @@ export const ArtistDotMap: React.FC<ArtistDotMapProps> = ({
                 cx={d.x}
                 cy={d.y}
                 r={isActive ? 3.6 : 1.9 + intensity * 1.45}
-                fill="var(--music-accent)"
+                fill={isActive ? "var(--music-accent)" : "var(--data-ink)"}
                 opacity={isActive ? 1 : 0.25 + intensity * 0.72}
                 className="cursor-pointer transition-opacity duration-100"
                 onMouseEnter={() => setHoveredCode(d.code)}
@@ -193,7 +193,7 @@ export const ArtistDotMap: React.FC<ArtistDotMapProps> = ({
                   cy={y}
                   r={isSelected ? 7.5 : 4.2}
                   fill="none"
-                  stroke={isSelected ? "var(--foreground)" : "var(--music-accent)"}
+                  stroke={isSelected ? "var(--foreground)" : "var(--data-ink)"}
                   strokeWidth={isSelected ? 1.4 : 0.9}
                   opacity={isSelected ? 0.95 : 0.55}
                 />
@@ -205,6 +205,10 @@ export const ArtistDotMap: React.FC<ArtistDotMapProps> = ({
                     fontSize={10}
                     fontFamily="var(--font-mono)"
                     fill="var(--foreground)"
+                    stroke="var(--surface)"
+                    strokeWidth={3.5}
+                    strokeLinejoin="round"
+                    paintOrder="stroke"
                     style={{ pointerEvents: "none" }}
                   >
                     {meta.name}
@@ -286,7 +290,7 @@ export const ArtistDotMap: React.FC<ArtistDotMapProps> = ({
                     </div>
                     <div className="h-[3px] bg-[var(--surface-skeleton)] mt-1 overflow-hidden">
                       <div
-                        className="h-full bg-music-accent"
+                        className="h-full bg-[var(--data-ink)]"
                         style={{ width: `${pct}%`, opacity: 1 - i * 0.14 }}
                       />
                     </div>

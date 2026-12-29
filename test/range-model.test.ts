@@ -8,6 +8,7 @@ import {
   drillSelection,
   elapsedWindowDays,
   formatRangeLabel,
+  formatRangeLabelShort,
   formatRangeParam,
   getLocalCalendarParts,
   isSameRange,
@@ -438,6 +439,34 @@ describe("formatRangeLabel", () => {
       formatRangeLabel({ kind: "window", from: "2025-12-28", to: "2026-01-03" }),
       "Dec 28, 2025 – Jan 3, 2026",
     );
+  });
+});
+
+describe("formatRangeLabelShort", () => {
+  const short = (from: string, to: string, today = "2026-12-29") =>
+    formatRangeLabelShort({ kind: "window", from, to }, today);
+
+  it("drops the year when it is this year's", () => {
+    assert.equal(short("2026-12-28", "2026-12-28"), "Dec 28");
+    assert.equal(short("2026-12-20", "2026-12-26"), "Dec 20–26");
+    assert.equal(short("2026-11-29", "2026-12-05"), "Nov 29 – Dec 5");
+  });
+
+  it("keeps the year on other years, and on whole months and years", () => {
+    assert.equal(short("2025-12-20", "2025-12-26"), "Dec 20–26, 2025");
+    assert.equal(short("2026-11-01", "2026-11-30"), "Nov 2026");
+    assert.equal(short("2026-01-01", "2026-12-31"), "2026");
+  });
+
+  it("shows no year for the running week around New Year, and one for a past one", () => {
+    assert.equal(short("2026-12-27", "2027-01-02"), "Dec 27 – Jan 2");
+    assert.equal(short("2026-12-27", "2027-01-02", "2027-01-01"), "Dec 27 – Jan 2");
+    assert.equal(short("2025-12-28", "2026-01-03"), "Dec 28 – Jan 3, 2026");
+  });
+
+  it("keeps both years on spans of a year or more", () => {
+    assert.equal(short("2025-01-15", "2026-12-29"), "Jan 15, 2025 – Dec 29, 2026");
+    assert.equal(formatRangeLabelShort(presetRange("all"), "2026-12-29"), "all");
   });
 });
 

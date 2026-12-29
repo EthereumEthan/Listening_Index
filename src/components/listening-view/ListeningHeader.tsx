@@ -24,7 +24,7 @@ export const ListeningHeader: React.FC<ListeningHeaderProps> = ({
   const { config } = useConfig();
 
   return (
-    <header className="flex items-center justify-between gap-3 select-none pt-3 pb-2 sm:pt-6 md:pt-7 sm:pb-3 md:pb-4">
+    <header className="relative flex items-center justify-between gap-3 select-none pt-3 pb-2 sm:pt-6 md:pt-7 sm:pb-3 md:pb-4">
       <div className="flex items-baseline gap-3 min-w-0">
         <a
           href={config.githubUrl}
@@ -32,7 +32,7 @@ export const ListeningHeader: React.FC<ListeningHeaderProps> = ({
           rel="noopener noreferrer"
           className="group flex items-baseline gap-3 focus-ring cursor-pointer bg-transparent border-0 p-0 text-left no-underline min-w-0"
         >
-          <h1 className="font-display text-[28px] sm:text-[38px] font-medium tracking-[-0.05em] text-[#EDEDE8] leading-none truncate">
+          <h1 className="font-display text-[21px] max-[389px]:text-[18px] md:text-[28px] font-medium tracking-[-0.05em] text-[#EDEDE8] leading-[1.25] truncate">
             {config.title}<span className="text-music-accent">.</span>
           </h1>
         </a>
@@ -66,7 +66,7 @@ export const ListeningHeader: React.FC<ListeningHeaderProps> = ({
             onClick={onOpenWrapped}
             title="Wrapped recap deck & receipt export"
             aria-label="Open wrapped recap"
-            className="focus-ring inline-flex items-center justify-center p-1.5 text-[#6A6A64] hover:text-music-accent bg-transparent border-0 cursor-pointer motion-hover"
+            className="focus-ring hidden sm:inline-flex items-center justify-center p-1.5 text-[#6A6A64] hover:text-music-accent bg-transparent border-0 cursor-pointer motion-hover"
           >
             <Sparkles className="w-4 h-4" />
           </button>
@@ -81,10 +81,11 @@ export const ListeningHeader: React.FC<ListeningHeaderProps> = ({
           href={config.siteUrl}
           target="_blank"
           rel="noopener noreferrer"
+          aria-label={config.ownerName}
           className="group focus-ring inline-flex items-center gap-2 font-mono text-[13px] sm:text-[16px] text-[#5A5A55] hover:text-[#EDEDE8] motion-hover py-1 pl-1 cursor-pointer bg-transparent border-0 no-underline"
         >
-          <span className="hidden sm:inline">{config.ownerName}</span>
-          <ExternalLink className="w-4 h-4 text-music-accent transition-transform mb-0.5" />
+          <span className="hidden lg:inline">{config.ownerName}</span>
+          <ExternalLink aria-hidden="true" className="w-4 h-4 mb-0.5" />
         </a>
       </div>
     </header>

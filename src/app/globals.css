@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Sans+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -76,8 +75,8 @@ html[data-theme="paper"] {
   --text-ghost: #C7BFA9;
   --overlay-bg: rgba(246, 241, 231, 0.86);
   --theme-radius: 4px;
-  --font-display: "Newsreader", Georgia, "PingFang SC", "Noto Sans SC", serif;
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-display: var(--font-newsreader), Georgia, "PingFang SC", "Noto Sans SC", serif;
+  --font-sans: var(--font-dm-sans), -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
   --ruler-major: #5C5448;
   --ruler-medium: #8A7F6E;
   --ruler-minor: #B5AA96;
@@ -112,7 +111,7 @@ html[data-theme="midnight"] {
   --text-ghost: #2B3B59;
   --overlay-bg: rgba(9, 14, 26, 0.85);
   --theme-radius: 6px;
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-sans: var(--font-dm-sans), -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
   --ruler-major: #93A7C7;
   --ruler-medium: #5F7599;
   --ruler-minor: #334669;
@@ -179,7 +178,7 @@ html[data-theme="vapor"] {
   --text-ghost: #34284F;
   --overlay-bg: rgba(13, 9, 22, 0.86);
   --theme-radius: 8px;
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-sans: var(--font-dm-sans), -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
   --ruler-major: #A995D4;
   --ruler-medium: #725E9C;
   --ruler-minor: #413263;
@@ -213,7 +212,7 @@ html[data-theme="nord"] {
   --text-ghost: #434E63;
   --overlay-bg: rgba(29, 35, 46, 0.86);
   --theme-radius: 6px;
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-sans: var(--font-dm-sans), -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
   --ruler-major: #AEBACD;
   --ruler-medium: #7B8AA3;
   --ruler-minor: #4C5A73;
@@ -247,8 +246,8 @@ html[data-theme="atelier"] {
   --text-ghost: #2B2720;
   --overlay-bg: rgba(7, 7, 6, 0.88);
   --theme-radius: 3px;
-  --font-display: "Newsreader", Georgia, "PingFang SC", "Noto Sans SC", serif;
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-display: var(--font-newsreader), Georgia, "PingFang SC", "Noto Sans SC", serif;
+  --font-sans: var(--font-dm-sans), -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
   --ruler-major: #B8A684;
   --ruler-medium: #7A6E58;
   --ruler-minor: #3F382C;
@@ -292,9 +291,9 @@ html[data-theme="lofi-rain"] {
   --text-ghost: #3A425B;
   --overlay-bg: rgba(7, 10, 20, 0.62);
   --theme-radius: 14px;
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
   --lofi-card-bg: rgba(13, 19, 34, 0.42);
   --lofi-card-border: rgba(214, 206, 240, 0.20);
   --lofi-card-shadow:
@@ -338,9 +337,9 @@ html[data-theme="lofi-snow"] {
   --text-ghost: #9EB2C8;
   --overlay-bg: rgba(198, 214, 232, 0.52);
   --theme-radius: 16px;
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
   --lofi-card-bg: rgba(255, 255, 255, 0.44);
   --lofi-card-border: rgba(255, 255, 255, 0.82);
   --lofi-card-shadow: 0 12px 30px rgba(34, 58, 86, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.96);
@@ -379,9 +378,9 @@ html[data-theme="lofi-space"] {
   --text-ghost: #40366B;
   --overlay-bg: rgba(8, 6, 22, 0.58);
   --theme-radius: 16px;
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
   --lofi-card-bg: rgba(18, 14, 46, 0.36);
   --lofi-card-border: rgba(216, 198, 255, 0.26);
   --lofi-card-shadow: 0 14px 38px rgba(4, 2, 18, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.15);
@@ -419,9 +418,9 @@ html[data-theme="lofi-nature"] {
   --text-ghost: #3A5238;
   --overlay-bg: rgba(9, 18, 12, 0.56);
   --theme-radius: 16px;
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
   --lofi-card-bg: rgba(16, 32, 22, 0.36);
   --lofi-card-border: rgba(198, 228, 184, 0.26);
   --lofi-card-shadow: 0 14px 36px rgba(4, 12, 7, 0.26), inset 0 1px 0 rgba(244, 240, 214, 0.15);
@@ -459,9 +458,9 @@ html[data-theme="lofi-sakura"] {
   --text-ghost: #523446;
   --overlay-bg: rgba(20, 10, 26, 0.56);
   --theme-radius: 16px;
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
   --lofi-card-bg: rgba(36, 20, 42, 0.36);
   --lofi-card-border: rgba(255, 208, 224, 0.28);
   --lofi-card-shadow: 0 14px 36px rgba(18, 6, 22, 0.28), inset 0 1px 0 rgba(255, 238, 246, 0.16);
@@ -499,9 +498,9 @@ html[data-theme="lofi-train"] {
   --text-ghost: #3C465E;
   --overlay-bg: rgba(8, 12, 22, 0.58);
   --theme-radius: 14px;
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
   --lofi-card-bg: rgba(16, 22, 38, 0.38);
   --lofi-card-border: rgba(232, 214, 188, 0.26);
   --lofi-card-shadow: 0 14px 36px rgba(4, 8, 18, 0.28), inset 0 1px 0 rgba(255, 236, 208, 0.15);
@@ -539,9 +538,9 @@ html[data-theme="lofi-autumn"] {
   --text-ghost: #523322;
   --overlay-bg: rgba(18, 8, 4, 0.56);
   --theme-radius: 16px;
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
   --lofi-card-bg: rgba(34, 18, 12, 0.36);
   --lofi-card-border: rgba(255, 206, 162, 0.28);
   --lofi-card-shadow: 0 14px 36px rgba(16, 6, 2, 0.28), inset 0 1px 0 rgba(255, 232, 204, 0.16);
@@ -579,9 +578,9 @@ html[data-theme="lofi-ocean"] {
   --text-ghost: #244C56;
   --overlay-bg: rgba(4, 14, 20, 0.56);
   --theme-radius: 16px;
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
   --lofi-card-bg: rgba(8, 30, 42, 0.34);
   --lofi-card-border: rgba(168, 242, 236, 0.28);
   --lofi-card-shadow: 0 14px 36px rgba(2, 10, 16, 0.28), inset 0 1px 0 rgba(220, 255, 252, 0.16);
@@ -888,7 +887,7 @@ body::-webkit-scrollbar,
 .taste-slider:active::-webkit-slider-thumb { scale: 1.2; }
 .taste-slider:active::-moz-range-thumb { scale: 1.2; }
 
-/* Calendar heatmap count shading levels following chosen accent token */
+/* Calendar heatmap shading, in the theme's data colour */
 .calendar-level-0 {
   background-color: var(--cal-empty);
 }
@@ -904,19 +903,19 @@ body::-webkit-scrollbar,
 }
 
 .calendar-level-1 {
-  background-color: color-mix(in srgb, var(--music-accent) 22%, var(--cal-empty));
+  background-color: color-mix(in srgb, var(--data-ink) 22%, var(--cal-empty));
 }
 
 .calendar-level-2 {
-  background-color: color-mix(in srgb, var(--music-accent) 45%, var(--cal-empty));
+  background-color: color-mix(in srgb, var(--data-ink) 45%, var(--cal-empty));
 }
 
 .calendar-level-3 {
-  background-color: color-mix(in srgb, var(--music-accent) 70%, var(--cal-empty));
+  background-color: color-mix(in srgb, var(--data-ink) 70%, var(--cal-empty));
 }
 
 .calendar-level-4 {
-  background-color: color-mix(in srgb, var(--music-accent) 100%, var(--cal-empty));
+  background-color: color-mix(in srgb, var(--data-ink) 100%, var(--cal-empty));
 }
 
 .taste-tone-a {
@@ -1025,11 +1024,11 @@ html[data-theme="paper"] [role="dialog"] > div {
 }
 
 /* Subtle accent sheen while a section decodes from cipher glyphs back to text */
-html:not([data-theme="paper"]) [data-cipher-active="true"] {
+html:not([data-theme="paper"], [data-theme="sky"]) [data-cipher-active="true"] {
   text-shadow: 0 0 12px color-mix(in srgb, var(--music-accent) 30%, transparent);
 }
 
-html[data-theme="paper"] [data-cipher-active="true"] {
+html:is([data-theme="paper"], [data-theme="sky"]) [data-cipher-active="true"] {
   text-shadow: 0 0 8px color-mix(in srgb, var(--music-accent) 18%, transparent);
 }
 
@@ -1217,6 +1216,33 @@ html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] .mode-act
   }
 }
 
+/* Phones: both capsules share one row */
+@media (max-width: 639px) {
+  html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] .mode-tabs-rail {
+    gap: 0;
+  }
+  html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] [role="tab"] {
+    padding: 6px 5px;
+    font-size: 11px;
+  }
+  html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] .mode-tabs-actions {
+    gap: 0;
+  }
+  html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] .mode-action-btn {
+    width: 26px;
+  }
+}
+
+@media (max-width: 379px) {
+  html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] [role="tab"] {
+    padding: 6px 4px;
+    font-size: 10.5px;
+  }
+  html[data-theme^="lofi-"] nav[aria-label="Listening index view modes"] .mode-action-btn {
+    width: 22px;
+  }
+}
+
 /* Metric ribbon: ONE unified frosted-glass ledger bar with hairline dividers
    (replaces 4 identical clone cards) */
 html[data-theme^="lofi-"] section[aria-label="Metric ribbon summary"] {
@@ -1329,13 +1355,8 @@ html[data-theme^="lofi-"] [data-profile-kind] .rounded {
   border-radius: 8px;
 }
 
-/* Overview right column height & card spacing so glass cards breathe cleanly */
-html[data-theme^="lofi-"] .md\:h-\[584px\] {
-  height: auto;
-  min-height: 584px;
-}
-
-html[data-theme^="lofi-"] .md\:gap-0 {
+/* Cards need air between them where plain sections sit flush */
+html:is([data-theme^="lofi-"], [data-theme="violet"]) .md\:gap-0 {
   gap: 12px;
 }
 
@@ -1436,6 +1457,7 @@ html[data-theme^="lofi-"] #music-page-root > div[aria-hidden="true"] {
     --lux-rim-soft: oklch(1 0 0 / 0.14);
   }
   html[data-theme="paper"],
+  html[data-theme="sky"],
   html[data-theme="lofi-snow"] {
     --color-music-accent-hover: color-mix(in oklch, var(--music-accent) 82%, black);
     --lux-spot-color: color-mix(in oklch, var(--music-accent) 9%, transparent);
@@ -1787,6 +1809,32 @@ html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[ari
   }
 }
 
+/* Phones: the six tabs and the two icons share one row */
+@media (max-width: 639px) {
+  html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] .mode-tabs-rail {
+    gap: 12px;
+    margin-right: 0;
+  }
+  html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] [role="tab"] {
+    font-size: 12px;
+  }
+  html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] .mode-tabs-actions {
+    gap: 0;
+  }
+  html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] .mode-action-btn {
+    width: 25px;
+  }
+}
+
+@media (max-width: 379px) {
+  html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] .mode-tabs-rail {
+    gap: 10px;
+  }
+  html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) nav[aria-label="Listening index view modes"] [role="tab"] {
+    font-size: 11px;
+  }
+}
+
 /* 6c. Open editorial ledger MetricRibbon for non-terminal studio themes
        (No 4 clone boxes, no 01-04 filler, no glow, no moving data numbers) */
 html[data-theme]:not([data-theme="terminal"]):not([data-theme^="lofi-"]) section[aria-label="Metric ribbon summary"] {
@@ -1885,6 +1933,8 @@ html[data-theme]:not([data-theme="terminal"]) [role="listitem"] img {
 
 html[data-theme="paper"] [data-profile-kind] img,
 html[data-theme="paper"] [role="listitem"] img,
+html[data-theme="sky"] [data-profile-kind] img,
+html[data-theme="sky"] [role="listitem"] img,
 html[data-theme="lofi-snow"] [data-profile-kind] img,
 html[data-theme="lofi-snow"] [role="listitem"] img {
   outline: 1px solid oklch(0 0 0 / 0.1);
@@ -1985,8 +2035,9 @@ html[data-theme^="lofi-"] .header-radio-pill {
   backdrop-filter: blur(var(--qol-glass-blur, 14px)) saturate(138%);
 }
 
-/* OLED true-black mode (#85) */
-html[data-oled="on"] {
+/* OLED true-black mode (#85): dark themes only, or light themes would put
+   their dark text on black */
+html[data-oled="on"]:not([data-theme="paper"], [data-theme="sky"], [data-theme="lofi-snow"]) {
   --background: #000000 !important;
   --surface: #050505 !important;
   --surface-alt: #080808 !important;
@@ -1995,21 +2046,19 @@ html[data-oled="on"] {
   color-scheme: dark;
 }
 
-html[data-oled="on"] body,
-html[data-oled="on"] #music-page-root,
-html[data-oled="on"] footer {
+html[data-oled="on"]:not([data-theme="paper"], [data-theme="sky"], [data-theme="lofi-snow"]) :is(body, #music-page-root, footer) {
   background-color: #000000 !important;
 }
 
 /* Font pairing overrides (#86) — never alters default :root/@theme fonts */
 html[data-font-pairing="serif-luxury"] {
-  --font-display: "Fraunces", "Newsreader", Georgia, "PingFang SC", "Noto Sans SC", serif;
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-display: var(--font-fraunces), var(--font-newsreader), Georgia, "PingFang SC", "Noto Sans SC", serif;
+  --font-sans: var(--font-dm-sans), -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
 }
 
 html[data-font-pairing="clean-grotesk"] {
-  --font-display: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
-  --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-display: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
 }
 
 html[data-font-pairing="terminal"] {

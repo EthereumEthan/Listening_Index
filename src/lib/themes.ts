@@ -6,6 +6,9 @@
 
 export const THEME_IDS = [
   "terminal",
+  "cherry",
+  "sky",
+  "violet",
   "paper",
   "midnight",
   "phosphor",
@@ -24,7 +27,8 @@ export const THEME_IDS = [
 
 export type ThemeId = (typeof THEME_IDS)[number];
 
-export type ThemeGroup = "studio" | "lofi";
+/** "duo" themes are built from two mood colours and a single accent. */
+export type ThemeGroup = "duo" | "studio" | "lofi";
 
 export type ThemeEffect = "rain" | "snow" | "space" | "nature" | "sakura" | "train" | "autumn" | "ocean";
 
@@ -52,6 +56,10 @@ export interface ThemeDefinition {
   effect?: ThemeEffect;
   effectLabel?: string;
   effectSource?: string;
+  /** The two mood colours for the swatch. Defaults to the page and text colours. */
+  mood?: readonly [string, string];
+  /** Colour at the very top of the page, for the phone's address bar. Defaults to the page background. */
+  browserBar?: string;
   preview: ThemePreview;
 }
 
@@ -70,6 +78,63 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
       muted: "#6A6A64",
       accent: "#76FF49",
       radius: "0px",
+      isLight: false,
+    },
+  },
+  cherry: {
+    id: "cherry",
+    name: "Midnight cherry",
+    description: "Dark cherry and powder white, lit in amber",
+    defaultAccent: "#FECD00",
+    group: "duo",
+    mood: ["#430107", "#FFEFEF"],
+    browserBar: "#36020F",
+    preview: {
+      bg: "#430107",
+      surface: "#5A0B27",
+      border: "#8C3A52",
+      text: "#FFEFEF",
+      muted: "#DDA5B0",
+      accent: "#FECD00",
+      radius: "8px",
+      isLight: false,
+    },
+  },
+  sky: {
+    id: "sky",
+    name: "Open sky",
+    description: "Sky blue and cloud white, with one scarlet",
+    defaultAccent: "#D9242C",
+    group: "duo",
+    mood: ["#0E7BC1", "#FFFFFF"],
+    browserBar: "#0B6BB0",
+    preview: {
+      bg: "#0E7BC1",
+      surface: "#F7FAFD",
+      border: "#8FC4E6",
+      text: "#FFFFFF",
+      muted: "#5E9CC4",
+      accent: "#F23B42",
+      radius: "6px",
+      isLight: true,
+    },
+  },
+  violet: {
+    id: "violet",
+    name: "Violet beam",
+    description: "Deep lavender and soft violet, touched with rose",
+    defaultAccent: "#F64763",
+    group: "duo",
+    mood: ["#361968", "#896EDE"],
+    browserBar: "#200B45",
+    preview: {
+      bg: "#361968",
+      surface: "#4B2E88",
+      border: "#7B62C9",
+      text: "#F7F2FF",
+      muted: "#A895E2",
+      accent: "#F64763",
+      radius: "12px",
       isLight: false,
     },
   },
@@ -338,6 +403,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
 };
 
 export const THEME_LIST: ThemeDefinition[] = THEME_IDS.map((id) => THEMES[id]);
+export const DUO_THEMES: ThemeDefinition[] = THEME_LIST.filter((t) => t.group === "duo");
 export const STUDIO_THEMES: ThemeDefinition[] = THEME_LIST.filter((t) => t.group === "studio");
 export const LOFI_THEMES: ThemeDefinition[] = THEME_LIST.filter((t) => t.group === "lofi");
 
@@ -362,8 +428,41 @@ export function getThemeEffect(themeId?: string | null): ThemeEffect | null {
   return getThemeDefinition(themeId).effect ?? null;
 }
 
+/** A theme in three colours: two that set the mood, one accent. */
+export function themeSwatch(theme: ThemeDefinition): readonly [string, string, string] {
+  const [base, light] = theme.mood ?? [theme.preview.bg, theme.preview.text];
+  return [base, light, theme.defaultAccent];
+}
+
+export function browserBarColor(themeId?: string | null): string {
+  const theme = getThemeDefinition(themeId);
+  return theme.browserBar ?? theme.preview.bg;
+}
+
+const BROWSER_BAR_ID = "active-theme-bar";
+
 export function applyThemeToDom(themeId: ThemeId): void {
   if (typeof document === "undefined") return;
   const resolved = normalizeThemeId(themeId);
   document.documentElement.setAttribute("data-theme", resolved);
+
+  // Browsers read the first theme-color in the head, so ours goes in front of
+  // the static one instead of changing a tag React manages.
+  let bar = document.getElementById(BROWSER_BAR_ID) as HTMLMetaElement | null;
+  if (!bar) {
+    bar = document.createElement("meta");
+    bar.id = BROWSER_BAR_ID;
+    bar.name = "theme-color";
+    document.head.prepend(bar);
+  }
+  bar.content = browserBarColor(resolved);
+}
+
+/**
+ * Inline script that puts the visitor's saved theme and accent in place before
+ * the first paint. Built from the theme list so a new theme is never missed.
+ */
+export function themeBootScript(): string {
+  const bars = Object.fromEntries(THEME_IDS.map((id) => [id, browserBarColor(id)]));
+  return `(function(){try{var d=document,r=d.documentElement,b=${JSON.stringify(bars)};var c=localStorage.getItem("listening_index_config");if(c){var a=JSON.parse(c).accentColor;if(a){r.style.setProperty("--music-accent",a,"important");r.style.setProperty("--color-music-accent",a,"important");}}var t=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});if(t&&Object.prototype.hasOwnProperty.call(b,t)){r.setAttribute("data-theme",t);}var m=d.createElement("meta");m.id="${BROWSER_BAR_ID}";m.name="theme-color";m.content=b[r.getAttribute("data-theme")]||b.${DEFAULT_THEME_ID};d.head.insertBefore(m,d.head.firstChild);}catch(e){}})();`;
 }

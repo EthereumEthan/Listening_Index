@@ -64,6 +64,8 @@ import { exportStreamLogCsv, exportListeningReceiptPng } from "@/lib/export-util
 import { loadOfflineSnapshot, saveOfflineSnapshot } from "@/lib/offline-cache";
 import { THEMES, normalizeThemeId, type ThemeId } from "@/lib/themes";
 import { applyThemeToDom } from "@/lib/config-utils";
+import { StageHero } from "./stage/StageHero";
+import { CherryGrid, StageScene } from "./stage/StageScene";
 import { applyAccentColorToDom, normalizeHex } from "@/lib/color-utils";
 import { ConfigProvider, useConfig, SiteConfigState } from "@/context/ConfigContext";
 import { PlayerProvider, usePlayer } from "@/context/PlayerContext";
@@ -285,6 +287,7 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
     displayedRange,
     setDisplayedRange,
     displayedOverview,
+    overviewFailed,
     isRangeLoading,
     selectRange,
     activeRangeRef,
@@ -331,6 +334,7 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
 
   // Track whether real overview data is ready
   const isDataReady = Boolean(displayedOverview || initialOverview);
+  const isOverviewLoading = !displayedOverview && !overviewFailed && isDbConfigured;
 
 
   // Active session state for Mode 2
@@ -1041,8 +1045,9 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
   }, [activeSession]);
 
   // Active metrics per mode
-  const overviewMetrics: [string, string, string, string] =
-    currentOverview.rawMetrics
+  const overviewMetrics: [string, string, string, string] = overviewFailed
+    ? ["--", "--", "--", "--"]
+    : currentOverview.rawMetrics
       ? formatOverviewMetrics(currentOverview.rawMetrics, overviewTimeUnit, currentOverview.granularity)
       : currentOverview.metrics;
 
@@ -1207,26 +1212,57 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
         }`}
       >
         <div className="flex-1">
-          {/* 1. Header Row */}
-          <ListeningHeader
-            syncError={syncError}
-            onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
-            onOpenWrapped={() => setIsWrappedOpen(true)}
-            isThemePopoverOpen={isThemePopoverOpen}
-            onThemePopoverOpenChange={setIsThemePopoverOpen}
-          />
+          <div className="stage">
+            <StageScene />
+            {/* 1. Header Row */}
+            <ListeningHeader
+              syncError={syncError}
+              onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+              onOpenWrapped={() => setIsWrappedOpen(true)}
+              isThemePopoverOpen={isThemePopoverOpen}
+              onThemePopoverOpenChange={setIsThemePopoverOpen}
+            />
 
-          {/* 2. Mode Tabs (Underline active styling) */}
-          <ModeTabs
-            activeMode={activeMode}
-            onSelectMode={handleSelectMode}
-            onPrefetchMode={prefetchMode}
-            onOpenUpload={() => setIsUploadModalOpen(true)}
-            onOpenSpotifyModal={openAdminSpotifyModal}
-            spotifyStatus={spotifyStatus}
-            isAuthenticated={isAuthenticated}
-            isSyncing={isSyncing}
-          />
+            {/* 2. Mode Tabs (Underline active styling) */}
+            <ModeTabs
+              activeMode={activeMode}
+              onSelectMode={handleSelectMode}
+              onPrefetchMode={prefetchMode}
+              onOpenUpload={() => setIsUploadModalOpen(true)}
+              onOpenSpotifyModal={openAdminSpotifyModal}
+              spotifyStatus={spotifyStatus}
+              isAuthenticated={isAuthenticated}
+              isSyncing={isSyncing}
+            />
+
+            {/* 3. The period in one line, over the theme's backdrop */}
+            {activeMode === 0 && (qolPrefs.showHeadline || overviewFailed) && (
+              <div className="hero-frame">
+                <CherryGrid />
+                <StageHero
+                  range={displayedRange}
+                  todayKey={todayKey}
+                  timeZone={visitorTimezone}
+                  granularity={overviewGranularity}
+                  topTracks={currentOverview.topTracks}
+                  topArtists={currentOverview.topArtists}
+                  topAlbums={currentOverview.topAlbums}
+                  activityCadence={currentOverview.activityCadence}
+                  isLoading={isOverviewLoading}
+                  hasFailed={overviewFailed}
+                  isRetrying={isRangeLoading}
+                  onRetry={() => handleSelectRange(displayedRange)}
+                  onOpenRecap={() => setIsWrappedOpen(true)}
+                  onOpenProfile={(target) => {
+                    shouldPushHistoryRef.current = true;
+                    setActiveMode(4);
+                    handleOpenProfile(target);
+                    window.scrollTo(0, 0);
+                  }}
+                />
+              </div>
+            )}
+          </div>
 
           {privateLocal && isAuthenticated && activeMode === 0 && <PrivateSpotify />}
           {(activeMode !== 4 || profileTarget) && (
@@ -1288,12 +1324,11 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
             />
           )}
 
-          {/* 5. Mode Views (h-auto on mobile; locked h-[584px] for Modes 0-2, adaptive min-h-[584px] for Live Player and Search) */}
+          {/* 5. Mode Views. A minimum height keeps tabs from jumping; taller views push the footer down. */}
           <div
             key={activeMode}
             aria-busy={isViewDimmed}
-            className={`h-auto ${activeMode === 3 || activeMode === 4 || activeMode === 5 || activeMode === 6 ? "md:min-h-[584px] md:h-auto" : "md:h-[584px]"
-              } transition-opacity duration-150 ${isViewDimmed
+            className={`h-auto md:min-h-[584px] transition-opacity duration-150 ${isViewDimmed
                 ? "opacity-60 pointer-events-none"
                 : "opacity-100"
               } ${activeMode === introMode && bodyIntroDelay !== null ? "intro-rise" : ""}`}
@@ -1308,7 +1343,7 @@ const ListeningViewInner: React.FC<ListeningViewProps> = ({
                 topArtists={currentOverview.topArtists}
                 topAlbums={currentOverview.topAlbums}
                 activityCadence={currentOverview.activityCadence}
-                isLoading={!displayedOverview && isDbConfigured}
+                isLoading={isOverviewLoading}
                 onOpenProfile={(target) => {
                   shouldPushHistoryRef.current = true;
                   setActiveMode(4);

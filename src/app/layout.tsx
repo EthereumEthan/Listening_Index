@@ -1,26 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Spline_Sans_Mono } from "next/font/google";
 import { getActiveSiteConfig } from "@/lib/db/queries";
+import { browserBarColor, themeBootScript } from "@/lib/themes";
+import { fontVariables } from "./fonts";
 import "./globals.css";
-
-const ibmPlexMono = IBM_Plex_Mono({
-  variable: "--font-ibm-plex-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-});
-
-const splineSansMono = Spline_Sans_Mono({
-  variable: "--font-spline-sans-mono",
-  subsets: ["latin"],
-});
+import "./theme-remap.css";
+import "./duo-themes.css";
+import "./stage.css";
 
 export const dynamic = "force-dynamic";
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: "#080808",
-};
+export async function generateViewport(): Promise<Viewport> {
+  const activeConfig = await getActiveSiteConfig();
+  return {
+    width: "device-width",
+    initialScale: 1,
+    themeColor: browserBarColor(activeConfig.theme),
+  };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const activeConfig = await getActiveSiteConfig();
@@ -46,7 +42,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       lang="en"
       data-theme={activeTheme}
       suppressHydrationWarning
-      className={`${ibmPlexMono.variable} ${splineSansMono.variable} h-full antialiased`}
+      className={`${fontVariables} h-full antialiased`}
     >
       <head>
         <style
@@ -57,7 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var c=localStorage.getItem("listening_index_config");if(c){var parsed=JSON.parse(c);if(parsed.accentColor){document.documentElement.style.setProperty("--music-accent",parsed.accentColor,"important");document.documentElement.style.setProperty("--color-music-accent",parsed.accentColor,"important");}}var t=localStorage.getItem("listening_index_theme");if(t&&["terminal","paper","midnight","phosphor","vapor","nord","atelier","lofi-rain","lofi-snow","lofi-space","lofi-nature","lofi-sakura","lofi-train","lofi-autumn","lofi-ocean"].indexOf(t)!==-1){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();`,
+            __html: themeBootScript(),
           }}
         />
         <script

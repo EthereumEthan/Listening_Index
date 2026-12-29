@@ -1,0 +1,182 @@
+/* =========================================================================
+   Theme colours for hard-coded dark classes
+
+   Components are written in the Terminal palette (`bg-[#0A0A09]` and so on).
+   globals.css maps the common ones to theme tokens; this file maps the rest,
+   so no theme shows a stray near-black panel or unreadable text.
+
+   Terminal is never touched. test/theme-colors.test.ts fails when a component
+   gains a hard-coded colour that neither file covers.
+   ========================================================================= */
+
+:root {
+  --danger: #FF6B6B;
+  --danger-text: #FFB3B3;
+  --danger-surface: #140D0D;
+  --danger-border: #3A2222;
+  --warning: #FBBF24;
+
+  /* Text that sits on an accent-coloured button: white or near-black,
+     whichever reads better on the accent the visitor picked. */
+  --on-accent: #080808;
+  /* The accent when it is used as text. */
+  --accent-ink: var(--music-accent);
+  /* Heatmaps, maps and bars. Two-tone themes draw these in a mood colour and
+     leave the accent for the peak. */
+  --data-ink: var(--music-accent);
+}
+
+@supports (color: lch(from red l c h)) {
+  :root {
+    --on-accent: lch(from var(--music-accent) calc((49.44 - l) * infinity) 0 0);
+  }
+}
+
+html[data-theme]:not([data-theme="terminal"]) {
+  --danger-surface: color-mix(in srgb, var(--danger) 9%, var(--background));
+  --danger-border: color-mix(in srgb, var(--danger) 34%, var(--background));
+}
+
+/* Light themes: errors, warnings and accent text need darker inks */
+html[data-theme="paper"],
+html[data-theme="lofi-snow"],
+html[data-theme="sky"] {
+  --danger: #B42318;
+  --danger-text: #8A1C13;
+  --warning: #8A5300;
+}
+
+@supports (color: oklch(from red l c h)) {
+  html[data-theme="paper"],
+  html[data-theme="lofi-snow"],
+  html[data-theme="sky"] {
+    --accent-ink: oklch(from var(--music-accent) min(l, 0.53) c h);
+  }
+}
+
+html:is([data-theme="paper"], [data-theme="lofi-snow"], [data-theme="sky"], [data-theme="violet"]) .text-music-accent {
+  color: var(--accent-ink);
+}
+
+html:is([data-theme="paper"], [data-theme="lofi-snow"], [data-theme="sky"])
+  :is(.text-amber-400, .text-amber-500, .text-amber-400\/90) {
+  color: var(--warning);
+}
+
+html:is([data-theme="paper"], [data-theme="lofi-snow"], [data-theme="sky"]) .text-red-400 {
+  color: var(--danger);
+}
+
+.bg-music-accent.text-black {
+  color: var(--on-accent);
+}
+
+/* ── Backgrounds ─────────────────────────────────────────────────────────── */
+html[data-theme]:not([data-theme="terminal"]) {
+  .bg-\[\#060605\]\/88 { background-color: var(--overlay-bg); }
+  .bg-\[\#080808\]\/95 { background-color: color-mix(in srgb, var(--background) 95%, transparent); }
+
+  :is(
+    .bg-\[\#0A0A09\],
+    .bg-\[\#0A0A09\]\/60,
+    .bg-\[\#0A0A09\]\/70,
+    .bg-\[\#0B0B0A\]\/90,
+    .bg-\[\#0E0E0C\],
+    .bg-\[\#0E0E0C\]\/90,
+    .bg-\[\#0F0F0D\]\/90,
+    .bg-\[\#111110\]\/70
+  ) { background-color: var(--surface); }
+
+  .bg-\[\#0A0A09\]\/90 { background-color: color-mix(in srgb, var(--background) 90%, transparent); }
+  .bg-\[\#0B0B0A\]\/75 { background-color: var(--overlay-bg); }
+
+  :is(.bg-\[\#0F0F0E\], .bg-\[\#121210\]\/60, .bg-\[\#121210\]\/90) { background-color: var(--surface-alt); }
+  :is(.bg-\[\#0E0D0C\], .bg-\[\#141412\], .bg-\[\#181614\], .bg-\[\#1A1A18\]) { background-color: var(--surface-inset); }
+  .bg-\[\#181816\] { background-color: var(--surface-skeleton); }
+  :is(.bg-\[\#1C1C18\], .bg-\[\#1E1E1A\]) { background-color: var(--border); }
+  :is(.bg-\[\#26261F\], .bg-\[\#2A2A26\]) { background-color: var(--border-strong); }
+  .bg-\[\#2E2E2A\] { background-color: var(--text-ghost); }
+  :is(.bg-\[\#3A3A36\], .bg-\[\#4A4A46\]) { background-color: var(--text-dim); }
+  .bg-\[\#5A5A55\]\/25 { background-color: color-mix(in srgb, var(--text-faint) 25%, transparent); }
+  .bg-\[\#6A6A64\] { background-color: var(--text-subtle); }
+  .bg-\[\#EDEDE8\] { background-color: var(--foreground); }
+  .bg-\[\#140D0D\] { background-color: var(--danger-surface); }
+  .bg-\[\#FF6B6B\] { background-color: var(--danger); }
+
+  .focus\:bg-\[\#111110\]:focus { background-color: var(--surface-hover); }
+}
+
+/* ── Borders, rings and rules ────────────────────────────────────────────── */
+html[data-theme]:not([data-theme="terminal"]) {
+  :is(
+    .border-\[\#161614\],
+    .border-\[\#1A1A18\],
+    .border-\[\#1E1E1A\],
+    .border-\[\#1F1F1A\]
+  ) { border-color: var(--border-subtle); }
+
+  :is(.border-\[\#22221D\], .border-\[\#22221E\], .border-\[\#222220\]) { border-color: var(--border); }
+
+  :is(
+    .border-\[\#24241E\],
+    .border-\[\#262620\],
+    .border-\[\#2A2622\],
+    .border-\[\#2A2A24\],
+    .border-\[\#2C2C26\]
+  ) { border-color: var(--border-strong); }
+
+  :is(.border-\[\#383830\], .border-\[\#3A3A32\]) { border-color: var(--border-hover); }
+  .border-\[\#5A5A55\] { border-color: var(--text-faint); }
+  .border-\[\#8A8A83\]\/55 { border-color: color-mix(in srgb, var(--text-muted) 55%, transparent); }
+  .border-\[\#C9C9C0\] { border-color: var(--text-secondary); }
+  .border-\[\#EDEDE8\]\/70 { border-color: color-mix(in srgb, var(--foreground) 70%, transparent); }
+  .border-\[\#3A2222\] { border-color: var(--danger-border); }
+
+  .focus\:border-\[\#3A3A32\]:focus { border-color: var(--border-hover); }
+  .focus-visible\:ring-\[\#333330\]:focus-visible { --tw-ring-color: var(--border-hover); }
+  .decoration-\[\#3A3A32\] { text-decoration-color: var(--border-hover); }
+  [data-ring-track] { stroke: var(--border-strong); }
+}
+
+/* ── Text ────────────────────────────────────────────────────────────────── */
+html[data-theme]:not([data-theme="terminal"]) {
+  :is(.text-\[\#A6A69F\], .text-\[\#A8A8A2\], .text-\[\#C4C4BC\]) { color: var(--text-secondary); }
+  .text-\[\#A89A8E\] { color: var(--text-muted); }
+  :is(.text-\[\#444440\], .text-\[\#4A4A45\]) { color: var(--text-dim); }
+  :is(.text-\[\#FF6B6B\], .text-\[\#FF7A7A\]) { color: var(--danger); }
+  :is(.text-\[\#D49A9A\], .text-\[\#FFB3B3\], .text-\[\#FFC4C4\]) { color: var(--danger-text); }
+
+  :is(
+    .placeholder\:text-\[\#4A4A46\],
+    .placeholder\:text-\[\#52524C\],
+    .placeholder\:text-\[\#5A5A55\],
+    .placeholder\:text-\[\#6A6A64\]
+  )::placeholder { color: var(--text-faint); }
+}
+
+/* ── Hover states (devices with a real pointer only, so taps never stick) ── */
+@media (hover: hover) {
+  html[data-theme]:not([data-theme="terminal"]) {
+    :is(.hover\:bg-\[\#141412\], .hover\:bg-\[\#1A1A18\]):hover { background-color: var(--surface-inset); }
+    .hover\:bg-\[\#191917\]:hover { background-color: var(--surface-skeleton); }
+    .hover\:bg-\[\#2E2E2A\]:hover { background-color: var(--border-strong); }
+    .hover\:bg-\[\#3E3E38\]:hover { background-color: var(--border-hover); }
+    .group:hover .group-hover\:bg-\[\#2E2E2A\] { background-color: var(--border-strong); }
+
+    :is(
+      .hover\:border-\[\#26261F\],
+      .hover\:border-\[\#34342E\],
+      .hover\:border-\[\#383830\],
+      .hover\:border-\[\#47473B\],
+      .hover\:border-\[\#4A4A42\]
+    ):hover { border-color: var(--border-hover); }
+    :is(.disabled\:hover\:border-\[\#22221E\], .disabled\:hover\:border-\[\#26261F\]):disabled:hover { border-color: var(--border); }
+    .hover\:outline-\[\#EDEDE8\]:hover { outline-color: var(--foreground); }
+
+    .hover\:text-\[\#8A8A83\]:hover { color: var(--text-muted); }
+    .hover\:text-\[\#FF6B6B\]:hover { color: var(--danger); }
+    .hover\:enabled\:text-\[\#EDEDE8\]:hover:enabled { color: var(--foreground); }
+    :is(.disabled\:hover\:text-\[\#6A6A64\], .disabled\:hover\:text-\[\#8A8A82\]):disabled:hover { color: var(--text-subtle); }
+    .group\/marg:hover .group-hover\/marg\:text-\[\#EDEDE8\] { color: var(--foreground); }
+  }
+}

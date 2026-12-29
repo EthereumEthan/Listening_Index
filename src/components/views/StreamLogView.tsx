@@ -304,7 +304,7 @@ export const StreamLogView: React.FC<StreamLogViewProps> = ({
                   aria-pressed={active}
                   onClick={() => updatePrefs({ timestampFormat: fmt })}
                   className={`px-2 py-0.5 font-mono text-[10.5px] rounded-[var(--theme-radius)] cursor-pointer motion-hover ${
-                    active ? "bg-[#1C1C1A] text-music-accent" : "text-[#6A6A64] hover:text-[#EDEDE8]"
+                    active ? "bg-[#26261F] text-[#EDEDE8]" : "text-[#6A6A64] hover:text-[#EDEDE8]"
                   }`}
                 >
                   {fmt === "exact" ? "Exact" : "Relative"}
@@ -328,7 +328,7 @@ export const StreamLogView: React.FC<StreamLogViewProps> = ({
                   aria-pressed={active}
                   onClick={() => updatePrefs({ streamDensity: d })}
                   className={`px-2 py-0.5 font-mono text-[10.5px] rounded-[var(--theme-radius)] cursor-pointer motion-hover ${
-                    active ? "bg-[#1C1C1A] text-music-accent" : "text-[#6A6A64] hover:text-[#EDEDE8]"
+                    active ? "bg-[#26261F] text-[#EDEDE8]" : "text-[#6A6A64] hover:text-[#EDEDE8]"
                   }`}
                 >
                   {d === "comfortable" ? "Comfy" : "Compact"}
@@ -375,7 +375,7 @@ export const StreamLogView: React.FC<StreamLogViewProps> = ({
                   onClick={() => setTimeOfDay(opt.value)}
                   className={`px-2 py-0.5 rounded-[var(--theme-radius)] border font-mono text-[10.5px] cursor-pointer motion-hover ${
                     active
-                      ? "border-music-accent/60 bg-[#111110] text-music-accent"
+                      ? "border-[#5A5A55] bg-[#111110] text-[#EDEDE8]"
                       : "border-[#1C1C1A] bg-[#0E0E0D] text-[#6A6A64] hover:text-[#EDEDE8]"
                   }`}
                 >

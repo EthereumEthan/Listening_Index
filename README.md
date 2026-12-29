@@ -30,7 +30,7 @@ See the [upstream live demo](https://listening-index.vercel.app/) or [run it loc
 
 ### Atmospheric themes & quiet-luxury navigation
 
-Includes 7 studio themes and 8 animated lo-fi atmospheric themes, a GPU-accelerated sliding tab indicator, unified metric ledger strips, a header live radio player, and an anonymized Global Atlas.
+Includes 3 two-tone themes (Midnight cherry, Open sky, Violet beam), 7 studio themes and 8 animated lo-fi atmospheric themes, a one-line headline for the open period, a GPU-accelerated sliding tab indicator, unified metric ledger strips, a header live radio player, and an anonymized Global Atlas.
 
 | Rainy high-rise (`#F0A868`) | Atelier noir (`#C9A96E`) |
 | :---: | :---: |

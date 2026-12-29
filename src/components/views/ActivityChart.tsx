@@ -170,7 +170,7 @@ export const ActivityChart: React.FC<ActivityChartProps> = ({
               key={opt.value}
               className={`px-1.5 py-0.5 font-mono text-[10px] leading-tight cursor-pointer rounded-[var(--theme-radius)] motion-hover ${
                 active
-                  ? "bg-[#1C1C1A] text-music-accent"
+                  ? "bg-[#1C1C1A] text-[#EDEDE8]"
                   : "text-[#6A6A64] hover:text-[#EDEDE8]"
               }`}
               title={
@@ -198,7 +198,7 @@ export const ActivityChart: React.FC<ActivityChartProps> = ({
       <label
         className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[var(--theme-radius)] border font-mono text-[10px] leading-tight cursor-pointer motion-hover ${
           showAvgBaseline
-            ? "border-music-accent/60 text-music-accent bg-[#111110]"
+            ? "border-[#5A5A55] text-[#EDEDE8] bg-[#111110]"
             : "border-[#1C1C1A] text-[#6A6A64] hover:text-[#EDEDE8] bg-[#0A0A09]"
         }`}
         title="Toggle average baseline rule"
@@ -212,7 +212,7 @@ export const ActivityChart: React.FC<ActivityChartProps> = ({
         <span
           aria-hidden="true"
           className={`w-2.5 border-t border-dashed ${
-            showAvgBaseline ? "border-music-accent" : "border-[#5A5A55]"
+            showAvgBaseline ? "border-current" : "border-[#5A5A55]"
           }`}
         />
         Avg
