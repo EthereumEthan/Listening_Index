@@ -107,6 +107,9 @@ test("N016: fetchRecentlyPlayed sends the limit and never an after cursor", asyn
   const originalFetch = globalThis.fetch;
   globalThis.fetch = (async (url: string | URL | Request) => {
     capturedUrl = String(url);
+    if (capturedUrl === "https://accounts.spotify.com/api/token") {
+      return Response.json({ access_token: "test-access", expires_in: 3600 });
+    }
     return new Response(JSON.stringify({ items: [], next: null, cursors: null, limit: 20, href: "" }), {
       status: 200,
       headers: { "Content-Type": "application/json" },

@@ -160,6 +160,9 @@ export async function refreshAccessToken(
   }
 
   return fetch("https://accounts.spotify.com/api/token", {
+    signal: AbortSignal.timeout(12000),
+    redirect: "error",
+    cache: "no-store",
     method: "POST",
     headers,
     body: body.toString(),
@@ -210,9 +213,16 @@ export async function exchangeAuthorizationCode(
  * Deduplicates concurrent token refresh calls via an in-flight promise latch.
  */
 export async function getAccessToken(): Promise<string> {
+  return tokenForConnection();
+}
+
+async function tokenForConnection(expectedConnection?: string): Promise<string> {
   const creds = await resolveCredentials();
   if (!creds) throw new Error("Spotify is not connected. Connect it from the Spotify Connection Manager.");
   const connection = JSON.stringify([creds.revision, creds.refreshToken]);
+  if (expectedConnection && connection !== expectedConnection) {
+    throw new Error("Spotify connection changed during retry.");
+  }
   const generation = tokenCacheGeneration;
   if (tokenCache?.connection === connection && Date.now() < tokenCache.expiresAt - 5 * 60 * 1000) {
     return tokenCache.accessToken;
@@ -224,21 +234,24 @@ export async function getAccessToken(): Promise<string> {
   const work = (async () => {
     const response = await refreshAccessToken(creds.refreshToken, creds.clientId, creds.clientSecret);
     if (!response.ok) {
-      const errorText = await response.text();
       const retryAfter = response.headers.get("Retry-After");
       throw new SpotifyApiError({
         status: response.status,
         message: response.status === 401
-          ? `Invalid Spotify credentials or revoked refresh token: ${errorText}`
-          : `Failed to refresh Spotify access token: ${errorText}`,
+          ? "Invalid Spotify credentials or revoked refresh token"
+          : "Failed to refresh Spotify access token",
         retryAfter: response.status === 429 && retryAfter ? parseInt(retryAfter, 10) : undefined,
       });
     }
-    const data = await response.json() as {
+    const data = await response.json().catch(() => null) as {
       access_token: string;
       expires_in: number;
       refresh_token?: string;
     };
+    if (typeof data?.access_token !== "string" || !data.access_token.trim() ||
+        !Number.isFinite(data.expires_in) || data.expires_in <= 0) {
+      throw new SpotifyApiError({ status: 502, message: "Invalid Spotify token response." });
+    }
     let revision = creds.revision;
     const refreshToken = data.refresh_token || creds.refreshToken;
     if (refreshToken !== creds.refreshToken) {
@@ -272,23 +285,33 @@ export async function getAccessToken(): Promise<string> {
  * Plays that end while a sync is running. bulkInsertPlays dedupes the overlap.
  */
 export async function fetchRecentlyPlayed(limit = 50): Promise<SpotifyRecentlyPlayedResponse> {
-  const clampedLimit = Math.min(Math.max(1, limit), 50);
+  const clampedLimit = Number.isFinite(limit) ? Math.min(Math.max(1, Math.trunc(limit)), 50) : 50;
 
   const token = await getAccessToken();
   const searchParams = new URLSearchParams({ limit: String(clampedLimit) });
 
   const url = `https://api.spotify.com/v1/me/player/recently-played?${searchParams.toString()}`;
 
-  const response = await fetch(url, {
+  const connection = tokenCache?.accessToken === token ? tokenCache.connection : undefined;
+  const request = (accessToken: string) => fetch(url, {
+    signal: AbortSignal.timeout(12000),
     method: "GET",
     headers: {
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${accessToken}`,
       "Content-Type": "application/json",
     },
   });
+  let usedToken = token;
+  let response = await request(token);
+  // Replay this read once. A late 401 must never evict another request's fresh token.
+  if (response.status === 401 && connection) {
+    await response.body?.cancel();
+    if (tokenCache?.accessToken === token) tokenCache = null;
+    usedToken = await tokenForConnection(connection);
+    response = await request(usedToken);
+  }
 
   if (!response.ok) {
-    const errorText = await response.text();
     const retryAfter = response.headers.get("Retry-After");
 
     if (response.status === 429) {
@@ -300,18 +323,22 @@ export async function fetchRecentlyPlayed(limit = 50): Promise<SpotifyRecentlyPl
     }
 
     if (response.status === 401) {
-      tokenCache = null;
+      if (tokenCache?.accessToken === usedToken) tokenCache = null;
       throw new SpotifyApiError({
         status: 401,
-        message: `Unauthorized access to /me/player/recently-played: ${errorText}`,
+        message: "Spotify history access denied",
       });
     }
 
     throw new SpotifyApiError({
       status: response.status,
-      message: `Spotify Web API error (/me/player/recently-played): ${errorText}`,
+      message: "Spotify history request failed",
     });
   }
 
-  return (await response.json()) as SpotifyRecentlyPlayedResponse;
+  const payload = await response.json().catch(() => null);
+  if (!Array.isArray(payload?.items)) {
+    throw new SpotifyApiError({ status: 502, message: "Invalid Spotify history response." });
+  }
+  return payload as SpotifyRecentlyPlayedResponse;
 }

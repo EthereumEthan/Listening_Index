@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
       linked: true,
       accessToken,
       expiresIn,
-    });
+    }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to refresh Spotify token";
     const upstream = err instanceof SpotifyApiError && err.status ? err.status : 502;
